@@ -85,8 +85,10 @@ button{font-family:inherit}
   background:radial-gradient(ellipse 130% 110% at 28% 36%, var(--gym-neutral-800) 0%, var(--gym-ground) 100%);
   --band-h:96px; --dock-b:14px; --dock-h:80px; --corner-r:30px; --tile-r:18px;
   --title:23px; --count:30px; --arc-h:29px; --tc-w:176px; --tail-w:132px; --tail-h:38px; --pic-w:58px; --pic-h:66px}
+.room.is-circuit{--band-h:148px}
 @container room (max-height:700px){
   .room{--band-h:82px; --dock-b:10px; --dock-h:72px; --corner-r:26px; --title:20px; --count:25px; --arc-h:25px; --tc-w:150px; --tail-w:114px; --tail-h:32px; --pic-w:50px; --pic-h:56px}
+  .room.is-circuit{--band-h:126px}
 }
 
 .statusbar{position:absolute;top:0;left:0;right:0;height:48px;z-index:20;display:flex;align-items:center;justify-content:space-between;
@@ -107,7 +109,8 @@ button{font-family:inherit}
 @keyframes framePulse{0%,100%{box-shadow:inset 0 0 0 1.5px var(--brand-yellow)}50%{box-shadow:inset 0 0 0 4px var(--brand-yellow)}}
 /* TURN: the one solid frame. Settles at the exact start of the turn, with the yellow ball. */
 .tile.turn::after{box-shadow:inset 0 0 0 4px var(--brand-yellow);transition:box-shadow .1s ease-out}
-/* the next-up arrow: a tail of the frame that grows from the edge facing the strip into the video */
+/* the turn arrow: a tail of the frame that grows from the edge facing the strip into the video.
+   It is quiet while someone gets ready, and only grows and moves once the turn itself starts. */
 .tail{position:absolute;left:50%;z-index:3;width:var(--tail-w);height:var(--tail-h);margin-left:calc(var(--tail-w) / -2);pointer-events:none;
   transform:scaleY(0);transition:transform .22s ease-in}
 .tile.bottom .tail{top:0;transform-origin:50% 0}
@@ -115,10 +118,9 @@ button{font-family:inherit}
 .tail svg{display:block;width:100%;height:100%;overflow:visible;transform-origin:50% 50%}
 .tile.top .tail svg{transform:scaleY(-1)}
 .tail path{fill:var(--brand-yellow);stroke:var(--brand-yellow);stroke-width:2;stroke-linejoin:round}
-.tile.next .tail{transform:scaleY(1);transition:transform .38s cubic-bezier(.2,.9,.3,1.25)}
-.tile.next .tail path{transform-box:fill-box;transform-origin:50% 0;animation:tailPulse 1s ease-in-out infinite}
+.tile.turn .tail{transform:scaleY(1);transition:transform .38s cubic-bezier(.2,.9,.3,1.25)}
+.tile.turn .tail path{transform-box:fill-box;transform-origin:50% 0;animation:tailPulse 1s ease-in-out infinite}
 @keyframes tailPulse{0%,100%{transform:scaleY(.8)}50%{transform:scaleY(1)}}
-.room.tail-turn .tile.turn .tail{transform:scaleY(1)}
 /* introduction: both people stay perceptible while the teacher card leads */
 .tile .dim{position:absolute;inset:0;z-index:2;background:rgba(34,30,28,.52);opacity:0;pointer-events:none}
 
@@ -254,16 +256,41 @@ button{font-family:inherit}
   100%{transform:translateY(0) scale(1.12,.84)}
 }
 
-/* ---------- CAROUSEL — no countdown; the arc shortens and the picture cue takes the right side ---------- */
-.band.is-car .binner{column-gap:16px}
-.band.is-car .barc{grid-column:1}
-.bpic{grid-column:2;grid-row:1 / span 2;align-self:center;justify-self:end;width:var(--pic-w);height:var(--pic-h);border-radius:14px;
-  display:grid;place-items:center;overflow:hidden;background:rgba(247,246,239,.08);border:1px solid rgba(247,246,239,.18)}
-.bpic svg{display:block;width:auto;height:82%}
+/* ---------- CIRCUIT — the picture sits under the timer arc ---------- */
+.band.is-circuit .binner{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto var(--arc-h) auto;align-content:center;row-gap:2px;padding:8px 12px 6px}
+.band.is-circuit .btext{grid-column:1;grid-row:1}
+.band.is-circuit .bslot{grid-column:2;grid-row:1}
+.band.is-circuit .barc{grid-column:1 / -1;grid-row:2}
+.band.is-circuit .btitle{font-size:18px}
+.bpic{grid-column:1 / -1;grid-row:3;align-self:start;justify-self:center;width:48px;height:56px;border-radius:12px;
+  display:none;place-items:center;overflow:hidden;background:#F7F6EF;border:1px solid rgba(55,50,48,.08)}
+.band.is-circuit .bpic{display:grid}
+.bpic svg{display:block;width:auto;height:86%}
 .bpic.swap svg{animation:picin .34s cubic-bezier(.2,.8,.2,1) both}
-@keyframes picin{0%{opacity:0;transform:translateY(8px) scale(.9)}100%{opacity:1;transform:none}}
-/* turns change every few seconds, so the frame's tail rides with the speaker */
-.room.is-car .tile.turn .tail{transform:scaleY(1);transition:transform .38s cubic-bezier(.2,.9,.3,1.25)}
+@keyframes picin{0%{opacity:0;transform:translateY(6px) scale(.94)}100%{opacity:1;transform:none}}
+/* Headline side of the arc — experiment.
+   BASELINE to restore: the words always sit above the arc. That is the default
+   (.btext and .bslot on row 1, .barc on row 2, align-self end; circuit keeps
+   text, arc, picture). .near-bottom moves the headline row onto the side of
+   the arc that faces the bottom video. Restore by deleting these rules and
+   the near-bottom toggle in paintPhase. */
+.band.opt-b.near-bottom .btext,
+.band.opt-b.near-bottom .bslot{grid-row:2;align-self:end}
+.band.opt-b.near-bottom .barc{grid-row:1;align-self:start}
+.band.is-circuit.near-bottom .binner{grid-template-rows:var(--arc-h) auto auto}
+.band.is-circuit.near-bottom .barc{grid-row:1;align-self:center}
+.band.is-circuit.near-bottom .bpic{grid-row:2}
+.band.is-circuit.near-bottom .btext,
+.band.is-circuit.near-bottom .bslot{grid-row:3;align-self:end}
+.bq{display:block;margin:2px 0 0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-family:var(--font-ui);font-size:12.5px;font-weight:650;line-height:1.15;color:var(--ink);unicode-bidi:plaintext}
+.ic-step .he{unicode-bidi:plaintext}
+@container room (max-height:700px){
+  .band.is-circuit .binner{padding:6px 10px 4px;row-gap:1px}
+  .band.is-circuit .btitle{font-size:16px}
+  .bpic{width:40px;height:48px;border-radius:10px}
+  .bq{font-size:11.5px}
+}
 @keyframes halo{0%{box-shadow:0 0 0 0 rgba(249,226,76,.55),0 2px 6px rgba(26,22,20,.28)}100%{box-shadow:0 0 0 10px rgba(249,226,76,0),0 2px 6px rgba(26,22,20,.28)}}
 
 /* ---------- dock: Instructions · Camera · Mic | Leave & report — auto-hides ---------- */
@@ -307,21 +334,21 @@ button{font-family:inherit}
 .room.ctl-hidden .tapcatch{display:block}
 
 /* ---------- Instructions — a short WRITTEN reminder; never touches either countdown ---------- */
-.icard{position:absolute;left:16px;right:16px;bottom:calc(var(--dock-b) + var(--dock-h) + 8px);z-index:12;
-  padding:13px 14px 12px;border-radius:18px;color:var(--ink);
+.icard{position:absolute;left:14px;right:14px;bottom:10px;z-index:14;
+  padding:8px 12px 8px;border-radius:16px;color:var(--ink);
   background:rgba(43,39,36,.86);border:1px solid rgba(255,246,236,.14);
   -webkit-backdrop-filter:blur(22px) saturate(1.1);backdrop-filter:blur(22px) saturate(1.1);
   box-shadow:0 16px 36px rgba(0,0,0,.36);display:none}
 .icard.open{display:block;animation:cardin .24s cubic-bezier(.2,.9,.25,1) both}
 @keyframes cardin{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:none}}
 .ic-head{display:flex;align-items:baseline;gap:8px;padding-right:30px}
-.ic-head h4{font-size:15.5px;font-weight:700}
-.ic-head span{font-size:12.5px;font-weight:600;color:var(--ink-2)}
-.ic-x{position:absolute;right:9px;top:9px;width:28px;height:28px;border-radius:50%;border:none;background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center;cursor:pointer}
-.ic-x svg{width:13px;height:13px}
-.ic-steps{display:flex;flex-direction:column;gap:8px;margin-top:11px}
-.ic-step{display:flex;align-items:center;gap:10px;margin:0;font-size:14.5px;font-weight:600;line-height:1.3;color:rgba(247,246,239,.92)}
-.ic-ic{width:22px;height:22px;flex:none;display:grid;place-items:center;color:rgba(247,246,239,.92)}
+.ic-head h4{font-size:14px;font-weight:700}
+.ic-head span{font-size:12px;font-weight:600;color:var(--ink-2)}
+.ic-x{position:absolute;right:7px;top:7px;width:24px;height:24px;border-radius:50%;border:none;background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center;cursor:pointer}
+.ic-x svg{width:12px;height:12px}
+.ic-steps{display:flex;flex-direction:column;gap:5px;margin-top:6px}
+.ic-step{display:flex;align-items:center;gap:8px;margin:0;font-size:13px;font-weight:600;line-height:1.2;color:rgba(247,246,239,.92)}
+.ic-ic{width:18px;height:18px;flex:none;display:grid;place-items:center;color:rgba(247,246,239,.92)}
 .ic-ic svg{width:100%;height:100%;display:block}
 @container room (max-height:700px){
   .icard{padding:10px 12px 10px;left:14px;right:14px}
@@ -400,7 +427,7 @@ button{font-family:inherit}
 .phone.rm .dv-confetti{display:none}
 .phone.rm .tile::after,.phone.rm .tile,.phone.rm .who,.phone.rm .rhead,.phone.rm .tail,.phone.rm .tile.next .tail{transition:none}
 .phone.rm .tile.next::after{animation:none;box-shadow:inset 0 0 0 2.5px var(--brand-yellow)}
-.phone.rm .tile.next .tail path,.phone.rm .bpic.swap svg{animation:none}
+.phone.rm .tile.turn .tail path,.phone.rm .bpic.swap svg{animation:none}
 .phone.rm .room.is-car .tile.turn .tail{transition:none}
 .phone.rm .rname,.phone.rm .rclock{transition:opacity .12s linear}
 .phone.rm .dock{transition:opacity .12s linear}
@@ -408,7 +435,7 @@ button{font-family:inherit}
 </style>
 </head>
 <body>
-  <div class="h-title">Practice Room · Mobile v2 exploration <span>Duo Room / Ping-pong &amp; Carousel · isolated sibling of index.html</span></div>
+  <div class="h-title">Practice Room · Mobile v2 exploration <span>Duo Room / Ping-pong &amp; Circuit · isolated sibling of index.html</span></div>
   <p class="h-lead">The 1:1 Practice Room on a phone in three moments: the teacher's short introduction, the two-person exercise (preparation, a turn each, a five-second switch between them) and a dedicated completion. The teacher video is a labelled prototype placeholder: there is no recorded clip in the repository. Demo controls stay outside the phone.</p>
 
   <div class="demo">
@@ -421,8 +448,17 @@ button{font-family:inherit}
       <div>
         <div class="grp-t">Exercise</div>
         <div class="row">
-          <button class="hb" id="exPP" onclick="setExercise('pingpong')">Ping-pong · 10s turns, 5s switch</button>
-          <button class="hb" id="exCar" onclick="setExercise('carousel')">Carousel · 10s turns, a new picture each turn</button>
+          <button class="hb" id="exPP" onclick="setExercise('pingpong')">Ping-pong · 10s turns, 3s switch</button>
+          <button class="hb" id="exCir" onclick="setExercise('circuit')">Circuit · 4s turns, two rounds</button>
+        </div>
+      </div>
+      <div>
+        <div class="grp-t">Circuit picture (review — outside the phone)</div>
+        <div class="row">
+          <button class="hb" id="picMan" onclick="forceCircuit('man')">Man</button>
+          <button class="hb" id="picWoman" onclick="forceCircuit('woman')">Woman</button>
+          <button class="hb" id="picPair" onclick="forceCircuit('pair')">Man and woman</button>
+          <button class="hb" id="picWomen" onclick="forceCircuit('women')">Women</button>
         </div>
       </div>
       <div>
@@ -462,10 +498,9 @@ button{font-family:inherit}
         </div>
       </div>
       <div>
-        <div class="grp-t">Frame arrow when the turn starts</div>
+        <div class="grp-t">Frame arrow</div>
         <div class="row">
-          <button class="hb" id="tlOff" onclick="setTailTurn(false)">Retracts into the frame</button>
-          <button class="hb" id="tlOn" onclick="setTailTurn(true)">Stays through the turn</button>
+          <button class="hb on" type="button">Moves during the turn</button>
         </div>
       </div>
       <div>
@@ -493,8 +528,9 @@ button{font-family:inherit}
       <ul>
         <li><b>Introduction.</b> Niv's clip plays in a small card over the two people, who stay visible but dimmed. There is no status strip yet. <i>The clip is a labelled placeholder (a still portrait with simulated playback); no recording exists in the repository.</i></li>
         <li><b>Fold into Instructions.</b> The card's caption changes to "In Instructions", then the card shrinks and is drawn down into the Instructions button, which answers with one soft pulse as it arrives. The people brighten, and only then does the glass strip open. The 5-second preparation starts after that.</li>
-        <li><b>Exercise.</b> The speaker's video takes 55% of the video space. The headline, video sizes, name chips, the frame and the timer carry the meaning; there is no subtext line. While someone gets ready, their video grows quickly to its new size, their frame breathes between thin and thick, and a tail of the frame grows into their video from the strip side, pointing at who is next. When the turn starts the frame settles to solid.</li>
-        <li><b>Carousel.</b> After the same preparation, turns hand over every 10 seconds with no gap. There is no countdown: the arc is shorter, and the right side of the strip shows the picture to say it for (a man or a woman, the desktop silhouettes), changing with every turn. The ball crosses the arc on one turn and comes back on the next, and the frame's tail rides with the speaker, so it is on screen almost all the time. These lengths, like the 4-second instruction clip and the 10-second turns, are for this prototype only.</li>
+        <li><b>Exercise.</b> The speaker's video takes 55% of the video space. The headline, video sizes, name chips, the frame and the timer carry the meaning; there is no subtext line. While someone gets ready, their video grows quickly to its new size and their frame breathes between thin and thick. When the turn starts the frame settles to solid, and a tail of the frame grows into their video from the strip side and keeps moving until the turn ends. The headline sits on the side of the arc that faces the person the line names.</li>
+        <li><b>Ping-pong.</b> One person asks and the other answers. The yellow frame stays on the person asking. Preparation and the switch are 3 seconds, then the turn and its timer begin. Each turn is 10 seconds. The instruction clip is 4 seconds.</li>
+        <li><b>Circuit.</b> A 3-second preparation, then two rounds: four turns of 4 seconds, 16 seconds in all, with no pause between them. The picture changes on every turn and sits under the arc. There is no countdown.</li>
         <li><b>Completion.</b> It happens on the room itself, not a new screen. The strip closes, the frames, chips, header and controls leave, and "Nice work" sits on the line between the two people, where the strip was, with the multicoloured confetti.</li>
       </ul>
     </div>
@@ -522,50 +558,88 @@ var IMG_TEACHER="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/4QBARXhpZgAA
    separate and never reset by it. Control auto-hide runs on real time.
    ========================================================================= */
 var PARTNER='John', TEACHER='Niv';
-var EXNAME={pingpong:'Ping-pong', carousel:'Carousel'};
-/* Carousel: turns hand over every 10s with no gap; each turn brings a new picture.
-   4s instruction and 10s turns are prototype lengths, matching the desktop demo. */
-var CAR={turn:10, turns:10, seq:['m','f','f','m','f','m','m','f','m','f']};
-/* the desktop Carousel grammar cues (masculine / feminine), built in, no external assets */
-var CAR_SIL={
-  m:'<svg viewBox="0 0 124 144" fill="#F7F6EF" aria-hidden="true"><circle cx="62" cy="34" r="20"/>'
-    +'<path d="M62 60c-23 0-40 14-42 34l-3 40a6 6 0 006 7h78a6 6 0 006-7l-3-40c-2-20-19-34-42-34z"/></svg>',
-  f:'<svg viewBox="0 0 124 144" fill="#F7F6EF" aria-hidden="true">'
-    +'<path d="M62 8c-16 0-27 12-27 28v24a7 7 0 0014 0V36h26v24a7 7 0 0014 0V36c0-16-11-28-27-28z"/>'
-    +'<circle cx="62" cy="36" r="19"/>'
-    +'<path d="M62 58c-11 0-19 6-21 16L24 133a6 6 0 006 8h64a6 6 0 006-8L83 74c-2-10-10-16-21-16z"/></svg>'
+/* Sprint's 10s / 10s / 5s / 5s recipe is not in this file, and it is not overwritten.
+   The old Ping-pong card used Sprint copy ("You speak / John counts") on a 10s / 5s / 10s timer.
+   Ping-pong and Circuit below are the playable recipes. The 5s switch is shared and not shortened. */
+var MAN_BODY='<g fill="#373230"><circle cx="40" cy="20" r="11"/><path d="M40 34c-16 0-27 10-28 22l-4 30h64l-4-30c-1-12-12-22-28-22z"/></g>';
+var WOMAN_BODY='<g fill="#373230"><path d="M40 7c-12 0-19 8-19 18v8c2 1 4 1 6-.4V26c0-8 6-13 13-13s13 5 13 13v6.6c2 1.4 4 1.4 6 .4v-8c0-10-7-18-19-18z"/>'
+  +'<circle cx="40" cy="24" r="9.5"/><path d="M40 36c-14 0-22 7-24 16L12 82h56L64 52c-2-9-10-16-24-16z"/></g>';
+function figArt(body){
+  return '<svg viewBox="0 0 80 96" aria-hidden="true">'+body
+    +'<rect x="16" y="90" width="48" height="3.5" rx="1.75" fill="#F9E24C"/></svg>';
+}
+function pairArt(left, right){
+  return '<svg viewBox="0 0 120 96" aria-hidden="true">'
+    +'<g transform="translate(0,8) scale(.78)">'+left+'</g>'
+    +'<g transform="translate(48,2) scale(.84)">'+right+'</g>'
+    +'<rect x="18" y="90" width="84" height="3.5" rx="1.75" fill="#F9E24C"/></svg>';
+}
+var EX={
+  pingpong:{
+    name:'Ping-pong', prep:3, turn:10, gap:3, turnsEach:1,
+    content:{question:'{Hebrew question}', answer:'{Hebrew answer}'}
+  },
+  circuit:{
+    name:'Circuit', prep:3, turn:4, gap:0, turns:4,
+    variants:[
+      {id:'man', label:'Man', question:'{question_masculine_singular}', art:figArt(MAN_BODY)},
+      {id:'woman', label:'Woman', question:'{question_feminine_singular}', art:figArt(WOMAN_BODY)},
+      {id:'pair', label:'Man and woman', question:'{question_mixed_plural}', art:pairArt(MAN_BODY, WOMAN_BODY)},
+      {id:'women', label:'Women', question:'{question_feminine_plural}', art:pairArt(WOMAN_BODY, WOMAN_BODY)}
+    ]
+  }
 };
-function isCar(){ return CFG.ex==='carousel'; }
-function exName(){ return EXNAME[CFG.ex]; }
-function useRing(){ return CFG.opt==='a' && !isCar(); }
+function spec(){ return EX[CFG.ex]; }
+function isCircuit(){ return CFG.ex==='circuit'; }
+function exName(){ return spec().name; }
+function useRing(){ return CFG.opt==='a' && !isCircuit(); }
+function variantById(id){
+  var list=EX.circuit.variants, i;
+  for(i=0;i<list.length;i++) if(list[i].id===id) return list[i];
+  return list[0];
+}
+function he(t){ return '<bdi class="he" dir="auto" lang="he">'+t+'</bdi>'; }
 var POS={partner:'top', you:'bottom'};
 var IMG_W=900, IMG_H=506;
 var SPLIT=0.55;                       /* the speaker's share of the video space */
 var TW={start:0.1, dur:0.8};          /* the incoming speaker's video grows quickly enough to be felt */
 var CTL={idle:3.2, afterHighlight:1.4, arm:0.3};
-var CFG={ex:'pingpong', starter:'you', opt:'b', reducedSim:false, tailTurn:false};
+var CFG={ex:'pingpong', starter:'you', opt:'b', reducedSim:false};
 var mq=window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):null;
 function reduced(){ return CFG.reducedSim || !!(mq&&mq.matches); }
 
 var PH=[], TOTAL=0;
 function other(w){ return w==='you'?'partner':'you'; }
-function turnLabel(w){ return w==='you'?'Your turn':PARTNER+'\u2019s turn'; }
+function askName(w){ return w==='you'?'You ask':PARTNER+' asks'; }
+function turnLabel(w){ return askName(w); }
+function turnCount(s){
+  s=s||spec();
+  return s.turns || ((s.turnsEach||1)*2);
+}
+function rollCircuit(){
+  var list=EX.circuit.variants, n=turnCount(EX.circuit), out=[], last='', i, guard, id;
+  for(i=0;i<n;i++){
+    if(S.forcePic){ id=S.forcePic; }
+    else {
+      guard=0;
+      do{ id=list[Math.floor(Math.random()*list.length)].id; guard++; }
+      while(id===last && list.length>1 && guard<8);
+    }
+    out.push(id); last=id;
+  }
+  S.pics=out;
+}
 function buildPH(){
-  var a=CFG.starter, b=other(a);
+  var s=spec(), a=CFG.starter, b=other(a), n, w, count=turnCount(s);
   PH=[
     {k:'intro', d:4,   tl:'Teacher intro'},
     {k:'fold',  d:1.8, tl:'Into Instructions'},
-    {k:'prep',  d:5,   who:a, tl:'Prep'}
+    {k:'prep',  d:s.prep, who:a, slot:0, tl:'Prep'}
   ];
-  if(isCar()){
-    for(var n=0;n<CAR.turns;n++){
-      var w=n%2?b:a;
-      PH.push({k:'turn', d:CAR.turn, who:w, car:n, tl:w==='you'?'You':PARTNER});
-    }
-  } else {
-    PH.push({k:'turn',  d:10, who:a, tl:turnLabel(a)},
-            {k:'switch',d:5,  who:b, tl:'Switch'},
-            {k:'turn',  d:10, who:b, tl:turnLabel(b)});
+  for(n=0;n<count;n++){
+    w=n%2?b:a;
+    if(n>0 && s.gap) PH.push({k:'switch', d:s.gap, who:w, slot:n, tl:'Switch'});
+    PH.push({k:'turn', d:s.turn, who:w, slot:n, tl:isCircuit()?(w==='you'?'Your turn':PARTNER+'\u2019s turn'):askName(w)});
   }
   PH.push({k:'done', d:6, who:PH[PH.length-1].who, tl:'Done'});
   var t0=0; PH.forEach(function(p){ p.s=t0; t0+=p.d; p.e=t0; });
@@ -573,7 +647,7 @@ function buildPH(){
 }
 
 var S={ t:0, paused:false, speed:1, pi:-1, room:108, instr:false, micOff:false, sheet:'',
-        ui:0, ctlOn:true, ctlHideAt:0, ctlArmUntil:0, introHold:true, savedUntil:0 };
+        ui:0, ctlOn:true, ctlHideAt:0, ctlArmUntil:0, introHold:true, savedUntil:0, forcePic:'', pics:[] };
 
 var I={
   info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.6h.01"/></svg>',
@@ -651,17 +725,19 @@ var R=27, C=2*Math.PI*R;
 function buildBand(){
   var band=$('band'), inner=$('binner');
   var text='<div class="btext" id="btext" role="status" aria-live="polite">'
-    +'<div class="btitle-row"><span class="btitle" id="btitle"></span></div></div>';
+    +'<div class="btitle-row"><span class="btitle" id="btitle"></span></div>'
+    +(isCircuit()?'<p class="bq" id="bq" dir="auto" lang="he"></p>':'')+'</div>';
   var arc='<div class="barc" id="barc"><svg id="arcSvg" aria-hidden="true"><path class="a-track" id="aTrack"/><path class="a-fill" id="aFill"/></svg><i class="bball" id="bball"></i></div>';
-  if(isCar()){
-    band.className='band opt-b is-car';
-    inner.innerHTML=text+'<div class="bpic" id="bpic" role="img"></div>'+arc;
+  var count='<div class="bslot"><div class="bcount" id="bcount" role="timer"></div><i class="gball" aria-hidden="true"></i></div>';
+  if(isCircuit()){
+    band.className='band opt-b is-circuit';
+    inner.innerHTML=text+count+'<div class="bpic" id="bpic" role="img"></div>'+arc;
   } else if(useRing()){
     band.className='band opt-a';
     inner.innerHTML='<div class="slot" id="slot">'+ringMarkup()+'</div>'+text;
   } else {
     band.className='band opt-b';
-    inner.innerHTML=text+'<div class="bslot"><div class="bcount" id="bcount" role="timer"></div><i class="gball" aria-hidden="true"></i></div>'+arc;
+    inner.innerHTML=text+count+arc;
   }
   S.pi=-1; lastNum=null; arcW=0; lastPic=null;
 }
@@ -740,10 +816,11 @@ function doneMarkup(){
     +'<h2 class="dv-title">Nice work</h2></div>';
 }
 
-/* desktop phase copy: "You're next" / "John's next", "Your turn" / "John's turn" */
+/* Prep keeps the ready line. A turn names who is asking. The switch says the role change. */
 function copyFor(p){
-  if(p.k==='turn') return p.who==='you'?'Your turn':PARTNER+'\u2019s turn';
-  if(p.k==='prep'||p.k==='switch') return p.who==='you'?'You\u2019re next':PARTNER+'\u2019s next';
+  if(p.k==='turn') return isCircuit()?(p.who==='you'?'Your turn':PARTNER+'\u2019s turn'):askName(p.who);
+  if(p.k==='switch') return 'Switch roles';
+  if(p.k==='prep') return p.who==='you'?'Get ready, Yael':PARTNER+'\u2019s next';
   return '';
 }
 function phaseIdx(t){
@@ -766,12 +843,14 @@ function paintPhase(i){
     bt.classList.remove('swap'); void bt.offsetWidth; bt.classList.add('swap');
   }
   var cue=(p.k==='prep'||p.k==='switch');
+  /* Words sit on the side of the arc facing the person this copy names. */
+  band.classList.toggle('near-bottom', !!(bp.who && POS[bp.who]==='bottom') && p.k!=='done');
   band.classList.remove('is-final');
   band.classList.toggle('is-live', p.k==='turn');
-  band.classList.toggle('is-count', p.k==='turn'&&!isCar());
+  band.classList.toggle('is-count', p.k==='turn' && !isCircuit());
   band.classList.toggle('is-wait', intro||p.k==='prep'||p.k==='switch');
   if(!useRing()) measureArc();
-  if(isCar() && p.k!=='done') paintPic(p.k==='turn'?p.car:0);
+  if(isCircuit() && p.k!=='done') paintPic(p.k==='turn'||p.k==='switch'?p.slot:0);
   lastNum=null;
 
   var top=$('tTop'), bot=$('tBot');
@@ -803,15 +882,19 @@ function paintPhase(i){
   paintTimeline();
 }
 
-/* Carousel picture: the first one is already there during preparation, then one per turn */
+/* One picture for the turn being prepared, asked, or handed over. */
 var lastPic=null;
-function paintPic(n){
-  var el=$('bpic'); if(!el||lastPic===n) return;
-  var k=CAR.seq[n%CAR.seq.length];
-  el.innerHTML=CAR_SIL[k];
-  el.setAttribute('aria-label', k==='m'?'Picture: a man':'Picture: a woman');
+function paintPic(slot){
+  var v=variantById(S.pics[slot]||S.pics[0]);
+  var q=$('bq');
+  if(q && q.textContent!==v.question) q.textContent=v.question;
+  var el=$('bpic'); if(!el) return;
+  var key=slot+':'+v.id;
+  if(lastPic===key) return;
+  el.innerHTML=v.art;
+  el.setAttribute('aria-label', 'Picture: '+v.label);
   el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap');
-  lastPic=n;
+  lastPic=key;
 }
 
 /* ---------- motion helpers ---------- */
@@ -922,8 +1005,8 @@ function paintFrame(){
   if(p.k==='done') $('donev').style.top=(band.offsetTop+band.offsetHeight/2).toFixed(1)+'px';
 
   var prog=clamp(local/p.d);
-  var counting=(p.k==='turn'&&!isCar());
-  var final=(counting&&rem<=5);
+  var counting=(p.k==='turn' && !isCircuit());
+  var final=(counting&&p.d>5&&rem<=5);
   band.classList.toggle('is-final', final);
   var shownSec=counting?rem:null;
 
@@ -961,19 +1044,18 @@ function paintFrame(){
         cnt.textContent=''; lastNum='';
       }
     }
-    /* the ball: yellow and travelling only during a turn. Between turns the yellow fill
-       fades at the end of the arc and the grey ball fades in at the start, bouncing. */
+    /* Yellow only while a turn is in progress, always travelling from the start of the arc.
+       The switch parks that same start point, so the next countdown does not leap backward. */
     var bu=0, fu=0, bo=1, fo=1, from=0;
-    if(p.k==='turn'&&isCar()){
-      /* Carousel: the ball goes across on one turn and back on the next, so a handover never jumps */
-      from=p.car%2?1:0; bu=from?1-prog:prog; fu=bu;
+    if(p.k==='turn'){
+      if(isCircuit() && (p.slot%2)){ bu=1-prog; fu=1-prog; from=1; }
+      else { bu=prog; fu=prog; }
     }
-    else if(p.k==='turn'){ bu=prog; fu=prog; }
     else if(p.k==='switch'){
       fu=1; fo=rm?0:1-clamp(local/0.36);
       bu=0; bo=rm?1:clamp(local/0.28);
     } else if(p.k==='done'){
-      var lp=PH[i-1]; from=(isCar()&&lp.car%2)?1:0; bu=1-from; fu=bu;
+      bu=1; fu=1;
     }
     paintArc(bu, fu, bo, fo, from);
   }
@@ -1037,10 +1119,14 @@ function tickControls(){
 function stepIcon(kind){
   var pen='fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"';
   var svg;
-  if(kind==='speak'){
-    svg='<svg viewBox="0 0 24 24" '+pen+' aria-hidden="true"><circle cx="7.4" cy="8.6" r="2.3"/><path d="M5.2 18.6c.5-2.5 1.7-3.8 3.4-4"/><path d="M12.6 7.2c1.1 1 1.1 3.2 0 4.3"/><path d="M14.8 5.3c2 1.9 2 5.8 0 7.7"/></svg>';
-  } else if(kind==='count'){
-    svg='<svg viewBox="0 0 24 24" '+pen+' aria-hidden="true"><path d="M8 11.2V6.6a1.15 1.15 0 0 1 2.3 0v4.8"/><path d="M10.3 10.4V5.4a1.15 1.15 0 0 1 2.3 0V11"/><path d="M12.6 10.8V6.6a1.15 1.15 0 0 1 2.3 0V12"/><path d="M14.9 11.4V8.4a1.15 1.15 0 0 1 2.2.3c.2 1 .1 2.1-.3 3.1-.8 2-2.1 4-4.4 4.7-2 .6-3.8.1-4.9-1.2L6.2 14a1.3 1.3 0 0 1 2-.1"/></svg>';
+  if(kind==='ask'){
+    svg='<svg viewBox="0 0 24 24" '+pen+' aria-hidden="true"><circle cx="7.2" cy="8" r="2.1"/><path d="M4.6 16.8c.5-2.2 1.6-3.3 3.2-3.4"/><path d="M12.2 8.4h6.2a1.6 1.6 0 0 1 1.6 1.6v2.3a1.6 1.6 0 0 1-1.6 1.6h-2.2L14.6 16v-2.1h-2.4a1.6 1.6 0 0 1-1.6-1.6V10a1.6 1.6 0 0 1 1.6-1.6z"/><path d="M15.6 10.6v.7a.7.7 0 0 0 1.2.5"/></svg>';
+  } else if(kind==='answer'){
+    svg='<svg viewBox="0 0 24 24" '+pen+' aria-hidden="true"><circle cx="7.2" cy="8" r="2.1"/><path d="M4.6 16.8c.5-2.2 1.6-3.3 3.2-3.4"/><path d="M13 9.2h6.4"/><path d="M13 12.4h4.6"/><path d="M13 15.6h3.2"/></svg>';
+  } else if(kind==='picture'){
+    svg='<svg viewBox="0 0 24 24" '+pen+' aria-hidden="true"><rect x="3.4" y="4.4" width="17.2" height="15.2" rx="2.2"/><circle cx="8.2" cy="9" r="1.3"/><path d="M4.2 16.6 8.8 12.4l3 2.6 2.2-1.8 5.2 4"/></svg>';
+  } else if(kind==='clock'){
+    svg='<svg viewBox="0 0 24 24" '+pen+' aria-hidden="true"><circle cx="10" cy="12" r="6.2"/><path d="M10 9.1V12l2.2 1.4"/><path d="M16.2 8.2h3.4"/><path d="M18.2 6.6 20.2 8.2 18.2 9.8"/></svg>';
   } else if(kind==='frame'){
     svg='<svg viewBox="0 0 24 24" '+pen+' aria-hidden="true"><rect x="3.4" y="3.4" width="17.2" height="17.2" rx="4" stroke="#F9E24C"/><circle cx="12" cy="9.6" r="2.1"/><path d="M8.2 17.2c.6-2.1 1.9-3.1 3.8-3.1s3.2 1 3.8 3.1"/></svg>';
   } else {
@@ -1049,10 +1135,9 @@ function stepIcon(kind){
   return '<span class="ic-ic">'+svg+'</span>';
 }
 function instrSteps(){
-  var P=PARTNER;
-  var steps=isCar()
-    ?[['speak','You say it.'],['count',P+' watches.'],['frame','The yellow frame marks the speaker.'],['switch','The picture changes while you practice.']]
-    :[['speak','You speak.'],['count',P+' counts.'],['frame','The yellow frame marks the speaker.'],['switch','Switch when the time ends.']];
+  var steps=isCircuit()
+    ?[['speak','You say it.'],['count',PARTNER+' watches.'],['frame','The yellow frame marks the speaker.'],['switch','The picture changes while you practice.']]
+    :[['ask','One asks.'],['answer','The other answers.'],['frame','The yellow frame marks who asks.'],['switch','Switch roles after '+EX.pingpong.turn+' seconds.']];
   return '<div class="ic-steps">'+steps.map(function(s){
     return '<p class="ic-step">'+stepIcon(s[0])+'<span>'+s[1]+'</span></p>';
   }).join('')+'</div>';
@@ -1104,13 +1189,19 @@ function buildTimeline(){
     return '<div class="tl-seg'+(p.k==='turn'?' is-turn':'')+'" style="flex:'+Math.max(p.d,2.6)+' 1 0" onclick="jumpTo('+i+',0)" title="Jump to '+p.tl+'">'
       +'<div class="tl-bar"><i></i></div><div class="tl-lbl">'+p.tl+'</div></div>';
   }).join('');
-  var last=PH.length-1, j=[[0,0,'Teacher intro'],[1,0,'Fold into Instructions'],[2,0,'Preparation']];
-  if(isCar()){
-    j.push([3,0,'First turn \u00b7 '+PH[3].tl],[4,0,'Handover \u2192 '+PH[4].tl],[5,0,'Handover \u2192 '+PH[5].tl],[last-1,0,'Last turn']);
-  } else {
-    j.push([3,0,PH[3].tl],[3,5,PH[3].tl+' · last 5s'],[4,0,'Switch \u2192 '+(PH[4].who==='you'?'You':PARTNER)],[5,0,PH[5].tl],[5,5,PH[5].tl+' · last 5s']);
-  }
-  j.push([last,0,'Completion']);
+  var last=PH.length-1, j=[];
+  PH.forEach(function(p,i){
+    if(p.k==='intro') j.push([i,0,'Teacher intro']);
+    else if(p.k==='fold') j.push([i,0,'Fold into Instructions']);
+    else if(p.k==='prep') j.push([i,0,'Preparation']);
+    else if(p.k==='switch') j.push([i,0,'Switch']);
+    else if(p.k==='turn'){
+      if(!isCircuit() || p.slot===0 || p.slot===1 || i===last-1){
+        j.push([i,0,p.tl]);
+        if(!isCircuit() && p.d>5) j.push([i,p.d-5,p.tl+' · last 5s']);
+      }
+    } else if(p.k==='done') j.push([i,0,'Completion']);
+  });
   $('jumps').innerHTML=j.map(function(x){ return '<button class="hb" onclick="jumpTo('+x[0]+','+x[1]+')">'+x[2]+'</button>'; }).join('');
 }
 function paintTimeline(){
@@ -1125,12 +1216,18 @@ function paintTimelineProgress(){
   }
 }
 function paintReadout(p,rem){
-  var lbl=p.k==='turn'?turnLabel(p.who)+(isCar()?' ('+(p.car+1)+' of '+CAR.turns+')':''):({intro:'Teacher introduction',fold:'Fold into Instructions',prep:'Preparation',switch:'Switch',done:'Completion'})[p.k];
+  var lbl=p.k==='turn'?turnLabel(p.who):({intro:'Teacher introduction',fold:'Fold into Instructions',prep:'Preparation',switch:'Switch',done:'Completion'})[p.k];
+  var pic='';
+  if(isCircuit()&&S.pics.length&&p.k!=='done'&&p.k!=='intro'&&p.k!=='fold'){
+    var v=variantById(S.pics[p.slot||0]);
+    pic=' · '+v.label+' · '+v.question+(S.forcePic?' · review lock':'');
+  }
   var ctl=S.ctlOn?('visible'+(holdControls()?' (held)':' · hides in '+Math.max(0,S.ctlHideAt-S.ui).toFixed(1)+'s')):'hidden · tap to show';
   var html='<b>'+lbl+'</b>'+(p.k==='done'&&S.t>=TOTAL?' · holding':' · '+Math.ceil(rem-1e-6)+'s left in phase')
     +' &nbsp;|&nbsp; Room clock <b>'+fmt(S.room)+'</b> (separate)'
     +' &nbsp;|&nbsp; Controls '+ctl
-    +' &nbsp;|&nbsp; '+exName()+(isCar()?'':' · timer '+CFG.opt.toUpperCase())
+    +' &nbsp;|&nbsp; '+exName()+(isCircuit()?'':' · timer '+CFG.opt.toUpperCase())
+    +pic
     +(S.paused?' &nbsp;|&nbsp; <b>paused</b>':'')
     +(reduced()?' &nbsp;|&nbsp; reduced motion':'')
     +(noteMsg?'<br>'+noteMsg:'');
@@ -1138,6 +1235,8 @@ function paintReadout(p,rem){
 }
 function jumpTo(i,offset){ S.t=PH[i].s+(offset||0)+0.001; S.introHold=(i===0); lastNum=null; }
 function restart(){
+  if(isCircuit()) rollCircuit();
+  lastPic=null;
   S.pi=-1; S.t=0; S.paused=false; lastNum=null; syncPauseBtn();
   S.introHold=true; showControls();
 }
@@ -1153,18 +1252,32 @@ function setStarter(w){
   CFG.starter=w; $('stYou').classList.toggle('on',w==='you'); $('stPartner').classList.toggle('on',w==='partner');
   buildPH(); buildTimeline(); S.pi=-1; lastShare=null;
 }
-function setExercise(e){
+function syncPicButtons(){
+  var map={man:'picMan', woman:'picWoman', pair:'picPair', women:'picWomen'};
+  for(var k in map){ var b=$(map[k]); if(b) b.classList.toggle('on', isCircuit()&&S.forcePic===k); }
+}
+function applyExercise(e){
   CFG.ex=e;
-  $('exPP').classList.toggle('on', e==='pingpong'); $('exCar').classList.toggle('on', e==='carousel');
-  $('room').classList.toggle('is-car', e==='carousel');
+  if(e==='circuit') rollCircuit();
+  $('exPP').classList.toggle('on', e==='pingpong');
+  $('exCir').classList.toggle('on', e==='circuit');
+  $('room').classList.toggle('is-circuit', e==='circuit');
   $('rex').textContent=exName();
-  buildPH(); buildTimeline(); buildBand(); lastShare=null;
+  buildPH(); buildTimeline(); buildBand(); lastShare=null; lastPic=null;
   if(S.t>TOTAL) S.t=TOTAL;
   if(S.instr) paintInstr();
+  syncPicButtons();
 }
-function setTailTurn(on){
-  CFG.tailTurn=on; $('room').classList.toggle('tail-turn', on);
-  $('tlOff').classList.toggle('on', !on); $('tlOn').classList.toggle('on', on);
+function setExercise(e){
+  S.forcePic='';
+  applyExercise(e);
+}
+function forceCircuit(id){
+  S.forcePic=id;
+  applyExercise('circuit');
+  var i=0;
+  for(;i<PH.length;i++) if(PH[i].k==='turn') break;
+  jumpTo(i, 0.08);
 }
 function setSize(short){
   $('phone').classList.toggle('short', short);
@@ -1186,7 +1299,6 @@ buildTimeline();
 setOption('b');
 setExercise('pingpong');
 setStarter('you');
-setTailTurn(false);
 setSize(false);
 setSpeed(1);
 syncReduced();
