@@ -3575,8 +3575,8 @@ body.present #frame .mr-v3 .mr-aid .car-cue,
   uses the <b>Practice Rooms Done badge</b>. The header <b>Session timer</b> is larger but still flat status text. The student-facing
   <b>&ldquo;no volunteers&rdquo; state is gone</b> - an empty pool now returns the student silently to the Main Room, and only the teacher / Cockpit
   would know. And the Main Room gains the <b>Carousel visuals layer</b>: a silhouette card on the shared stage, auto-switching every 5s, with no
-  written labels - a visual tool, not a room transition. Layout, rail, chat, Ask, REC / Now, the demonstration split, the room-consent bridge and
-  the short transition are untouched.</p>
+  written labels - a visual tool, not a room transition. Layout, rail, chat, Ask, REC / Now, the room-consent bridge and
+  the short transition stay. Demonstration mode is gone, so the room no longer splits the teacher video into two videos.</p>
 
   <div class="controls">
     <div class="row">
@@ -3781,7 +3781,7 @@ body.present #frame .mr-v3 .mr-aid .car-cue,
       <ul>
         <li><b>Presentation mode</b> (toggle top-right, or URL) hides all debug controls and shows the classroom full-screen, app-like — for product/dev previews.</li>
         <li><b>Debug / board mode</b> keeps every toggle: panel, perspective, timer phase, activity placement, Grandma steps, video bg, width.</li>
-        <li>URL form: <code>?mode=presentation&amp;scene=dialogue</code> — also accepts <code>perspective</code>, <code>vb</code>, <code>width</code>, <code>panel</code>.</li>
+        <li>URL form: <code>?mode=presentation</code> — also accepts <code>perspective</code>, <code>vb</code>, <code>width</code>, <code>panel</code>. <code>scene=dialogue</code>, <code>scene=demonstrate</code>, <code>scene=volunteer</code> and <code>scene=grandma</code> open the single teacher video; the two-video split is no longer a state.</li>
       </ul>
     </div>
     <div class="note-card">
@@ -4521,7 +4521,7 @@ function pickVolunteer(){
   ST.collapsed=(pick==='you');     /* the chosen student's self-view folds */
   ST.volPhase='none';
   syncAll();
-  setScene('demonstrate');
+  setScene('default');
 }
 
 /* End demonstration -> everyone back to the basic Main Room; the chosen student
@@ -4656,10 +4656,16 @@ var ST={scene:'default',panel:'',width:'wide',camOff:false,collapsed:false,phase
         dismissAsExpanded:false
        };
 
+function mainRoomScene(s){
+  /* Demonstration is gone, so the volunteer ask and every two-video split
+     (demonstration, dialogue, Grandma) resolve to the single teacher video. */
+  if(s==='volunteer'||s==='demonstrate'||s==='dialogue'||s==='grandma') return 'default';
+  return s;
+}
 function render(){
   var f=document.getElementById('frame');
   f.className='frame w-'+ST.width+(ST.vb==='real'?' vb-real':'');
-  var scene=ST.scene, panel=ST.panel, real=ST.vb==='real';
+  var scene=mainRoomScene(ST.scene), panel=ST.panel, real=ST.vb==='real';
   var showStudentRec=(scene==='demonstrate'&&ST.chosen==='you');
   /* (v9) the Practice Room Transfer and the waiting-return screen are full-screen takeovers -
      no topbar / session timer / scrims underneath. Every other scene keeps the Main Room chrome. */
@@ -5187,11 +5193,10 @@ function setPhaseBtns(p){document.querySelectorAll('.ph').forEach(function(x){x.
 function setPerspectiveButtons(){document.querySelectorAll('.ps').forEach(function(x){x.classList.toggle('on',x.dataset.ps===ST.perspective);});}
 function setScene(s){
   clearG(); clearVol();
+  s=mainRoomScene(s);
   if(s!=='roomconsent') clearMCConsent();   /* leaving consent cancels its 10s decision timer */
-  if(s==='volunteer'){ ST.vstep=1; ST.volPhase='ask'; ST.iVolunteered=false; }
   ST.scene=s;
   document.querySelectorAll('.sc').forEach(function(b){b.classList.toggle('on',b.dataset.sc===s);});
-  if(s==='volunteer') armVol();
   if(s==='roomconsent') armMCConsent();      /* every Room Consent shows a visible 10s timer + auto-declines to waiting-return */
   render();
 }
@@ -6103,10 +6108,10 @@ function trigIncomingHidden(){
   if(p.get('mode')!=='debug'){document.body.classList.add('present');document.getElementById('modeBtn').textContent='Exit presentation';}
   var map={scene:'scene',perspective:'perspective',vb:'vb',width:'width',panel:'panel'};
   Object.keys(map).forEach(function(k){var v=p.get(k);if(v!==null)ST[map[k]]=v;});
+  ST.scene=mainRoomScene(ST.scene);
   var chat=p.get('chat');
   if(chat==='hidden'||chat==='compact'||chat==='expanded') ST.chatMode=chat;
   syncAll();
-  if(ST.scene==='volunteer'){ ST.vstep=1; ST.volPhase='ask'; ST.iVolunteered=false; armVol(); }
   render();
 })();
 
