@@ -436,7 +436,7 @@ button{font-family:inherit}
 <link rel="stylesheet" href="../shared/circuit-stickers.css">
 </head>
 <body>
-  <div class="h-title">Practice Room · Mobile v2 exploration <span>Duo Room / Ping-pong &amp; Circuit · isolated sibling of index.html</span></div>
+  <div class="h-title">Practice Room · Mobile v2 exploration <span>Duo Room / Ping-pong, Sprint &amp; Circuit · isolated sibling of index.html</span></div>
   <p class="h-lead">The 1:1 Practice Room on a phone in three moments: the teacher's short introduction, the two-person exercise (preparation, a turn each, a five-second switch between them) and a dedicated completion. The teacher video is a labelled prototype placeholder: there is no recorded clip in the repository. Demo controls stay outside the phone.</p>
 
   <div class="demo">
@@ -450,6 +450,7 @@ button{font-family:inherit}
         <div class="grp-t">Exercise</div>
         <div class="row">
           <button class="hb" id="exPP" onclick="setExercise('pingpong')">Ping-pong · 10s turns, 3s switch</button>
+          <button class="hb" id="exSp" onclick="setExercise('sprint')">Sprint · 10s turns, two rounds</button>
           <button class="hb" id="exCir" onclick="setExercise('circuit')">Circuit · 4s turns, two rounds</button>
         </div>
       </div>
@@ -531,6 +532,7 @@ button{font-family:inherit}
         <li><b>Fold into Instructions.</b> The card's caption changes to "In Instructions", then the card shrinks and is drawn down into the Instructions button, which answers with one soft pulse as it arrives. The people brighten, and only then does the glass strip open. The 5-second preparation starts after that.</li>
         <li><b>Exercise.</b> The speaker's video takes 55% of the video space. The headline, video sizes, name chips, the frame and the timer carry the meaning; there is no subtext line. While someone gets ready, their video grows quickly to its new size and their frame breathes between thin and thick. When the turn starts the frame settles to solid, and a tail of the frame grows into their video from the strip side and keeps moving until the turn ends. The headline sits on the side of the arc that faces the person the line names.</li>
         <li><b>Ping-pong.</b> One person asks and the other answers. The yellow frame stays on the person asking. Preparation and the switch are 3 seconds, then the turn and its timer begin. Each turn is 10 seconds. The instruction clip is 4 seconds.</li>
+        <li><b>Sprint.</b> One person says it as many times as possible and the other counts. The yellow frame marks the speaker. Preparation and each switch are 3 seconds, then the turn and its timer begin. Each turn is 10 seconds, two rounds.</li>
         <li><b>Circuit.</b> A 3-second preparation, then two rounds: four turns of 4 seconds, 16 seconds in all, with no pause between them. The picture changes on every turn and sits under the arc. There is no countdown.</li>
         <li><b>Completion.</b> It happens on the room itself, not a new screen. The strip closes, the frames, chips, header and controls leave, and "Nice work" sits on the line between the two people, where the strip was, with the multicoloured confetti.</li>
       </ul>
@@ -560,13 +562,15 @@ var IMG_TEACHER="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/4QBARXhpZgAA
    separate and never reset by it. Control auto-hide runs on real time.
    ========================================================================= */
 var PARTNER='John', TEACHER='Niv';
-/* Sprint's 10s / 10s / 5s / 5s recipe is not in this file, and it is not overwritten.
-   The old Ping-pong card used Sprint copy ("You speak / John counts") on a 10s / 5s / 10s timer.
-   Ping-pong and Circuit below are the playable recipes. The 5s switch is shared and not shortened. */
+/* Sprint matches the desktop practice room: 3s prep, then two rounds of 10s turns
+   with a 3s switch between them. Ping-pong is one turn each. Circuit is 4s turns. */
 var EX={
   pingpong:{
     name:'Ping-pong', prep:3, turn:10, gap:3, turnsEach:1,
     content:{question:'{Hebrew question}', answer:'{Hebrew answer}'}
+  },
+  sprint:{
+    name:'Sprint', prep:3, turn:10, gap:3, turns:4
   },
   circuit:{
     name:'Circuit', prep:3, turn:4, gap:0, turns:4
@@ -574,6 +578,7 @@ var EX={
 };
 function spec(){ return EX[CFG.ex]; }
 function isCircuit(){ return CFG.ex==='circuit'; }
+function isSprint(){ return CFG.ex==='sprint'; }
 function exName(){ return spec().name; }
 function useRing(){ return CFG.opt==='a' && !isCircuit(); }
 function variantById(id){ return GymStickers.variant(id); }
@@ -590,7 +595,9 @@ function reduced(){ return CFG.reducedSim || !!(mq&&mq.matches); }
 var PH=[], TOTAL=0;
 function other(w){ return w==='you'?'partner':'you'; }
 function askName(w){ return w==='you'?'You ask':PARTNER+' asks'; }
-function turnLabel(w){ return askName(w); }
+function turnTalk(w){ return w==='you'?'Your turn':PARTNER+'\u2019s turn'; }
+function readyLine(w){ return w==='you'?'Get ready, Yael':'Get ready, '+PARTNER; }
+function turnLabel(w){ return (isCircuit()||isSprint())?turnTalk(w):askName(w); }
 function turnCount(s){
   s=s||spec();
   return s.turns || ((s.turnsEach||1)*2);
@@ -610,7 +617,7 @@ function buildPH(){
   for(n=0;n<count;n++){
     w=n%2?b:a;
     if(n>0 && s.gap) PH.push({k:'switch', d:s.gap, who:w, slot:n, tl:'Switch'});
-    PH.push({k:'turn', d:s.turn, who:w, slot:n, tl:isCircuit()?(w==='you'?'Your turn':PARTNER+'\u2019s turn'):askName(w)});
+    PH.push({k:'turn', d:s.turn, who:w, slot:n, tl:turnLabel(w)});
   }
   PH.push({k:'done', d:6, who:PH[PH.length-1].who, tl:'Done'});
   var t0=0; PH.forEach(function(p){ p.s=t0; t0+=p.d; p.e=t0; });
@@ -790,9 +797,9 @@ function doneMarkup(){
 
 /* Prep keeps the ready line. A turn names who is asking. The switch says the role change. */
 function copyFor(p){
-  if(p.k==='turn') return isCircuit()?(p.who==='you'?'Your turn':PARTNER+'\u2019s turn'):askName(p.who);
-  if(p.k==='switch') return 'Switch roles';
-  if(p.k==='prep') return p.who==='you'?'Get ready, Yael':PARTNER+'\u2019s next';
+  if(p.k==='turn') return turnLabel(p.who);
+  if(p.k==='switch') return isSprint()?readyLine(p.who):'Switch roles';
+  if(p.k==='prep') return isSprint()?readyLine(p.who):(p.who==='you'?'Get ready, Yael':PARTNER+'\u2019s next');
   return '';
 }
 function phaseIdx(t){
@@ -1105,6 +1112,10 @@ function stepIcon(kind){
     svg='<svg viewBox="0 0 24 24" '+pen+' aria-hidden="true"><rect x="3.4" y="4.4" width="17.2" height="15.2" rx="2.2"/><circle cx="8.2" cy="9" r="1.3"/><path d="M4.2 16.6 8.8 12.4l3 2.6 2.2-1.8 5.2 4"/></svg>';
   } else if(kind==='clock'){
     svg='<svg viewBox="0 0 24 24" '+pen+' aria-hidden="true"><circle cx="10" cy="12" r="6.2"/><path d="M10 9.1V12l2.2 1.4"/><path d="M16.2 8.2h3.4"/><path d="M18.2 6.6 20.2 8.2 18.2 9.8"/></svg>';
+  } else if(kind==='speak'){
+    svg='<svg viewBox="0 0 24 24" '+pen+' aria-hidden="true"><circle cx="7.4" cy="8.6" r="2.3"/><path d="M5.2 18.6c.5-2.5 1.7-3.8 3.4-4"/><path d="M12.6 7.2c1.1 1 1.1 3.2 0 4.3"/><path d="M14.8 5.3c2 1.9 2 5.8 0 7.7"/></svg>';
+  } else if(kind==='count'){
+    svg='<svg viewBox="0 0 24 24" '+pen+' aria-hidden="true"><path d="M8 11.2V6.6a1.15 1.15 0 0 1 2.3 0v4.8"/><path d="M10.3 10.4V5.4a1.15 1.15 0 0 1 2.3 0V11"/><path d="M12.6 10.8V6.6a1.15 1.15 0 0 1 2.3 0V12"/><path d="M14.9 11.4V8.4a1.15 1.15 0 0 1 2.2.3c.2 1 .1 2.1-.3 3.1-.8 2-2.1 4-4.4 4.7-2 .6-3.8.1-4.9-1.2L6.2 14a1.3 1.3 0 0 1 2-.1"/></svg>';
   } else if(kind==='frame'){
     svg='<svg viewBox="0 0 24 24" '+pen+' aria-hidden="true"><rect x="3.4" y="3.4" width="17.2" height="17.2" rx="4" stroke="#F9E24C"/><circle cx="12" cy="9.6" r="2.1"/><path d="M8.2 17.2c.6-2.1 1.9-3.1 3.8-3.1s3.2 1 3.8 3.1"/></svg>';
   } else {
@@ -1115,6 +1126,8 @@ function stepIcon(kind){
 function instrSteps(){
   var steps=isCircuit()
     ?[['speak','You say it.'],['count',PARTNER+' watches.'],['frame','The yellow frame marks the speaker.'],['switch','The picture changes while you practice.']]
+    :isSprint()
+    ?[['speak','One says it as many times as possible.'],['count','The other counts.'],['frame','The yellow frame marks the speaker.'],['switch','Switch when the time ends.']]
     :[['ask','One asks.'],['answer','The other answers.'],['frame','The yellow frame marks who asks.'],['switch','Switch roles after '+EX.pingpong.turn+' seconds.']];
   return '<div class="ic-steps">'+steps.map(function(s){
     return '<p class="ic-step">'+stepIcon(s[0])+'<span>'+s[1]+'</span></p>';
@@ -1238,6 +1251,7 @@ function applyExercise(e){
   CFG.ex=e;
   if(e==='circuit') rollCircuit();
   $('exPP').classList.toggle('on', e==='pingpong');
+  $('exSp').classList.toggle('on', e==='sprint');
   $('exCir').classList.toggle('on', e==='circuit');
   $('room').classList.toggle('is-circuit', e==='circuit');
   $('rex').textContent=exName();

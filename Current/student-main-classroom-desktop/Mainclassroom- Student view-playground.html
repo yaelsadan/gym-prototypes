@@ -4094,13 +4094,12 @@ function replayReview(){
   if(!ReviewIntro.isReview(SESSION_PARTS[SESSION_PART])){ setReview(true); return; }
   ReviewIntro.replay(document.querySelector('#frame .stage.mr-video'));
 }
-/* mock: the class clock counts down locally; it is not wired to a real session end */
-var sessionLeft=24*60+39;
-/* minutes only (rounded up) until the last 5 minutes, then m:ss */
+/* mock countdown of a 17-minute session, same numeric clock as mobile; not wired to a real session end */
+var sessionLeft=15*60+10;
 function sessionFmt(s){
-  if(s>=300) return Math.ceil(s/60)+' min left';
+  s=Math.max(0, Math.min(s, 17*60));
   var m=Math.floor(s/60), r=s%60;
-  return m+':'+(r<10?'0':'')+r+' left';
+  return m+':'+(r<10?'0':'')+r;
 }
 setInterval(function(){
   if(sessionLeft>0) sessionLeft--;
