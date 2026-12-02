@@ -1,0 +1,42 @@
+/* Review entry animation, shared by the desktop and mobile Main Room.
+   Source of truth: assets/review-intro/review-intro-demo.html (960 x 706 video).
+   Every demo px value is N * --rv-u, so the overlay keeps the demo proportions on any video.
+   Delays subtract --rv-t (seconds already played) so a remount resumes instead of replaying.
+   Each room sets --rv-z to sit above the video and below its self-view. */
+.rv-overlay{
+  position:absolute;inset:0;z-index:var(--rv-z,2);pointer-events:none;
+  container:rv / size;
+}
+.rv-overlay.is-leaving{animation:rvLeave .3s ease calc(0s - var(--rv-lt, 0s)) forwards}
+@keyframes rvLeave{to{opacity:0}}
+
+.rv-scrim,.rv-lock{--rv-u:calc(100cqw / 960)}
+/* portrait video: size by height like the demo, capped so the word (386 units wide) stays within 80% of the width */
+@container rv (aspect-ratio < 1){
+  .rv-scrim,.rv-lock{--rv-u:min(calc(100cqh / 706), calc(80cqw / 386))}
+}
+
+.rv-scrim{position:absolute;inset:0;pointer-events:none;background:radial-gradient(44% 32% at 50% 80%, rgba(30,27,25,0.45), rgba(30,27,25,0) 70%);opacity:0;animation:rvScrim 3s ease calc(0s - var(--rv-t, 0s)) forwards}
+@keyframes rvScrim{0%{opacity:0}15%{opacity:1}72%{opacity:1}100%{opacity:0}}
+.rv-lock{position:absolute;left:50%;top:var(--rv-hero-top, 58%);width:max-content;display:flex;flex-direction:column;align-items:center;gap:calc(2 * var(--rv-u));transform-origin:0 0;transform:translateX(-50%);filter:drop-shadow(0 calc(2 * var(--rv-u)) calc(10 * var(--rv-u)) rgba(0,0,0,0.35));animation:rvDock .8s cubic-bezier(.65,0,.35,1) calc(2.25s - var(--rv-t, 0s)) forwards}
+@keyframes rvDock{to{left:4.58%;top:-0.85%;transform:translateX(0) scale(.48);opacity:.6;filter:drop-shadow(0 calc(1 * var(--rv-u)) calc(4 * var(--rv-u)) rgba(0,0,0,0.15))}}
+.rv-arrowwrap{animation:rvArrowOut .45s ease calc(2.25s - var(--rv-t, 0s)) forwards}
+.rv-arrowwrap svg{width:calc(320 * var(--rv-u));height:calc(93 * var(--rv-u))}
+@keyframes rvArrowOut{to{opacity:0}}
+.rv-word{white-space:nowrap;font-family:"Fedra","Fedra Serif PRO HL",Georgia,serif;font-weight:700;font-style:normal;font-size:calc(104 * var(--rv-u));line-height:1;color:#FFE300;letter-spacing:-0.01em;animation:rvInk .8s ease calc(2.25s - var(--rv-t, 0s)) forwards}
+@keyframes rvInk{to{color:#F7F6EF}}
+.rv-path{stroke-dasharray:100;stroke-dashoffset:100;animation:rvDraw 1.05s cubic-bezier(.55,0,.35,1) calc(.1s - var(--rv-t, 0s)) forwards}
+@keyframes rvDraw{to{stroke-dashoffset:0}}
+.rv-head{opacity:0;transform-box:fill-box;transform-origin:0% 50%;animation:rvPop .32s cubic-bezier(.34,1.56,.64,1) calc(1.08s - var(--rv-t, 0s)) forwards}
+@keyframes rvPop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}
+.rv-tick{opacity:0;stroke-dasharray:100;stroke-dashoffset:100;animation:rvTick .5s ease-out calc(1.2s - var(--rv-t, 0s)) forwards}
+@keyframes rvTick{0%{opacity:0;stroke-dashoffset:100}35%{opacity:1;stroke-dashoffset:0}100%{opacity:0;stroke-dashoffset:-100}}
+.rv-l{display:inline-block;opacity:0;transform:translateY(calc(22 * var(--rv-u))) scale(.86);animation:rvRise .6s cubic-bezier(.34,1.56,.64,1) calc(var(--d, 0s) - var(--rv-t, 0s)) forwards}
+@keyframes rvRise{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){
+.rv-scrim,.rv-arrowwrap{display:none}
+.rv-lock{left:4.58%;top:-0.85%;transform:scale(.48);opacity:0;animation:rvFade .4s ease calc(0s - var(--rv-t, 0s)) forwards}
+@keyframes rvFade{to{opacity:.6}}
+.rv-word{color:#F7F6EF;animation:none}
+.rv-l{animation:none;opacity:1;transform:none}
+}

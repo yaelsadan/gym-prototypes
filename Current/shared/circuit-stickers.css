@@ -1,0 +1,28 @@
+/* Sticker look and the slap. Each room sets --ckt-h and --ckt-max and places .ckt. */
+.ckt{--ckt-h:120px;--ckt-max:190px}
+.ckt-stage{display:flex;align-items:flex-end;justify-content:center}
+.ckt-sticker{
+  display:block;height:var(--ckt-h);width:auto;max-width:none;
+  transform:rotate(var(--tilt, -3deg));transform-origin:50% 100%;
+  filter:drop-shadow(0 6px 10px rgba(55,50,48,0.28));
+  user-select:none;-webkit-user-drag:none;
+}
+.ckt-sticker.is-plural{
+  width:auto;height:var(--ckt-h);max-width:var(--ckt-max);
+  object-fit:contain;object-position:center bottom;
+}
+.ckt-sticker.is-in{animation:cktStickerIn .22s cubic-bezier(.34,1.56,.64,1) both}
+.ckt-sticker.is-out{
+  position:absolute;left:50%;bottom:0;transform:translateX(-50%) rotate(var(--tilt, -3deg));
+  animation:cktStickerOut .12s ease both;
+}
+@keyframes cktStickerIn{
+  from{opacity:0;transform:rotate(-6deg) scale(.85)}
+  to{opacity:1;transform:rotate(var(--tilt, -3deg)) scale(1)}
+}
+@keyframes cktStickerOut{from{opacity:1}to{opacity:0}}
+@keyframes cktStickerFade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){
+  .ckt-sticker.is-in{animation:cktStickerFade .18s ease both}
+  .ckt-sticker.is-out{animation:cktStickerOut .12s ease both}
+}
