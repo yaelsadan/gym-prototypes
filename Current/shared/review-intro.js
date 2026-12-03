@@ -1,5 +1,6 @@
 /* Review entry animation shared by the desktop and mobile Main Room.
-   Markup and timings: assets/review-intro/review-intro-demo.html. Look: review-intro.css.
+   Markup and timings: assets/review-intro 2/review-ball-arrow-demo.html. Look: review-intro.css.
+   "Fedra" is the rooms' existing @font-face for Fedra Serif PRO HL Bold.
 
    ReviewIntro.sync(stageEl, part)  call after every render of the teacher video.
      Plays once when part.type==='review' is entered, keeps the docked word for the rest
@@ -8,7 +9,22 @@
    ReviewIntro.replay(stageEl)      plays it again (dev).
    ReviewIntro.isReview(part) */
 (function(global){
-  var MARKUP='<div class="rv-scrim"></div><div class="rv-lock"><div class="rv-arrowwrap"><svg width="320" height="93" viewBox="-8 0 290 84" fill="none" aria-hidden="true" style="overflow: visible; display: block"><g><path class="rv-path" d="M276 54 C250 56 228 52 214 40 C200 26 204 6 220 8 C236 10 232 36 212 45 C192 54 170 52 152 42 C136 31 140 7 156 9 C172 11 168 37 148 46 C122 56 70 52 24 40" pathLength="100" stroke="#FFE300" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"></path><path class="rv-head" d="M38 29 L22 40 L38 50" stroke="#FFE300" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"></path></g><path class="rv-tick" d="M12 26 L3 19" pathLength="100" stroke="#F7F6EF" stroke-width="3.5" stroke-linecap="round" fill="none"></path><path class="rv-tick" d="M8 40 L-3 40" pathLength="100" stroke="#F7F6EF" stroke-width="3.5" stroke-linecap="round" fill="none"></path><path class="rv-tick" d="M12 54 L3 61" pathLength="100" stroke="#F7F6EF" stroke-width="3.5" stroke-linecap="round" fill="none"></path></svg></div><div class="rv-word"><span class="rv-l" style="--d: 0.500s">R</span><span class="rv-l" style="--d: 0.560s">e</span><span class="rv-l" style="--d: 0.620s">v</span><span class="rv-l" style="--d: 0.680s">i</span><span class="rv-l" style="--d: 0.740s">e</span><span class="rv-l" style="--d: 0.800s">w</span></div></div>';
+  function t(s){ return 'calc('+s+'s - var(--rv-t, 0s))'; }
+  var MARKUP=''
+    +'<div class="ra-scrim"></div>'
+    +'<div class="ra-word">'
+    +'<span class="ra-l" style="animation: raRise .55s cubic-bezier(.34,1.75,.64,1) '+t(0.12)+' forwards, raHop .32s ease-out '+t(1.09)+'">R</span>'
+    +'<span class="ra-l" style="animation: raRise .55s cubic-bezier(.34,1.75,.64,1) '+t(0.17)+' forwards, raHop .32s ease-out '+t(0.98)+'">e</span>'
+    +'<span class="ra-l" style="animation: raRise .55s cubic-bezier(.34,1.75,.64,1) '+t(0.22)+' forwards, raHop .32s ease-out '+t(0.87)+'">v</span>'
+    +'<span class="ra-l" style="animation: raRise .55s cubic-bezier(.34,1.75,.64,1) '+t(0.27)+' forwards, raHop .32s ease-out '+t(0.77)+', raSquash .32s ease-out '+t(1.90)+'">ı</span>'
+    +'<span class="ra-l" style="animation: raRise .55s cubic-bezier(.34,1.75,.64,1) '+t(0.32)+' forwards, raHop .32s ease-out '+t(0.70)+'">e</span>'
+    +'<span class="ra-l" style="animation: raRise .55s cubic-bezier(.34,1.75,.64,1) '+t(0.37)+' forwards, raHop .32s ease-out '+t(0.55)+'">w</span>'
+    +'<svg class="ra-svg" width="1" height="1" aria-hidden="true"><path class="ra-trail" d="M 420.0 -40.0 C 373.2 -36.4, 333.6 -43.6, 308.4 -65.2 C 283.2 -90.4, 290.4 -126.4, 319.2 -122.8 C 348.0 -119.2, 340.8 -72.4, 304.8 -56.2 C 268.8 -40.0, 229.2 -43.6, 196.8 -61.6 C 168.0 -81.4, 175.2 -124.6, 204.0 -121.0 C 232.8 -117.4, 225.6 -70.6, 189.6 -54.4 C 142.8 -36.4, 49.2 -43.6, -33.6 -65.2" pathLength="100" fill="none" stroke="#FFE300" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path>'
+    +'<path class="ra-tick" style="animation: raTick .45s ease-out '+t(1.91)+' forwards" d="M 236 8 L 247 -3" pathLength="100" stroke="#F7F6EF" stroke-width="3" stroke-linecap="round" fill="none"></path>'
+    +'<path class="ra-tick" style="animation: raTick .45s ease-out '+t(1.91)+' forwards" d="M 241 20 L 255 19" pathLength="100" stroke="#F7F6EF" stroke-width="3" stroke-linecap="round" fill="none"></path>'
+    +'<path class="ra-tick" style="animation: raTick .45s ease-out '+t(1.91)+' forwards" d="M 206 8 L 196 -2" pathLength="100" stroke="#F7F6EF" stroke-width="3" stroke-linecap="round" fill="none"></path></svg>'
+    +'<div class="ra-ballpos"><div class="ra-bounce"><div class="ra-ball"></div></div></div>'
+    +'</div>';
   var FONT='700 1em "Fedra"';
   var LEAVE_MS=300;
 
