@@ -82,21 +82,21 @@ html.device .phone{height:100dvh}
 /* header — two compact rows: brand + session countdown / progress control */
 .mh{flex:none;padding:4px 16px 0;position:relative;z-index:5}
 .mh-row{display:flex;align-items:center;justify-content:space-between;gap:12px;height:40px}
-.mh-brand{display:flex;align-items:center;gap:8px;min-width:0}
+.mh-brand{position:relative;display:flex;align-items:center;gap:8px;min-width:0}
+.mh-x{position:absolute;left:0;top:50%;width:32px;height:32px;padding:0;border-radius:999px;border:1px solid var(--gym-hairline);background:transparent;color:var(--gym-ink);display:grid;place-items:center;cursor:pointer;flex:none;opacity:0;pointer-events:none;transform:translateY(-50%);transition:opacity .36s ease}
+.mh-x svg{width:15px;height:15px}
+.mh-mark,.mh-gym{transition:transform .36s ease}
+.room:not(.ctl-hidden) .mh-x{opacity:1;pointer-events:auto}
+.room:not(.ctl-hidden) .mh-mark,
+.room:not(.ctl-hidden) .mh-gym{transform:translateX(40px)}
 .mh-mark{height:26px;width:auto;display:block;flex:none}
 .mh-gym{font-family:"Fedra",var(--font-brand);font-weight:700;font-size:21px;line-height:1;letter-spacing:-.1px}
 .mh-session{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border-radius:999px;background:var(--gym-surface-2);border:1px solid var(--gym-hairline);font-size:13.5px;font-weight:600;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums;flex:none}
 .mh-session svg{width:15px;height:15px;stroke-width:1.7;opacity:.85;flex:none}
 .mh-session.is-final{color:var(--gym-yellow)}
-.mh-part{display:flex;flex-direction:column;align-items:flex-start;gap:6px;max-width:100%;min-height:44px;padding:5px 0 9px;border:none;background:none;cursor:pointer;text-align:left}
-.mh-part-lbl{display:flex;align-items:center;gap:4px;max-width:100%;font-size:14px;font-weight:600;line-height:18px;color:rgba(247,246,239,.88)}
-.mh-part-lbl .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mh-part-lbl svg{width:15px;height:15px;flex:none;opacity:.7;stroke-width:2.2;transition:transform .25s var(--ease)}
-.mh-part.is-on .mh-part-lbl{color:var(--gym-yellow)}
-.mh-part.is-on .mh-part-lbl svg{transform:rotate(180deg);opacity:1}
-.mh-seg{display:flex;gap:4px}
-.mh-seg i{width:18px;height:3px;border-radius:2px;background:rgba(247,246,239,.24)}
-.mh-seg i.on{background:var(--gym-yellow)}
+.mh-part{display:flex;align-items:center;width:100%;min-height:28px;padding:8px 0 12px;border:none;background:none;cursor:pointer}
+.mh-seg{display:block;width:100%;height:4px;border-radius:999px;background:rgba(247,246,239,.24);overflow:hidden}
+.mh-seg i{display:block;height:100%;width:0;border-radius:inherit;background:var(--gym-yellow);transition:width .35s ease}
 
 /* middle: the teacher stage runs from the header down to the dock.
    Sheets and the keyboard are overlays, so neither can resize or re-crop the stage. */
@@ -220,7 +220,7 @@ html.device .phone{height:100dvh}
 .av .av-halo{position:absolute;inset:0;border-radius:50%;opacity:.92;transform:translate(-2.5px,-2.5px)}
 .av .av-face{position:relative;z-index:1;width:100%;height:100%;border-radius:50%;display:flex;align-items:center;justify-content:center;padding-top:1px;background:#F7F6EF;color:var(--brand-charcoal);font-family:"Fedra",var(--font-brand);font-weight:700;font-size:13px;line-height:1;box-shadow:-1px -1px 4px rgba(18,14,12,.18),0 1px 2px rgba(55,50,48,.1)}
 /* ---------- control dock ---------- */
-.dock{flex:none;position:relative;z-index:30;height:var(--dock-h);display:flex;align-items:flex-start;justify-content:space-between;padding:8px 8px 0}
+.dock{flex:none;position:relative;z-index:30;height:var(--dock-h);display:flex;align-items:flex-start;justify-content:space-between;padding:8px 8px 0;transition:opacity .32s ease,transform .32s ease}
 .ctl{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;width:68px;padding:0;border:none;background:none;cursor:pointer}
 .ctl .btn{position:relative;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--gym-control);color:var(--gym-ink);transition:background-color .15s ease,color .15s ease}
 .ctl:active .btn{background:rgba(247,246,239,.22)}
@@ -245,19 +245,48 @@ html.device .phone{height:100dvh}
 .mic-pop::after{content:"";position:absolute;left:32px;bottom:-6px;width:11px;height:11px;background:#2f2b28;border-right:1px solid var(--gym-hairline);border-bottom:1px solid var(--gym-hairline);transform:rotate(45deg)}
 @keyframes popIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 
-/* leave-class confirm — milky bottom sheet over everything */
-.leave-ov{position:absolute;inset:0;z-index:70;display:flex;align-items:flex-end;background:rgba(22,18,16,.5);animation:leaveOvIn .18s ease-out both}
-.leave-sheet{width:100%;padding:24px 20px calc(var(--safe-bottom) + 18px);border-radius:22px 22px 0 0;background:#F7F6EF;color:var(--brand-charcoal);
-  box-shadow:0 -10px 30px rgba(18,14,12,.25);animation:leaveSheetIn .28s var(--ease) both}
-.leave-sheet h2{font-size:21px;font-weight:700;line-height:1.25;letter-spacing:-.2px;margin-bottom:6px}
-.leave-sheet p{font-size:15px;line-height:1.45;color:#544f49}
-.leave-sheet .acts{display:flex;gap:10px;margin-top:20px}
-.leave-sheet .acts button{flex:1;min-height:50px;border-radius:999px;font-size:16px;font-weight:700;cursor:pointer}
-.leave-sheet .lv-stay{background:transparent;color:var(--brand-charcoal);border:1px solid rgba(55,50,48,.2)}
-.leave-sheet .lv-leave{background:var(--gym-alert);color:var(--brand-charcoal);border:1px solid var(--gym-alert)}
-.leave-sheet button:focus-visible{outline:2px solid var(--brand-charcoal);outline-offset:3px}
+/* Dock idle-hide. Gym, the session timer, and progress stay; the stage does not reflow. */
+.room.ctl-hidden .dock{opacity:0;transform:translateY(10px);pointer-events:none}
+.tapcatch{position:absolute;inset:0;z-index:25;display:none;border:0;padding:0;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.room.ctl-hidden .tapcatch{display:block}
+
+/* leave confirm — bottom sheet, same placement as the practice-room sheet. No backdrop blur. */
+.leave-ov{position:absolute;inset:0;z-index:70;background:rgba(34,30,28,.4);-webkit-backdrop-filter:none;backdrop-filter:none;animation:leaveOvIn .18s ease-out both}
+.leave-dlg{position:absolute;left:0;right:0;bottom:0;width:100%;padding:14px 20px 26px;background:rgba(247,246,239,.98);color:var(--brand-charcoal);
+  border-radius:24px 24px 0 0;box-shadow:0 -12px 40px rgba(55,50,48,.2);
+  font-family:var(--font-ui);animation:leaveSheetUp .28s cubic-bezier(.2,.9,.25,1) both}
+.leave-dlg .grab{width:40px;height:4px;border-radius:9px;margin:2px auto 16px;background:rgba(55,50,48,.16)}
+.leave-dlg h2{font-family:var(--font-ui);font-size:20px;font-weight:700;letter-spacing:-.2px;line-height:1.2;margin:0 0 18px;color:var(--brand-charcoal)}
+.leave-dlg p{margin:0 0 18px;font-family:var(--font-ui);font-size:14.5px;font-weight:400;line-height:1.5;color:#544f49}
+.leave-dlg .acts{display:flex;flex-direction:column;gap:9px}
+.leave-dlg .acts button{width:100%;min-height:48px;padding:10px 16px;border-radius:999px;font-family:var(--font-ui);font-size:15px;font-weight:700;line-height:1.15;cursor:pointer}
+.leave-dlg .lv-stay{background:var(--brand-yellow);color:var(--brand-charcoal);border:1px solid var(--brand-yellow)}
+.leave-dlg .lv-leave{background:#fff;color:var(--brand-charcoal);border:1px solid rgba(55,50,48,.12)}
+.leave-dlg .lv-report{background:#F7F6EF;color:var(--gym-alert);border:1px solid var(--gym-alert)}
+.leave-dlg button:focus-visible{outline:2px solid var(--brand-charcoal);outline-offset:3px}
+.left-gym{position:absolute;inset:0;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:28px;background:#373230;color:#F7F6EF;text-align:center}
+.left-gym h2{margin:0;font-family:var(--font-ui);font-size:22px;font-weight:700;letter-spacing:-.2px}
+.left-gym p{margin:0;font-family:var(--font-ui);font-size:15px;line-height:1.45;color:rgba(247,246,239,.82)}
+.lv-note{left:16px;right:16px;width:auto;text-align:center;animation:none}
+.lv-note::after{display:none}
 @keyframes leaveOvIn{from{opacity:0}to{opacity:1}}
-@keyframes leaveSheetIn{from{transform:translateY(100%)}to{transform:none}}
+@keyframes leaveSheetUp{from{transform:translateY(100%)}to{transform:none}}
+
+/* room consent — same decision as the desktop milky popup, as a phone sheet */
+.consent-ov{position:absolute;inset:0;z-index:70;display:flex;align-items:flex-end;background:rgba(43,39,36,.42);-webkit-backdrop-filter:blur(10px) saturate(.92);backdrop-filter:blur(10px) saturate(.92);animation:leaveOvIn .18s ease-out both}
+.consent-sheet{width:100%;padding:22px 20px calc(var(--safe-bottom) + 16px);border-radius:22px 22px 0 0;background:#F7F6EF;color:var(--brand-charcoal);
+  border-top:1px solid rgba(55,50,48,.10);box-shadow:0 -12px 36px rgba(55,50,48,.22);animation:leaveSheetIn .28s var(--ease) both}
+.consent-sheet h2{font-size:22px;font-weight:700;letter-spacing:-.3px;line-height:1.22;margin:0 0 10px}
+.consent-sheet p{font-size:16px;line-height:1.5;color:#544f49;margin:0}
+.consent-sheet .priv{margin-top:8px;font-size:14px;line-height:1.5;color:#716C66}
+.consent-sheet .acts{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.consent-sheet .acts button{width:100%;min-height:52px;border-radius:999px;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.consent-sheet .rc-yes{background:var(--brand-yellow);color:var(--brand-charcoal);border:1px solid var(--brand-yellow)}
+.consent-sheet .rc-no{background:#F7F6EF;color:var(--brand-charcoal);border:1px solid rgba(55,50,48,.14)}
+.consent-sheet button:focus-visible{outline:2px solid var(--brand-charcoal);outline-offset:3px}
+.consent-sheet .rc-line{height:2px;border-radius:1px;margin-top:16px;overflow:hidden;background:rgba(55,50,48,.10)}
+.consent-sheet .rc-line i{display:block;height:100%;width:100%;border-radius:1px;background:rgba(55,50,48,.55);animation:rcbar 10s linear forwards}
+@keyframes rcbar{from{width:100%}to{width:0}}
 
 /* ---------- the ONE shared bottom sheet (Chat · Participants · Timeline) ----------
    Rises to just below the teacher's mouth (expandable to the eye line), slides behind the dock (dock stays usable).
@@ -367,8 +396,8 @@ html.device .phone{height:100dvh}
 
 /* timeline */
 .tl{padding:14px 18px 18px}
-.tl-section{font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:rgba(247,246,239,.72);margin:0 0 12px}
-.tl-section.later{margin-top:6px}
+.tl-section{font-size:13px;font-weight:700;letter-spacing:0;text-transform:none;color:rgba(247,246,239,.72);margin:0 0 12px}
+.tl-section.later{margin-top:18px}
 .tl-later-tg{display:flex;align-items:center;gap:6px;width:100%;min-height:36px;padding:0;border:0;background:none;font-family:inherit;cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent}
 .tl-later-tg:focus-visible{outline:2px solid var(--brand-yellow);outline-offset:2px;border-radius:4px}
 .tl-later-tg .chev{display:inline-flex;width:15px;height:15px;transition:transform .22s ease}
@@ -423,8 +452,10 @@ html.device .phone{height:100dvh}
 .qa-box span{position:absolute;left:4px;top:2px;font-size:10px;font-weight:700;color:#fff;text-shadow:0 1px 2px #000}
 
 @media (prefers-reduced-motion:reduce){
-  .sheet,.sheet.is-open,.kb,.peek,.aid,.mh-part-lbl svg{transition:none!important}
-  #screen.kb-up .stage,.leave-ov,.leave-sheet{animation:none}
+  .sheet,.sheet.is-open,.kb,.peek,.aid,.mh-seg i{transition:none!important}
+  .mh-brand,.dock,.mh-mark,.mh-gym,.mh-x{transition:none}
+  #screen.kb-up .stage,.leave-ov,.leave-dlg,.consent-ov,.consent-sheet{animation:none}
+  .consent-sheet .rc-line i{animation:none;width:100%}
   .car-cue.car-step .car-slot.car-curr,.sh-body.swap,.m.fresh,.ctl .badge,.cue.is-new{animation:none!important}
   .act-done .ad-ic-disk,.act-done .ad-ic-mark,.act-done .ad-ltr{animation:none!important;opacity:1;transform:none}
   .act-done .ad-confetti{display:none}
@@ -446,12 +477,16 @@ html.device .phone{height:100dvh}
     <div class="grp">Walkthrough</div>
     <button onclick="resetAll()">Default classroom</button>
 
+    <div class="grp">Practice rooms</div>
+    <button id="consentBtn" onclick="toggleRoomConsent()">Room consent</button>
+
     <div class="grp">Activity aid (one at a time)</div>
     <div class="row"><button onclick="aidTimer()">Timer 20s</button><button onclick="aidFinal()">Final 5s</button><button onclick="aidDone()">Done</button></div>
     <div class="row"><button onclick="aidCarousel()">Carousel</button><button onclick="aidNext()">Next cue</button><button onclick="aidClear()">Clear aid</button></div>
 
     <div class="grp">Review</div>
     <div class="row"><button class="rv" data-rv="on" onclick="setReview(true)">Review part</button><button class="rv on" data-rv="off" onclick="setReview(false)">Off</button><button onclick="replayReview()">Replay</button></div>
+    <div class="row"><button class="rvn" data-copy="1" onclick="setReviewCopy(1)" title="Let’s review!">1</button><button class="rvn" data-copy="2" onclick="setReviewCopy(2)" title="A quick reminder!">2</button><button class="rvn" data-copy="3" onclick="setReviewCopy(3)" title="Recap time!">3</button></div>
 
     <div class="grp">Chat</div>
     <button onclick="incomingClassmate()">Incoming classmate</button>
@@ -508,15 +543,18 @@ var MIC_OPEN_COPY='Your mic is on for this activity';
 /* ---------- session ---------- */
 var CLASS_COUNT=89;
 /* cue: what the student does right now in this part (placeholder copy).
-   type:'review' marks a Review part: entering it plays the Review intro on the teacher video. */
+   type:'review' marks a Review part. Entering it plays that part's copy:
+   1 Let’s review!, 2 A quick reminder!, 3 Recap time!, then it cycles. */
 var SESSION_PARTS=[
-  {name:'Join &amp; sound check',cue:'Listen'},
-  {name:'Greetings &amp; introductions'},
-  {name:'Ordering at a caf\u00e9',cue:'Your turn'},
-  {name:'Small-talk drill'},
-  {name:'Wrap-up &amp; feedback',cue:'Listen'}
+  {name:'אני רוצה קפה',cue:'Listen'},
+  {name:'אני בלחץ'},
+  {name:'אני רוצה קפה (Review)',cue:'Your turn',type:'review'},
+  {name:'לרוץ'},
+  {name:'אני בלחץ (review)',cue:'Listen',type:'review'},
+  {name:'לרוץ (review)',type:'review'}
 ];
 var SESSION_PART=1;
+var reviewPick=null; /* playground override of the part's review copy; null uses its place in the session */
 var sessionLeft=15*60+10;   /* mock countdown of a 17-minute session, not wired to a real session end */
 function sessionFmt(s){
   var m=Math.floor(s/60), r=s%60;
@@ -538,7 +576,8 @@ var ciX=0;
 var st;
 function freshState(){
   return {panel:'', kb:false, aid:null, act:null, actStart:0, actDur:20, carIdx:0,
-    sheetFull:false, selfHidden:false, selfCorner:'tr', camOff:false, micOpen:false, unread:0, qa:false};
+    sheetFull:false, selfHidden:false, selfCorner:'tr', camOff:false, micOpen:false, unread:0, qa:false,
+    consent:false, consentChoice:''};
 }
 function $(s,root){ return (root||document).querySelector(s); }
 function esc(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
@@ -556,16 +595,15 @@ function statusbar(){
   +'</span></div>';
 }
 function headerHtml(){
-  var seg=''; for(var i=0;i<SESSION_PARTS.length;i++) seg+='<i'+(i<=SESSION_PART?' class="on"':'')+'></i>';
-  var plain=SESSION_PARTS[SESSION_PART].name.replace(/&amp;/g,'&');
+  var n=SESSION_PARTS.length, cur=SESSION_PART;
+  var pct=n?Math.round(((cur+1)/n)*100):0;
   return '<header class="mh">'
     +'<div class="mh-row">'
-      +'<div class="mh-brand"><img class="mh-mark" src="'+IMG.mark+'" alt=""><span class="mh-gym">Gym</span></div>'
+      +'<div class="mh-brand"><button type="button" class="mh-x" id="mhLeave" onclick="openLeaveConfirm(\'gym\')" aria-label="Leave Gym">'+I.x+'</button><img class="mh-mark" src="'+IMG.mark+'" alt=""><span class="mh-gym">Gym</span></div>'
       +'<div class="mh-session'+(sessionLeft<60?' is-final':'')+'" id="sessChip" role="timer" aria-label="Session time left">'+I.clock+'<span class="time" id="sessTime">'+sessionFmt(sessionLeft)+'</span></div>'
     +'</div>'
-    +'<button type="button" class="mh-part" id="partBtn" onclick="togglePanel(\'timeline\')" aria-expanded="false" aria-label="Timeline. Part '+(SESSION_PART+1)+' of '+SESSION_PARTS.length+', '+plain+'">'
-      +'<span class="mh-part-lbl"><span class="t">Part '+(SESSION_PART+1)+' of '+SESSION_PARTS.length+' \u00b7 '+SESSION_PARTS[SESSION_PART].name+'</span>'+I.chevd+'</span>'
-      +'<span class="mh-seg" aria-hidden="true">'+seg+'</span>'
+    +'<button type="button" class="mh-part" id="partBtn" onclick="togglePanel(\'timeline\')" aria-expanded="false" aria-label="Timeline">'
+      +'<span class="mh-seg" aria-hidden="true"><i style="width:'+pct+'%"></i></span>'
     +'</button>'
   +'</header>';
 }
@@ -583,7 +621,7 @@ function dockHtml(){
     +'<button type="button" class="ctl" id="ctlCam" onclick="toggleCam()"></button>'
     +'<button type="button" class="ctl" id="ctlChat" onclick="togglePanel(\'chat\')"></button>'
     +'<button type="button" class="ctl" id="ctlPart" onclick="togglePanel(\'participants\')"></button>'
-    +'<button type="button" class="ctl leave" id="ctlLeave" onclick="openLeaveConfirm()" aria-haspopup="dialog"><span class="btn">'+I.leave+'</span><span class="lbl">Leave class</span></button>'
+    +'<button type="button" class="ctl leave" id="ctlLeave" onclick="openLeaveConfirm()" aria-haspopup="dialog" aria-label="Leave"><span class="btn" aria-hidden="true">'+I.leave+'</span><span class="lbl">Leave</span></button>'
   +'</nav>';
 }
 function keyboardHtml(){
@@ -610,6 +648,7 @@ function build(){
         +'</div>'
       +'</main>'
       +dockHtml()
+      +'<button type="button" class="tapcatch" id="tapcatch" tabindex="-1" aria-hidden="true" onclick="tapScreen(event)"></button>'
     +'</div>'
     +'<section class="sheet" id="sheet" role="dialog" aria-modal="false" aria-labelledby="shTitle">'
       +'<div class="sh-grab" id="shGrab" role="button" tabindex="0" aria-label="Expand panel" aria-expanded="false"><i></i></div>'
@@ -627,16 +666,31 @@ function build(){
   renderAid();
   syncAll();
   syncReview();
+  bindChrome();
+}
+function reviewCopy(){
+  if(reviewPick) return reviewPick;
+  return ReviewIntro.reviewIndex(SESSION_PARTS, SESSION_PARTS[SESSION_PART]);
 }
 function syncReview(){
-  var on=ReviewIntro.isReview(SESSION_PARTS[SESSION_PART]);
-  ReviewIntro.sync($('#stage'),SESSION_PARTS[SESSION_PART]);
+  var part=SESSION_PARTS[SESSION_PART];
+  var on=ReviewIntro.isReview(part);
+  ReviewIntro.sync($('#stage'), part, reviewCopy());
   document.querySelectorAll('.controls .rv').forEach(function(b){ b.classList.toggle('on',b.dataset.rv===(on?'on':'off')); });
+  document.querySelectorAll('.controls .rvn').forEach(function(b){ b.classList.toggle('on', on && Number(b.dataset.copy)===reviewCopy()); });
 }
-/* review helper: make the current part a Review part (plays the intro) or a normal part (fades it out) */
+/* review helper: make the current part a Review part (plays its copy) or a normal part (fades it out) */
 function setReview(on){
   var p=SESSION_PARTS[SESSION_PART];
-  if(on) p.type='review'; else delete p.type;
+  if(on) p.type='review'; else { delete p.type; reviewPick=null; }
+  syncReview();
+}
+function setReviewCopy(n){
+  reviewPick=n;
+  var p=SESSION_PARTS[SESSION_PART];
+  var same=p.type==='review' && ReviewIntro.activeCopy()===n;
+  p.type='review';
+  if(same) ReviewIntro.replay($('#stage'));
   syncReview();
 }
 function replayReview(){
@@ -645,6 +699,7 @@ function replayReview(){
 }
 function setSessionPart(i){
   if(i<0||i>=SESSION_PARTS.length||i===SESSION_PART) return;
+  reviewPick=null;
   SESSION_PART=i;
   var mh=SCR&&SCR.querySelector('.mh'); if(mh) mh.outerHTML=headerHtml();
   var cue=$('#cue'), html=cueHtml();
@@ -677,7 +732,7 @@ function chatBody(){
   h+='</div></div>'
     +'<div class="composer">'
       +'<button type="button" class="rx" aria-label="Reactions" onmousedown="event.preventDefault()">'+I.smile+'</button>'
-      +'<input id="chatInput" type="text" enterkeyhint="send" autocomplete="off" dir="auto" placeholder="Write to the class\u2026" oninput="composerInput()" onkeydown="if(event.key===\'Enter\'){event.preventDefault();sendChat();}" onfocus="composerFocus()" onblur="composerBlur()">'
+      +'<input id="chatInput" type="text" enterkeyhint="send" autocomplete="off" dir="auto" placeholder="Write in chat" oninput="composerInput()" onkeydown="if(event.key===\'Enter\'){event.preventDefault();sendChat();}" onfocus="composerFocus()" onblur="composerBlur()">'
       +'<button type="button" class="send" id="sendBtn" aria-label="Send" onmousedown="event.preventDefault()" onclick="sendChat()">'+I.send+'</button>'
     +'</div>';
   return h;
@@ -722,23 +777,20 @@ function timelineBody(){
     var l=''; subs.forEach(function(x){ l+='<div class="tl-sub"><i></i><span>'+x+'</span></div>'; });
     return '<div class="tl-card"><div class="hd" onclick="this.parentNode.classList.toggle(\'open\')"><div class="b"><div class="nm">'+t+'</div><div class="sub">'+s+'</div></div><span class="chev">'+I.chev+'</span></div><div class="list">'+l+'</div></div>';
   }
-  var later=[
-    card('At the market','Numbers, prices, bargaining',['Warm-up &amp; vocab','Numbers 1&ndash;100','Asking the price','Bargaining role-play','Wrap-up']),
-    card('Coffee &amp; small talk','Caf&eacute; vocabulary, ordering, chit-chat',['Caf&eacute; vocabulary','Ordering drill','Small-talk role-play','Wrap-up'])
+  var stations=SESSION_PARTS.map(function(p){return p.name;});
+  var upcoming=[
+    card('At the market','Numbers, prices, bargaining',stations),
+    card('Coffee &amp; small talk','Caf&eacute; vocabulary, ordering, chit-chat',stations)
   ];
   var h='<div class="sh-scroll"><div class="tl"><div class="tl-section">Current session</div>';
   SESSION_PARTS.forEach(function(p,i){ h+=step(i<SESSION_PART?'done':(i===SESSION_PART?'live':'up'),p.name,i===SESSION_PARTS.length-1); });
-  h+='<button type="button" class="tl-section later tl-later-tg" aria-expanded="'+tlLaterOpen+'" aria-controls="tlLater" onclick="toggleLater(this)">Later today \u00b7 '+later.length+'<span class="chev" aria-hidden="true">'+I.chev+'</span></button>'
-    +'<div class="tl-later" id="tlLater"'+(tlLaterOpen?'':' hidden')+'>'+later.join('')+'</div>'
-    +'</div></div>';
+  /* Nearest upcoming session is Next up. Anything after it is Later. One session left stays Next up. */
+  if(upcoming.length){
+    h+='<div class="tl-section later">Next up</div>'+upcoming[0];
+    if(upcoming.length>1) h+='<div class="tl-section later">Later</div>'+upcoming.slice(1).join('');
+  }
+  h+='</div></div>';
   return h;
-}
-var tlLaterOpen=false;
-function toggleLater(btn){
-  tlLaterOpen=!tlLaterOpen;
-  btn.setAttribute('aria-expanded',tlLaterOpen);
-  var list=document.getElementById(btn.getAttribute('aria-controls'));
-  if(list) list.hidden=!tlLaterOpen;
 }
 
 /* =====================================================================
@@ -767,6 +819,7 @@ function setPanel(p){
     setSheetFull(false);
   }
   syncAll();
+  if(p) showChrome(); else armChromeHide();
 }
 function scrollMsgs(force){
   var s=$('#msgScroll'); if(!s) return;
@@ -883,6 +936,7 @@ function setKb(on){
     setTimeout(function(){ scrollMsgs(true); },320);
   }
   note();
+  if(on) showChrome(); else armChromeHide();
 }
 function chatWithKeyboard(){
   if(st.panel!=='chat') setPanel('chat');
@@ -1124,20 +1178,77 @@ function micTap(){
 }
 function hideMicPop(){ clearTimeout(micPopT); var p=$('#micPop'); if(p) p.remove(); }
 
-/* Leave class: confirm first, as a bottom sheet. "Leave" is a placeholder (no exit flow here) and just closes. */
-function openLeaveConfirm(){
+/* Control dock: visible on open, fades after ~3s idle, first tap only brings it back.
+   Gym and the timers stay. The dock stays up while a sheet, the keyboard, or a dialog is open. */
+var CTL_IDLE=3000, ctlTimer=null, ctlOn=true;
+function chromeHeld(){
+  if(!st) return true;
+  if(st.panel||st.kb||st.consent) return true;
+  if(SCR&&SCR.querySelector('.leave-ov,.consent-ov')) return true;
+  return false;
+}
+function showChrome(){
+  var room=$('#room'); if(!room) return;
+  room.classList.remove('ctl-hidden');
+  ctlOn=true;
+  armChromeHide();
+}
+function hideChrome(){
+  if(chromeHeld()){ armChromeHide(); return; }
+  var room=$('#room'); if(!room) return;
+  room.classList.add('ctl-hidden');
+  ctlOn=false;
+  clearTimeout(ctlTimer); ctlTimer=null;
+}
+function armChromeHide(){
+  clearTimeout(ctlTimer);
+  ctlTimer=setTimeout(hideChrome, CTL_IDLE);
+}
+function tapScreen(e){
+  if(e){ e.preventDefault(); e.stopPropagation(); }
+  showChrome();
+}
+function bindChrome(){
+  var room=$('#room'); if(!room) return;
+  room.addEventListener('pointerdown',function(){
+    if(ctlOn && !chromeHeld()) armChromeHide();
+  },true);
+  ctlOn=true;
+  armChromeHide();
+}
+
+/* X and the footer Leave button both open Leave Gym. No body, no timer.
+   This prototype has no ending screen, so Leave covers the room with the left-Gym state. */
+var leaveFrom='room';
+function leaveMain(report){
+  var old=SCR&&SCR.querySelector('.left-gym'); if(old) old.remove();
+  var panel=document.createElement('div');
+  panel.className='left-gym';
+  panel.setAttribute('role','status');
+  panel.innerHTML='<h2>You\u2019ve left Gym</h2>'+(report?'<p>The team has been told.</p>':'');
+  SCR.appendChild(panel);
+}
+function openLeaveConfirm(kind){
   var host=$('#overlay'); if(!host || host.querySelector('.leave-ov')) return;
+  leaveFrom=kind==='gym'?'gym':'room';
   hideMicPop();
   if(st.kb) blurComposer();
   var ov=document.createElement('div');
   ov.className='leave-ov';
-  ov.innerHTML='<div class="leave-sheet" role="dialog" aria-modal="true" aria-labelledby="leaveTtl" aria-describedby="leaveTxt">'
-    +'<h2 id="leaveTtl">Leave the Gym session?</h2>'
-    +'<p id="leaveTxt">You can rejoin while the session is still running.</p>'
+  ov.innerHTML='<div class="leave-dlg" role="dialog" aria-modal="true" aria-labelledby="leaveTtl">'
+    +'<div class="grab" aria-hidden="true"></div>'
+    +'<h2 id="leaveTtl">Leave Gym?</h2>'
     +'<div class="acts"><button type="button" class="lv-stay" data-act="stay">Stay</button>'
-    +'<button type="button" class="lv-leave" data-act="leave">Leave</button></div></div>';
+    +'<button type="button" class="lv-leave" data-act="leave">Leave</button>'
+    +'<button type="button" class="lv-report" data-act="report">Leave and report</button></div></div>';
   ov.addEventListener('pointerdown',function(e){ if(e.target===ov) closeLeaveConfirm(); });
-  ov.addEventListener('click',function(e){ if(e.target.closest('[data-act]')) closeLeaveConfirm(); });
+  ov.addEventListener('click',function(e){
+    var act=e.target.closest('[data-act]'); if(!act) return;
+    var kind=act.getAttribute('data-act');
+    closeLeaveConfirm();
+    if(kind==='leave') leaveMain(false);
+    else if(kind==='report') leaveMain(true);
+  });
   ov.addEventListener('keydown',function(e){
     if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); closeLeaveConfirm(); return; }
     if(e.key!=='Tab') return;
@@ -1146,12 +1257,75 @@ function openLeaveConfirm(){
     else if(!e.shiftKey && document.activeElement===last){ e.preventDefault(); first.focus({preventScroll:true}); }
   });
   host.appendChild(ov);
+  showChrome();
   ov.querySelector('[data-act="stay"]').focus({preventScroll:true});
 }
 function closeLeaveConfirm(){
   var ov=SCR&&SCR.querySelector('.leave-ov'); if(ov) ov.remove();
-  var t=$('#ctlLeave'); if(t) t.focus({preventScroll:true});
+  var t=leaveFrom==='gym'?$('#mhLeave'):$('#ctlLeave'); if(t) t.focus({preventScroll:true});
+  armChromeHide();
 }
+
+/* Room consent — the one camera/mic decision before a practice room.
+   Yes → practice-room transfer. Not now / 10s → waiting-return.
+   Those screens live in the transition file; here the choice is recorded. */
+var mcConsentTimer=null;
+function clearMCConsent(){ if(mcConsentTimer){ clearTimeout(mcConsentTimer); mcConsentTimer=null; } }
+function syncConsentBtn(){
+  var b=document.getElementById('consentBtn');
+  if(b) b.classList.toggle('on',!!(st&&st.consent));
+}
+function toggleRoomConsent(){
+  if(st.consent){ st.consentChoice=''; closeRoomConsent(); }
+  else openRoomConsent();
+}
+function openRoomConsent(){
+  var host=$('#overlay'); if(!host || host.querySelector('.consent-ov')) return;
+  closeLeaveConfirm();
+  hideMicPop();
+  if(st.kb) blurComposer();
+  st.consent=true;
+  st.consentChoice='';
+  var ov=document.createElement('div');
+  ov.className='consent-ov';
+  ov.innerHTML='<div class="consent-sheet" role="dialog" aria-modal="true" aria-labelledby="consentTtl">'
+    +'<h2 id="consentTtl">Yalla, practice rooms!</h2>'
+    +'<p>Your camera and mic need to be on so you can speak with a classmate.</p>'
+    +'<p class="priv">They\u2019re shared only inside the practice room.</p>'
+    +'<div class="acts"><button type="button" class="rc-yes" data-act="yes">Yes, turn on &amp; join</button>'
+    +'<button type="button" class="rc-no" data-act="no">Not now</button></div>'
+    +'<div class="rc-line" aria-hidden="true"><i></i></div></div>';
+  ov.addEventListener('click',function(e){
+    var act=e.target.closest('[data-act]');
+    if(!act) return;
+    if(act.getAttribute('data-act')==='yes') roomConsentYes();
+    else roomConsentNo();
+  });
+  ov.addEventListener('keydown',function(e){
+    if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); st.consentChoice=''; closeRoomConsent(); return; }
+    if(e.key!=='Tab') return;
+    var bs=ov.querySelectorAll('button'), first=bs[0], last=bs[bs.length-1];
+    if(e.shiftKey && document.activeElement===first){ e.preventDefault(); last.focus({preventScroll:true}); }
+    else if(!e.shiftKey && document.activeElement===last){ e.preventDefault(); first.focus({preventScroll:true}); }
+  });
+  host.appendChild(ov);
+  clearMCConsent();
+  mcConsentTimer=setTimeout(function(){ if(st.consent) roomConsentNo(); },10000);
+  syncConsentBtn();
+  note();
+  showChrome();
+  ov.querySelector('[data-act="yes"]').focus({preventScroll:true});
+}
+function closeRoomConsent(){
+  clearMCConsent();
+  st.consent=false;
+  var ov=SCR&&SCR.querySelector('.consent-ov'); if(ov) ov.remove();
+  syncConsentBtn();
+  note();
+  armChromeHide();
+}
+function roomConsentYes(){ st.consentChoice='yes'; closeRoomConsent(); }
+function roomConsentNo(){ st.consentChoice='no'; closeRoomConsent(); }
 
 /* =====================================================================
    DOCK + HEADER SYNC
@@ -1160,7 +1334,7 @@ function syncDock(){
   var mic=$('#ctlMic'), cam=$('#ctlCam'), chat=$('#ctlChat'), part=$('#ctlPart');
   mic.className='ctl'+(st.micOpen?' is-on':'');
   mic.setAttribute('aria-label',st.micOpen?MIC_OPEN_COPY:('Listening. '+MIC_LOCKED_COPY));
-  mic.innerHTML='<span class="btn">'+(st.micOpen?I.mic:I.micLock)+'</span><span class="lbl">'+(st.micOpen?'Mic on':'Listening')+'</span>';
+  mic.innerHTML='<span class="btn">'+I.mic+(st.micOpen?'':'<span class="slash"></span>')+'</span><span class="lbl">'+(st.micOpen?'Mic on':'Listening')+'</span>';
   cam.setAttribute('aria-label',st.camOff?'Turn camera on':'Turn camera off');
   cam.innerHTML='<span class="btn">'+I.cam+(st.camOff?'<span class="slash"></span>':'')+'</span><span class="lbl">Camera</span>';
   var chatOn=st.panel==='chat';
@@ -1244,6 +1418,7 @@ function note(){
   n.innerHTML='sheet: <b>'+(st.panel||'closed')+'</b>'+(st.panel&&st.sheetFull?' (expanded)':'')+(st.kb?' \u00b7 keyboard up':'')
     +' \u00b7 aid: <b>'+aid+'</b>'+(st.panel&&st.aid?' (docked in sheet header)':'')
     +' \u00b7 unread: '+st.unread
+    +(st.consent?'<br>room consent: <b>open</b>':(st.consentChoice==='yes'?'<br>room consent: <b>yes</b> \u2192 practice room transfer':(st.consentChoice==='no'?'<br>room consent: <b>not now</b> \u2192 waiting return':'')))
     +'<br>self-view: '+(st.selfHidden?'hidden':'shown')+' ('+({tl:'top-left',tr:'top-right',bl:'bottom-left',br:'bottom-right'})[st.selfCorner]+')'+' \u00b7 camera: '+(st.camOff?'off':'on')+' \u00b7 mic: '+(st.micOpen?'open (teacher)':'muted, teacher-controlled')
     +(stage?('<br>stage '+stage.offsetWidth+'\u00d7'+stage.offsetHeight+' \u00b7 video scale '+f.scale.toFixed(3)+' (fixed for this device)'):'');
 }
@@ -1257,11 +1432,12 @@ function setSize(s){
   requestAnimationFrame(function(){ layout(); drawQA(); note(); });
 }
 function resetAll(){
-  stopCar(); clearTimeout(peekT); hideMicPop();
+  stopCar(); clearTimeout(peekT); hideMicPop(); clearMCConsent();
   MSGS=MSGS.slice(0,MSGS_START);
   var qa=st&&st.qa;
   st=freshState(); st.qa=!!qa;
   build();
+  syncConsentBtn();
 }
 
 /* ---------- boot ---------- */
@@ -1301,7 +1477,11 @@ function resetAll(){
     var t=document.getElementById('sessTime'); if(t) t.textContent=sessionFmt(sessionLeft);
     var c=document.getElementById('sessChip'); if(c) c.classList.toggle('is-final',sessionLeft<60);
   },1000);
-  document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ if(st.kb) blurComposer(); else if(st.panel) setPanel(''); } });
+  document.addEventListener('keydown',function(e){
+    if(e.key!=='Escape') return;
+    if(st.consent){ st.consentChoice=''; closeRoomConsent(); return; }
+    if(st.kb) blurComposer(); else if(st.panel) setPanel('');
+  });
   requestAnimationFrame(actRAF);
   window.addEventListener('load',function(){ layout(); drawQA(); note(); });
 })();

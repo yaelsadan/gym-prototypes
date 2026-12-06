@@ -74,6 +74,21 @@ h1{font-size:21px;font-weight:700}
 .controls button.on{background:var(--brand-charcoal);color:#fff;border-color:var(--brand-charcoal)}
 .controls button.play{background:var(--brand-yellow);border-color:var(--brand-yellow);color:var(--brand-charcoal)}
 .controls .sep{width:1px;height:24px;background:var(--line-subtle);margin:0 6px}
+.controls .set-row{display:flex;gap:6px}
+.controls input[type=range]{width:180px;accent-color:var(--brand-charcoal)}
+.controls .set-readout{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--text-muted);font-variant-numeric:tabular-nums}
+.controls .set-readout b{color:var(--text-primary);font-weight:700}
+.controls .set-readout button{min-height:0;padding:2px 8px;font-size:12px}
+.controls .set-scrub{position:relative;min-width:220px;padding-top:2px}
+.controls .set-scrub input[type=range]{width:100%}
+.controls .set-scrub-marks{position:relative;height:16px;margin:0 7px}
+.controls .set-scrub-marks span{
+  position:absolute;top:0;transform:translateX(-50%);
+  font-size:10px;font-weight:700;color:var(--text-muted);white-space:nowrap;
+}
+.controls .set-scrub-marks span::before{
+  content:"";position:absolute;left:50%;top:-6px;width:1px;height:6px;background:var(--text-muted);
+}
 .state-note{font-size:12.5px;color:var(--text-muted);max-width:980px;margin:0 0 14px;line-height:1.45}
 .mode-btn{position:fixed;top:14px;right:16px;z-index:200;font-family:inherit;font-size:12px;font-weight:700;background:var(--brand-charcoal);color:#fff;border:none;border-radius:8px;padding:8px 12px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 body.present{padding:0;background:#000}
@@ -108,23 +123,15 @@ body.present .mode-btn:hover{opacity:1}
 
 /* Lockup — quieter than Main Room topbar */
 .lockup{position:absolute;left:28px;top:24px;z-index:6;display:flex;align-items:center;gap:10px}
-.lockup .mark{width:10px;height:10px;border-radius:50%;background:var(--brand-yellow)}
+.lockup .gym-mark,.lockup .lockup-mark{height:32px;width:auto;flex:none;display:block}
 .lockup .name{font-family:"FedraSerifPro",var(--font-brand);font-size:18px;font-weight:700;font-style:normal;font-synthesis:none;letter-spacing:-.2px}
-.lockup .with{font-family:"FedraSerifPro",var(--font-brand);font-size:13px;font-weight:600;font-style:italic;font-synthesis:none;opacity:.62;margin-left:2px}
-.lockup .teacher-av{
-  width:36px;height:36px;border-radius:50%;overflow:hidden;flex:none;
-  border:1.5px solid rgba(255,246,236,.78);box-shadow:0 1px 4px rgba(55,50,48,.28);background:#EDE8DC;
-}
-.lockup .teacher-av img{width:100%;height:100%;object-fit:cover;object-position:center 18%;display:block}
 
 /* Welcome lockup — Main Room .topbar .meta size/type. Position matches topbar padding (no leave button). */
 .lockup.welcome-lockup{
   left:28px;top:18px;gap:12px;
   text-shadow:0 1px 3px rgba(55,50,48,.5);
 }
-.lockup.welcome-lockup .teacher-av{
-  width:52px;height:52px;
-}
+.lockup.welcome-lockup .gym-mark,.lockup.welcome-lockup .lockup-mark{height:34px;width:auto}
 .lockup.welcome-lockup .session-id{
   display:flex;flex-direction:row;align-items:baseline;flex-wrap:nowrap;
   gap:.34em;line-height:1.1;color:#fff;white-space:nowrap;
@@ -133,11 +140,6 @@ body.present .mode-btn:hover{opacity:1}
   font-family:"FedraSerifPro",var(--font-brand),Georgia,serif;
   font-weight:700;font-style:normal;font-synthesis:none;
   font-size:22px;letter-spacing:-.2px;
-}
-.lockup.welcome-lockup .id-with{
-  font-family:"FedraSerifPro",var(--font-brand),Georgia,serif;
-  font-weight:600;font-style:italic;font-synthesis:none;
-  font-size:22px;letter-spacing:0;opacity:.9;
 }
 
 /* ---------- Welcome (canonical) — scoped; Welcome Late keeps .welcome below ---------- */
@@ -182,8 +184,7 @@ body.present .mode-btn:hover{opacity:1}
 .w-stack .w-copy{
   display:flex;flex-direction:column;align-items:flex-start;
 }
-.w-stack .w-icon{width:84px;height:64px;display:block;object-fit:contain;margin:0 0 52px}
-.welcome-canon:not(.is-late) .w-stack .w-icon{width:69.4px;height:64px;object-fit:unset}
+.w-stack .w-icon,.welcome-canon.is-late .w-icon{width:69.4px;height:64px;display:block;margin:0 0 52px}
 .w-stack h2{
   font-family:var(--font-brand);font-style:normal;font-synthesis:none;
   font-size:72px;line-height:1.12;letter-spacing:-.3px;margin:0 0 8px;color:#fff;
@@ -235,18 +236,27 @@ body.present .mode-btn:hover{opacity:1}
 .av-canon{
   position:absolute;inset:0;z-index:1;
   display:flex;flex-direction:column;align-items:center;justify-content:center;
-  text-align:center;padding:72px 48px 40px;
+  text-align:center;padding:48px 48px 20px;
 }
 .av-canon .av-head,.av-canon .av-foot{display:flex;flex-direction:column;align-items:center;flex:none}
-.av-canon .av-head{margin-top:18px;margin-bottom:24px}
-.av-canon .av-foot{margin-top:18px}
+.av-canon .av-head{margin-top:8px;margin-bottom:12px}
+.av-canon .av-foot{margin-top:10px}
+.av-canon:has(.av-session-status){
+  justify-content:flex-start;
+  padding-top:56px;padding-bottom:16px;
+}
+.av-canon:has(.av-session-status) .av-head{margin-top:4px;margin-bottom:8px}
+.av-canon:has(.av-session-status) .av-session-status{margin-bottom:10px}
+.av-canon:has(.av-session-status) .preview{height:280px;aspect-ratio:auto}
+.av-canon:has(.av-session-status) .av-foot{margin-top:8px}
+.av-canon:has(.av-session-status) .av-privacy{margin-bottom:12px}
 .av-canon h2{
   font-family:var(--font-brand);font-weight:400;font-synthesis:none;
   font-size:36px;line-height:1.16;letter-spacing:-.2px;margin:0;color:#fff;
 }
 .av-canon .av-card{
   position:relative;width:min(688px,calc(60vw + 28px));max-width:100%;flex:none;
-  padding:14px 14px 26px;
+  padding:14px 14px 78px;
   border-radius:18px;
   border:1px solid rgba(247,246,239,.28);
   background:rgba(247,246,239,.10);
@@ -294,9 +304,11 @@ body.present .mode-btn:hover{opacity:1}
 }
 .av-tools{display:flex;gap:14px;margin:18px 0 8px}
 .av-canon .av-tools{
-  position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);
-  z-index:3;margin:0;gap:16px;align-items:center;
+  position:absolute;left:50%;bottom:10px;transform:translateX(-50%);
+  z-index:3;margin:0;gap:16px;align-items:flex-start;
 }
+.av-canon .av-tool{display:flex;flex-direction:column;align-items:center;gap:6px;width:52px}
+.av-canon .av-tool-label{font-size:12px;font-weight:600;line-height:1;color:rgba(247,246,239,.86)}
 .av-canon .av-tools .cbtn{
   width:52px;height:52px;padding:0;color:#F7F6EF;
   background:
@@ -402,7 +414,7 @@ body.present .mode-btn:hover{opacity:1}
    intent — do not reintroduce a max-width that would wrap it. */
 .av-canon .av-privacy{
   font-size:24px;font-weight:500;line-height:1.45;color:rgba(247,246,239,.82);
-  max-width:none;white-space:nowrap;margin:0 0 26px;
+  max-width:none;white-space:nowrap;margin:0 0 14px;
 }
 .av-canon .acts{display:flex;justify-content:center}
 /* Scoped to A/V so the Waiting Room and Ending CTAs keep their own sizes. */
@@ -413,8 +425,8 @@ body.present .mode-btn:hover{opacity:1}
 
 /* ---------- Waiting Room (canonical wait) ---------- */
 .lockup.waiting-lockup{left:28px;top:28px;gap:9px}
-.lockup.waiting-lockup .teacher-av{width:52px;height:52px}
-.lockup.waiting-lockup .id-gym,.lockup.waiting-lockup .id-with{font-size:22px}
+.lockup.waiting-lockup .gym-mark,.lockup.waiting-lockup .lockup-mark{height:34px;width:auto}
+.lockup.waiting-lockup .id-gym{font-size:22px}
 .wait{
   position:absolute;inset:0;
   background:radial-gradient(ellipse 78% 72% at 62% 34%,#928F7D 0%,#373230 70%);
@@ -522,6 +534,8 @@ body.present .mode-btn:hover{opacity:1}
 .wait:not(.flash-open) h2{font-size:48px}
 .wait:not(.flash-open) .count{font-size:112px;margin-top:16px;margin-bottom:84px}
 .wait:not(.flash-open) .invite{font-size:24px;margin-bottom:20px}
+.wait.is-blocked:not(.flash-open) .wait-copy{left:28px;right:340px}
+.wait.is-blocked:not(.flash-open) .invite{max-width:100%}
 .wait:not(.flash-open) .wait-acts .btn{min-width:252px;min-height:58px;font-size:17px}
 .wait-flash-stack{
   position:relative;min-width:0;min-height:0;
@@ -1135,10 +1149,15 @@ body.present .mode-btn:hover{opacity:1}
 }
 .ending.is-close.ending-base .end-today li{
   position:relative;
-  min-height:41px;
+  min-height:58px;
   padding:0 0 0 50px;
   font-size:25px;
-  line-height:1.62;
+  line-height:1.3;
+}
+.ending.is-close.ending-base .end-today .end-phrase,
+.ending.is-close.ending-base .end-today .end-gloss{display:block}
+.ending.is-close.ending-base .end-today .end-gloss{
+  margin-top:2px;color:rgba(247,246,239,.58);font-size:16px;font-weight:500;line-height:1.3;
 }
 .ending.is-close.ending-base .end-today li + li{
   margin-top:20px;
@@ -1162,6 +1181,9 @@ body.present .mode-btn:hover{opacity:1}
 .ending.is-close.ending-base .end-today li:nth-child(3)::before{
   animation-delay:-1.24s;
 }
+.ending.is-close.ending-base .end-today li:nth-child(4)::before{
+  animation-delay:-1.86s;
+}
 .ending.is-close.ending-base .end-today li::after{
   content:"";
   position:absolute;
@@ -1180,6 +1202,9 @@ body.present .mode-btn:hover{opacity:1}
 }
 .ending.is-close.ending-base .end-today li:nth-child(3)::after{
   animation-delay:-1.24s;
+}
+.ending.is-close.ending-base .end-today li:nth-child(4)::after{
+  animation-delay:-1.86s;
 }
 @keyframes earnedCoinSpin{
   0%{transform:translateY(-50%) scaleX(1)}
@@ -1274,9 +1299,10 @@ body.present .mode-btn:hover{opacity:1}
   max-width:670px;
   column-gap:36px;
 }
+.ending.is-close.ending-prompt .end-people h3{white-space:normal}
 .ending.is-close.ending-prompt .end-reflection{
   position:absolute;z-index:5;
-  top:148px;right:56px;width:428px;
+  top:120px;right:20px;left:auto;width:min(400px,calc(100% - 780px));
   padding:16px 18px 18px;
   border:1px solid rgba(247,246,239,.26);
   border-radius:16px;
@@ -1613,11 +1639,6 @@ body.present .mode-btn:hover{opacity:1}
   font-family:var(--font-ui);font-size:92px;font-weight:800;font-variant-numeric:tabular-nums;
   letter-spacing:-2px;line-height:1;
 }
-.practice-wait-reassurance{
-  margin:12px 0 0;color:rgba(247,246,239,.66);
-  font-size:20px;font-weight:600;line-height:1.4;
-}
-
 /* Room-to-room rally — two separate paddles, yellow ball passed between them.
    The assembled Welcome lens is not used here.
    Pivot is the handle, not the head: same stance translate, rotate-only snaps. */
@@ -1884,8 +1905,14 @@ body.present .mode-btn:hover{opacity:1}
 .is-playing[data-v="c"] [data-splash="to"]{animation:pg-c-to 2600ms both}
 .is-playing[data-v="c"] .pg-mark .pad-l{animation:pg-c-pad-l 1650ms both}
 .is-playing[data-v="c"] .pg-mark .pad-r{animation:pg-c-pad-r 1650ms both}
+/* The travelling ball is the lens path. Keep its white outline off while it
+   is a ball, and bring the stroke back only as it locks into the icon. */
+@keyframes pg-c-ball-stroke{
+  from{stroke-opacity:0}
+  to{stroke-opacity:1}
+}
 .is-playing[data-v="c"] .pg-mark .lens{
-  animation:pg-c-ball 1500ms 150ms both, pg-mark-catch 200ms 1450ms both;
+  animation:pg-c-ball 1500ms 150ms both, pg-mark-catch 200ms 1450ms both, pg-c-ball-stroke 200ms 1450ms both;
 }
 /* butt caps while the dash grows: a round cap on a zero-length dash paints a
    stray dot at the path's start point. Both paths are closed or replaced, so
@@ -1950,19 +1977,12 @@ body.present .mode-btn:hover{opacity:1}
 .set-scene .room-x{width:36px;height:36px;display:grid;place-items:center;flex:none}
 .set-scene .room-x svg{width:22px;height:22px}
 .set-scene .room-id{display:flex;align-items:center;gap:12px;min-width:0}
-.set-scene .room-av{
-  width:48px;height:48px;border-radius:50%;overflow:hidden;flex:none;
-  border:1.5px solid rgba(255,246,236,.78);background:#EDE8DC;
-}
-.set-scene .room-av img{width:100%;height:100%;object-fit:cover;object-position:center 18%;display:block}
+.set-scene .room-av{height:32px;width:auto;flex:none;display:block}
+.set-scene .room-av img,.set-scene .room-av .lockup-mark{height:32px;width:auto;display:block}
 .set-scene .room-name{display:flex;align-items:baseline;gap:.34em;white-space:nowrap}
 .set-scene .room-name b{
   font-family:var(--font-brand);font-weight:700;font-style:normal;font-synthesis:none;
   font-size:22px;letter-spacing:-.2px;
-}
-.set-scene .room-name i{
-  font-family:var(--font-brand);font-weight:600;font-style:italic;font-synthesis:none;
-  font-size:22px;letter-spacing:0;opacity:.9;
 }
 .set-scene .room-timer{
   margin-left:auto;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.2px;
@@ -2059,11 +2079,6 @@ body.present .mode-btn:hover{opacity:1}
 .set-title .it{font-style:italic;font-weight:600}
 .set-title .g-0{margin-right:.01em}
 .set-title .bl{display:inline-block;width:0;height:0;vertical-align:baseline}
-.controls .set-opacity{
-  display:inline-flex;align-items:center;gap:8px;
-  font-size:13px;font-weight:700;color:var(--text-primary);font-variant-numeric:tabular-nums;
-}
-.controls .set-opacity input[type=range]{width:148px;accent-color:var(--brand-charcoal)}
 </style>
 </head>
 <body>
@@ -2073,62 +2088,63 @@ body.present .mode-btn:hover{opacity:1}
 
   <div class="controls">
     <div class="row">
-      <span class="grp-lbl">Entry</span>
+      <span class="grp-lbl">Implemented state</span>
       <button class="sc on" data-sc="welcome">Welcome</button>
       <button class="sc" data-sc="welcome-late">Welcome — Late</button>
-      <button class="sc" data-sc="av-check">Video &amp; Audio Check</button>
-      <span class="sep"></span>
-      <span class="grp-lbl">A/V permission</span>
-      <button type="button" data-av-perm="needed" onclick="setAvPermPreview('needed')">Permission needed</button>
-      <button type="button" data-av-perm="retryable" onclick="setAvPermPreview('retryable')">Can request again</button>
-      <button type="button" data-av-perm="blocked" onclick="setAvPermPreview('blocked')">Permission blocked</button>
-      <button type="button" data-av-perm="granted" onclick="setAvPermPreview('granted')">Permission granted</button>
-      <span class="sep"></span>
-      <span class="grp-lbl">A/V timing</span>
-      <button type="button" data-av-timing="default" onclick="setAvTimingPreview('default')">Default</button>
-      <button type="button" data-av-timing="t10" onclick="setAvTimingPreview('t10')">T−10</button>
-      <button type="button" data-av-timing="late" onclick="setAvTimingPreview('late')">Late</button>
-      <span class="sep"></span>
-      <span class="grp-lbl">Waiting / start</span>
-      <button class="sc" data-sc="waiting">Waiting Room</button>
-      <button class="sc" data-sc="waiting-t20">Waiting — 20s</button>
-      <button class="sc" data-sc="waiting-t10">Waiting — 10s</button>
     </div>
     <div class="row" id="welcomeMotionRow">
       <span class="grp-lbl">Welcome motion</span>
-      <!-- Rally toggle archived: restore from welcome-rally.restore.txt (CSS/JS for data-v="a" is still in this file). -->
+      <button type="button" data-welcome-motion="static">Static</button>
+      <button type="button" data-welcome-motion="a">Rally</button>
       <button type="button" class="on" data-welcome-motion="c">Gym Splash</button>
-      <span class="sep"></span>
       <button type="button" class="play" id="welcomeReplayBtn">Replay</button>
+    </div>
+    <div class="row">
+      <button class="sc" data-sc="av-check">A/V Check</button>
+      <button class="sc" data-sc="waiting">Waiting Room</button>
+      <button class="sc" data-sc="ending">Ending</button>
+      <button class="sc" data-sc="ending-prompt">Ending — Reflection prompt</button>
     </div>
     <div class="row">
       <span class="grp-lbl">Blocked</span>
       <button class="sc" data-sc="blocked-next">Blocked — next session</button>
       <button class="sc" data-sc="blocked-none">Blocked — no next</button>
-      <span class="sep"></span>
-      <span class="grp-lbl">Ending</span>
-      <button class="sc" data-sc="ending-prompt">Ending — Reflection prompt</button>
-      <span class="sep"></span>
-      <span class="grp-lbl">Base</span>
-      <button class="sc" data-sc="ending-base">Ending — 1 session</button>
-      <button class="sc" data-sc="ending-base-2">Ending — 2 in a row</button>
-      <button class="sc" data-sc="ending-base-3">Ending — 3 back-to-back</button>
-      <span class="sep"></span>
-      <span class="grp-lbl">Availability</span>
+    </div>
+    <div class="row">
+      <span class="grp-lbl">A/V permission</span>
+      <button type="button" data-av-perm="needed" onclick="setAvPermPreview('needed')">Permission needed</button>
+      <button type="button" data-av-perm="retryable" onclick="setAvPermPreview('retryable')">Can request again</button>
+      <button type="button" data-av-perm="blocked" onclick="setAvPermPreview('blocked')">Permission blocked</button>
+      <button type="button" data-av-perm="granted" onclick="setAvPermPreview('granted')">Permission granted</button>
+    </div>
+    <div class="row">
+      <span class="grp-lbl">A/V Check · timing</span>
+      <button type="button" data-av-timing="default" onclick="setAvTimingPreview('default')">Default</button>
+      <button type="button" data-av-timing="t10" onclick="setAvTimingPreview('t10')">T−10</button>
+      <button type="button" data-av-timing="late" onclick="setAvTimingPreview('late')">Late</button>
+    </div>
+    <div class="row">
+      <span class="grp-lbl">Ending · streak</span>
+      <button type="button" data-ending-sessions="1" onclick="setEndingSessions(1)">Ending — 1 session</button>
+      <button type="button" data-ending-sessions="2" onclick="setEndingSessions(2)">Ending — 2 in a row</button>
+      <button type="button" data-ending-sessions="3" onclick="setEndingSessions(3)">Ending — 3 back-to-back</button>
+    </div>
+    <div class="row">
+      <span class="grp-lbl">Ending · next session</span>
       <button type="button" class="end-avail" data-avail="1" onclick="setEndingAvailable(true)">Next session available</button>
       <button type="button" class="end-avail" data-avail="0" onclick="setEndingAvailable(false)">No next session available</button>
-      <span class="sep"></span>
-      <span class="grp-lbl">Practice Tools nudge</span>
+    </div>
+    <div class="row">
+      <span class="grp-lbl">Ending · Practice Tools nudge</span>
       <button type="button" class="end-tools-preview" data-tools-exposure="1" onclick="setEndingToolsExposure(1)">1st exposure</button>
       <button type="button" class="end-tools-preview" data-tools-exposure="2" onclick="setEndingToolsExposure(2)">2nd exposure</button>
       <button type="button" class="end-tools-preview" data-tools-exposure="3" onclick="setEndingToolsExposure(3)">Returning student</button>
     </div>
     <div class="row">
-      <span class="grp-lbl">Clock</span>
-      <button class="play" onclick="setClock(180)">03:00</button>
-      <button class="play" onclick="setClock(45)">00:45</button>
-      <button class="play" onclick="setClock(20)">00:20</button>
-      <button class="play" onclick="setClock(10)">00:10</button>
+      <span class="grp-lbl">Timer preview</span>
+      <button type="button" data-timer-preview="20" onclick="setTimerPreview(20)">T−20</button>
+      <button type="button" data-timer-preview="10" onclick="setTimerPreview(10)">T−10</button>
+      <button type="button" data-timer-preview="0" onclick="setTimerPreview(0)">0 / Entering</button>
       <button type="button" onclick="ST.clockOn=!ST.clockOn;syncSwitcher()">Toggle clock</button>
     </div>
     <div class="row">
@@ -2139,25 +2155,41 @@ body.present .mode-btn:hover{opacity:1}
     <div class="row">
       <span class="grp-lbl">Practice Room transitions</span>
       <button class="sc" data-sc="practice-going">Going to Practice Rooms</button>
-      <button class="sc" data-sc="practice-wait-declined">Waiting — did not enter</button>
-      <button class="sc" data-sc="practice-wait-left">Waiting — left room early</button>
+      <button class="sc" data-sc="practice-wait-declined">Waiting — did not enter or left</button>
       <button class="sc" data-sc="practice-return">Returning to Main Room</button>
-      <button type="button" class="soft-control" onclick="toggleSoftLoading()">Soft loading overlay</button>
+      <button type="button" class="soft-control" onclick="toggleSoftLoading()">Slow or stuck load</button>
     </div>
     <div class="row" id="setReviewRow">
-      <span class="grp-lbl">Set transitions</span>
+      <span class="grp-lbl">Set transitions · over Main Room</span>
       <button class="sc" data-sc="set-1">1st Set</button>
       <button class="sc" data-sc="set-2">2nd Set</button>
       <button class="sc" data-sc="set-3">3rd Set</button>
       <button type="button" class="play" id="setReplayBtn">Replay</button>
-      <span class="sep"></span>
-      <span class="grp-lbl">Opacity</span>
-      <label class="set-opacity">
-        <input type="range" id="set-opacity" min="0" max="100" step="1" value="100" aria-label="Set transition background opacity">
-        <b id="set-op-now">100</b>%
-      </label>
-      <button type="button" id="set-op-reset">Frame value</button>
-      <span class="sep"></span>
+      <button type="button" id="set-pause">Pause</button>
+    </div>
+    <div class="row">
+      <span class="grp-lbl">Background opacity</span>
+      <input type="range" id="set-opacity" min="0" max="100" step="1" value="100" aria-label="Background opacity">
+      <div class="set-readout"><span><b id="set-op-now">100</b>%</span><button type="button" id="set-op-reset">Frame value (100%)</button></div>
+    </div>
+    <div class="row">
+      <span class="grp-lbl">Set · speed</span>
+      <div class="set-row" id="set-speed">
+        <button class="on" type="button" data-set-speed="1">1×</button>
+        <button type="button" data-set-speed="0.5">0.5×</button>
+        <button type="button" data-set-speed="0.25">0.25×</button>
+        <button type="button" data-set-speed="0.1">0.1×</button>
+      </div>
+    </div>
+    <div class="row">
+      <span class="grp-lbl">Set · timeline</span>
+      <div class="set-scrub">
+        <input type="range" id="set-scrub" min="0" max="1000" step="1" value="0" aria-label="Scrub the Set transition">
+        <div class="set-scrub-marks" id="set-scrub-marks"></div>
+      </div>
+      <div class="set-readout"><span><b id="set-t-now">0</b> ms</span><span id="set-t-phase">—</span></div>
+    </div>
+    <div class="row">
       <span class="grp-lbl">Room</span>
       <button type="button" class="set-size on" data-set-room="1440">1440×900</button>
       <button type="button" class="set-size" data-set-room="1280">1280×820</button>
@@ -2223,8 +2255,9 @@ var CHAT_MSGS=[
 ];
 
 var NOTES={
-  'welcome':'WELCOME — Gym is open (from 10 min before the first session). Editorial, spacious. CTA into A/V Check.',
-  'welcome-late':'WELCOME LATE — same canonical Welcome layout. Copy only: arrived-late greeting, shorter body, session-already-started note. After A/V, skip Waiting Room → Main Room.',
+  'welcome':'WELCOME — Gym is open (from 10 min before the first session). Editorial, spacious. CTA: Check camera & mic.',
+  'ending':'ENDING — session wrap-up. Streak and next-session availability are independent. CTA follows availability.',
+  'welcome-late':'WELCOME LATE — same canonical Welcome layout. Copy only: arrived-late greeting, shorter body, session-already-started note. CTA: Check camera & mic. After A/V, skip Waiting Room → Main Room.',
   'av-check':'VIDEO & AUDIO CHECK — inline permission helper: native prompt if not requested, Try again if the browser can ask again, settings recovery if blocked. T−10 secondary countdown; session-started notice at T=0 or late entry. Privacy copy stays visible.',
   'waiting':'WAITING ROOM — canonical pre-session wait. Countdown, self-view, chat, optional Flashcards. Not Waiting/Return.',
   'waiting-t20':'WAITING ROOM · T−20 — countdown turns brand yellow. Still on Waiting Room (not matkot yet).',
@@ -2253,15 +2286,28 @@ var NOTES={
 /* Ending recap is session data, not a layout variant. People stay in a realistic 2–4 range. */
 var ENDING_RECAP={
   1:{
-    today:['Greetings and getting into the room','Café ordering, out loud','Asking for directions'],
+    today:[
+      {phrase:'אני רוצה קפה',gloss:'I want a coffee'},
+      {phrase:'אני בלחץ',gloss:"I'm stressed"},
+      {phrase:'לרוץ',gloss:'to run'}
+    ],
     people:[{n:'Dana Levine',i:'D',c:'#F7AAF3'},{n:'Lior Sharabi',i:'L',c:'#DAEF81'},{n:'Hanna Weiss',i:'H',c:'#90C7FC'}]
   },
   2:{
-    today:['Greetings and getting into the room','Café ordering, out loud','Asking for directions'],
+    today:[
+      {phrase:'אני רוצה קפה',gloss:'I want a coffee'},
+      {phrase:'איפה התחנה?',gloss:'Where is the station?'},
+      {phrase:'לרוץ',gloss:'to run'}
+    ],
     people:[{n:'Dana Levine',i:'D',c:'#F7AAF3'},{n:'Lior Sharabi',i:'L',c:'#DAEF81'},{n:'Hanna Weiss',i:'H',c:'#90C7FC'}]
   },
   3:{
-    today:['Greetings and getting into the room','Café ordering, out loud','Asking for directions','A short conversation at the market'],
+    today:[
+      {phrase:'אני רוצה קפה',gloss:'I want a coffee'},
+      {phrase:'אני בלחץ',gloss:"I'm stressed"},
+      {phrase:'לרוץ',gloss:'to run'},
+      {phrase:'איפה השוק?',gloss:'Where is the market?'}
+    ],
     people:[{n:'Dana Levine',i:'D',c:'#F7AAF3'},{n:'Lior Sharabi',i:'L',c:'#DAEF81'},{n:'Hanna Weiss',i:'H',c:'#90C7FC'},{n:'Tom Adler',i:'T',c:'#90C7FC'}]
   }
 };
@@ -2328,22 +2374,15 @@ function roomPaddles(){
   return rackets();
 }
 
-function lockup(){
-  return '<div class="lockup"><span class="mark"></span><span class="name">Gym</span><span class="with">with Guy</span></div>';
-}
-/* Welcome lockup — Main Room teacher-gai avatar, Gym + with Guy. Canonical Welcome only. */
-function lockupWelcome(){
-  return '<div class="lockup welcome-lockup">'
-    +'<span class="teacher-av"><img src="../student-main-classroom-desktop/assets/teacher-gai.png" alt="Guy"></span>'
-    +'<div class="session-id"><span class="id-gym">Gym</span><span class="id-with">with Guy</span></div>'
+function gymLockup(extra){
+  return '<div class="lockup welcome-lockup'+(extra?' '+extra:'')+'">'
+    +markSvg('lockup-mark',0)
+    +'<div class="session-id"><span class="id-gym">Gym</span></div>'
     +'</div>';
 }
-function lockupWaiting(){
-  return '<div class="lockup welcome-lockup waiting-lockup">'
-    +'<span class="teacher-av"><img src="../student-main-classroom-desktop/assets/teacher-gai.png" alt="Guy"></span>'
-    +'<div class="session-id"><span class="id-gym">Gym</span><span class="id-with">with Guy</span></div>'
-    +'</div>';
-}
+function lockup(){ return gymLockup(); }
+function lockupWelcome(){ return gymLockup(); }
+function lockupWaiting(){ return gymLockup('waiting-lockup'); }
 
 /* Self-view — Main Room selfview(), larger waiting composition */
 function selfTile(){
@@ -2842,9 +2881,7 @@ function screenWelcome(late){
   var bodyCopy=late
     ? '<div class="w-late-status">'+sessionStartedNotice()+'</div>'
     : '<p class="explain" data-st="5">Practice new words and phrases with fellow Citizens around the world.</p>';
-  var icon=late
-    ? '<img class="w-icon" src="welcome-icon.png" alt="">'
-    : markSvg("w-icon",2);
+  var icon=markSvg("w-icon",2);
   return lockupWelcome()
     +'<div class="welcome-canon'+(late?' is-late':'')+'">'
     +'<div class="w-panel" id="welcomeMotionHost">'
@@ -2861,7 +2898,7 @@ function screenWelcome(late){
         +title
         +'<p class="sub"'+(late?'':' data-st="4"')+'>'+sub+'</p>'
         +bodyCopy
-        +'<div class="acts"'+(late?'':' data-st="6"')+'><button class="btn primary" onclick="goAv()">Continue</button></div>'
+        +'<div class="acts"'+(late?'':' data-st="6"')+'><button class="btn primary" onclick="goAv()">Check camera &amp; mic</button></div>'
         +'</div>'
       +'</div>'
       +(late?'':welcomeAnimStage())
@@ -3015,12 +3052,12 @@ function avPermHelper(){
 }
 function avDeviceBtns(){
   return '<div class="av-tools">'
-    +'<button class="cbtn" onclick="toggleCam()"'+hubTipAttrs('Camera')+'>'+I.cam+(ST.camOff?'<span class="slash"></span>':'')+'</button>'
-    +'<span class="av-mic-wrap">'
+    +'<div class="av-tool"><button class="cbtn" onclick="toggleCam()"'+hubTipAttrs('Camera')+'>'+I.cam+(ST.camOff?'<span class="slash"></span>':'')+'</button><span class="av-tool-label">Camera</span></div>'
+    +'<div class="av-tool"><span class="av-mic-wrap">'
     +'<span class="av-mic-echo" aria-hidden="true"></span>'
     +'<button class="cbtn av-mic-btn" onclick="toggleMic()"'+hubTipAttrs('Microphone')+'>'+I.mic+(ST.micOff?'<span class="slash"></span>':'')+'</button>'
-    +'</span>'
-    +'<button class="cbtn'+(ST.blurOn?' blur-on':'')+'" onclick="toggleBlur()"'+hubTipAttrs('Blur background')+'>'+I.blur+'</button>'
+    +'</span><span class="av-tool-label">Mic</span></div>'
+    +'<div class="av-tool"><button class="cbtn'+(ST.blurOn?' blur-on':'')+'" onclick="toggleBlur()"'+hubTipAttrs('Blur background')+'>'+I.blur+'</button><span class="av-tool-label">Blur</span></div>'
     +'</div>';
 }
 
@@ -3055,7 +3092,7 @@ function screenWaiting(opts){
     ? 'This session is almost over, so you\u2019ll join the next one. Would you like to practice meanwhile?'
     : 'We\u2019re about to start! Would you like to practice meanwhile?';
   return lockupWaiting()
-    +'<div class="wait'+(t10?' is-t10':'')+(ST.flashOpen?' flash-open':'')+'">'
+    +'<div class="wait'+(t10?' is-t10':'')+(blocked?' is-blocked':'')+(ST.flashOpen?' flash-open':'')+'">'
     +'<div class="wait-grid">'
       +flashLayer()
       +'<div class="wait-stage">'
@@ -3082,12 +3119,11 @@ function screenStarting(){
 
 function screenBlockedNone(){
   return lockup()
-    +'<div class="blocked">'
-    +'<div class="kicker">Gym</div>'
+    +'<div class="welcome-canon"><div class="blocked">'
     +'<h2>This session is almost over.</h2>'
     +'<p class="sub">You can\u2019t join in the last 7 minutes, and there isn\u2019t another session in this block.</p>'
     +'<button class="btn primary" onclick="goHome()">Go to Homepage</button>'
-    +'</div>';
+    +'</div></div>';
 }
 
 function screenArrive(){
@@ -3100,6 +3136,7 @@ function screenArrive(){
 
 function screenPracticeGoing(){
   return '<main class="practice-transition is-going" aria-labelledby="practice-going-title">'
+    +lockupWelcome()
     +roomPaddles()
     +'<h2 id="practice-going-title">Yalla, let’s practice together!</h2>'
     +'<p class="practice-support">Instructions are coming your way...</p>'
@@ -3107,18 +3144,19 @@ function screenPracticeGoing(){
 }
 function screenPracticeWaiting(){
   return '<main class="practice-transition is-waiting" aria-labelledby="practice-wait-title">'
+    +lockupWelcome()
     +roomPaddles()
     +'<h2 id="practice-wait-title">You’ll rejoin the main room shortly</h2>'
     +'<p class="practice-support">Camera and mic are needed for room practice. You’ll wait here until the class regroups.</p>'
     +'<div class="practice-room-countdown" id="clockNum" role="timer" aria-live="off">'+fmt(ST.left)+'</div>'
-    +'<p class="practice-wait-reassurance">You’ll be muted again in the main room</p>'
     +'</main>';
 }
 function screenPracticeReturn(){
   return '<main class="practice-transition is-return" aria-labelledby="practice-return-title">'
+    +lockupWelcome()
     +roomPaddles()
     +'<h2 id="practice-return-title">Great set.</h2>'
-    +'<p class="practice-support">Heading back to the main room</p>'
+    +'<p class="practice-support">Heading back to the main room...</p>'
     +'</main>';
 }
 function softLoadingOverlay(){
@@ -3276,7 +3314,7 @@ function isEndingScene(scene){
 }
 function isEndingBaseScene(scene){
   scene=scene||ST.scene;
-  return scene==='ending-base'||scene==='ending-base-2'||scene==='ending-base-3';
+  return scene==='ending'||scene==='ending-base'||scene==='ending-base-2'||scene==='ending-base-3';
 }
 function endingDepth(){
   return ST.endSessions>=3?3:ST.endSessions===2?2:1;
@@ -3288,20 +3326,17 @@ function endingHeadline(){
   return '<span class="end-h-ach">That\u2019s a wrap!</span> <span class="end-h-resp">Great practice.</span>';
 }
 function endingSceneName(){
-  if(isEndingBaseScene()||ST.scene==='ending-prompt') return ST.scene;
-  return 'ending-base';
+  if(ST.scene==='ending-prompt') return 'ending-prompt';
+  return 'ending';
 }
 function canonicalEnding(scene){
-  if(scene==='ending-more'||scene==='ending-full'||scene==='ending-1'){
+  if(scene==='ending'||scene==='ending-more'||scene==='ending-full'||scene==='ending-1'||scene==='ending-base'){
     if(scene==='ending-more') ST.endMoreAvailable=true;
-    ST.endSessions=1;
-    return 'ending-base';
+    if(scene!=='ending') ST.endSessions=1;
+    return 'ending';
   }
-  if(scene==='ending-2'){ ST.endSessions=2; return 'ending-base-2'; }
-  if(scene==='ending-3'){ ST.endSessions=3; return 'ending-base-3'; }
-  if(scene==='ending-base'){ ST.endSessions=1; return scene; }
-  if(scene==='ending-base-2'){ ST.endSessions=2; return scene; }
-  if(scene==='ending-base-3'){ ST.endSessions=3; return scene; }
+  if(scene==='ending-2'||scene==='ending-base-2'){ ST.endSessions=2; return 'ending'; }
+  if(scene==='ending-3'||scene==='ending-base-3'){ ST.endSessions=3; return 'ending'; }
   if(scene==='ending-prompt') ST.endSessions=1;
   return scene;
 }
@@ -3353,10 +3388,26 @@ function dismissEndingToolsOnboarding(){
     if(card.parentNode) card.parentNode.removeChild(card);
   },250);
 }
+function setEndingSessions(n){
+  ST.endSessions=Number(n);
+  if(isEndingScene()) render();
+  else setScene('ending');
+}
+function previewEnding(){
+  if(isEndingScene()){
+    if(ST.endMoreAvailable && (isEndingBaseScene()||ST.scene==='ending-prompt')){
+      if(ST.left<=0) ST.left=DUR.endingNext;
+      ST.clockOn=true;
+    }
+    render();
+    return;
+  }
+  setScene('ending');
+}
 function setEndingToolsExposure(exposure){
   ST.endingToolsExposure=Number(exposure);
   ST.endingToolsDismissed=false;
-  if(!isEndingScene(ST.scene)) setScene('ending-base');
+  if(!isEndingScene(ST.scene)) setScene('ending');
   else render();
 }
 function endingShowsNextTimer(scene){
@@ -3391,7 +3442,7 @@ function setEndingAvailable(on){
     ST.clockOn=false;
   }
   if(!isEndingScene(ST.scene)){
-    setScene(endingSceneName());
+    setScene('ending');
     return;
   }
   if(syncEndingAvailability()){
@@ -3442,20 +3493,25 @@ function playEndingCelebration(){
     scheduleEndingToolsOnboarding();
     return;
   }
-  var pr=stage.getBoundingClientRect();
+  var frame=root.closest('.frame')||stage;
+  var fr=frame.getBoundingClientRect();
   var sr=seal.getBoundingClientRect();
-  var fx=((pr.left+pr.width/2)-(sr.left+sr.width/2)+52).toFixed(1)+'px';
-  var fy=((pr.top+pr.height/2)-(sr.top+sr.height/2)-64).toFixed(1)+'px';
+  var scaleX=sr.width/(seal.offsetWidth||sr.width);
+  var scaleY=sr.height/(seal.offsetHeight||sr.height);
+  if(!isFinite(scaleX)||scaleX<0.01) scaleX=1;
+  if(!isFinite(scaleY)||scaleY<0.01) scaleY=1;
+  var screenX=(fr.left+fr.width/2)-(sr.left+sr.width/2);
+  var screenY=(fr.top+fr.height/2)-(sr.top+sr.height/2);
   if(confetti){
     var host=confetti.offsetParent||root;
     var hr=host.getBoundingClientRect();
     confetti.style.left=(sr.left-hr.left+sr.width*0.5)+'px';
     confetti.style.top=(sr.top-hr.top+sr.height*0.5)+'px';
   }
-  root.style.setProperty('--from-x', fx);
-  root.style.setProperty('--from-y', fy);
-  seal.style.setProperty('--from-x', fx);
-  seal.style.setProperty('--from-y', fy);
+  root.style.setProperty('--from-x', screenX.toFixed(1)+'px');
+  root.style.setProperty('--from-y', screenY.toFixed(1)+'px');
+  seal.style.setProperty('--from-x', (screenX/scaleX).toFixed(1)+'px');
+  seal.style.setProperty('--from-y', (screenY/scaleY).toFixed(1)+'px');
   void seal.offsetWidth;
   root.classList.add('is-play');
   seal.addEventListener('animationend', function done(e){
@@ -3478,6 +3534,7 @@ function dismissReflection(){
   var card=document.querySelector('.end-reflection');
   if(card) card.remove();
 }
+/* Reflection copy/options differ between desktop and mobile — pending PM decision */
 function reflectionPrompt(){
   if(ST.reflectionDismissed) return '';
   var saved=(ST.fb1||ST.fb2)?'Saved':'';
@@ -3494,8 +3551,10 @@ function reflectionPrompt(){
     +'</aside>';
 }
 function screenEndingBase(withPrompt){
-  var recap=ENDING_RECAP[1];
-  var today=recap.today.map(function(item){ return '<li>'+item+'</li>'; }).join('');
+  var recap=ENDING_RECAP[endingDepth()];
+  var today=recap.today.map(function(item){
+    return '<li><span class="end-phrase" lang="he">'+item.phrase+'</span><span class="end-gloss">'+item.gloss+'</span></li>';
+  }).join('');
   var headline=endingHeadline();
   var eyebrow='<div class="end-eyebrow">Session complete</div>';
   var streak=withPrompt?'':' ending-streak-'+endingDepth();
@@ -3521,9 +3580,9 @@ function screenEndingBase(withPrompt){
     +'</div>'
     +endingCelebrateMarkup()
     +'<div class="end-seal">'+endDoneMark()+'</div>'
-    +'</div>'
+    +'</div></div>'
     +(withPrompt?reflectionPrompt():'')
-    +'</div></div></div>';
+    +'</div></div>';
 }
 function screenEnding(){
   if(ST.scene==='ending-prompt') return screenEndingBase(true);
@@ -3842,19 +3901,26 @@ function setScene(scene, opts){
   }
   render();
 }
-function setClock(sec){
-  ST.left=sec;
-  if(ST.scene==='av-check'){
-    ST.avTimingPreview='';
-    ST.clockOn=!(ST.late||ST.path==='late') && sec>0;
+function setTimerPreview(seconds){
+  ST.path='on-time';
+  ST.late=false;
+  ST.entering=seconds===0;
+  if(seconds===0){
+    ST.scene='arrive';
+    ST.left=0;
+    ST.clockOn=false;
+    try{ history.replaceState(null,'','#arrive'); }catch(e){}
     render();
     return;
   }
+  ST.scene=seconds<=DUR.t10?'waiting-t10':'waiting';
+  ST.left=seconds;
   ST.clockOn=true;
-  if(sec<=DUR.t10 && (ST.scene==='waiting'||ST.scene==='waiting-t20'||ST.scene==='waiting-t10')) ST.scene='waiting-t10';
-  else if(sec<60 && ST.scene==='waiting') ST.scene='starting';
+  ST.entering=false;
+  try{ history.replaceState(null,'','#'+ST.scene); }catch(e){}
   render();
 }
+function setClock(sec){ setTimerPreview(sec); }
 function playFlow(kind){
   ST.path=kind; ST.permPreview=''; ST.permError=ST.perm==='blocked'||ST.perm==='retryable'; ST.camOff=false; ST.micOff=false; ST.fb1=''; ST.fb2=''; ST.fbNote='';
   if(kind==='on-time'){ ST.late=false; ST.left=DUR.waiting; setScene('welcome'); }
@@ -3898,8 +3964,8 @@ function screenSet(id){
       +'<div class="room-bar">'
         +'<span class="room-x">'+I.x+'</span>'
         +'<div class="room-id">'
-          +'<span class="room-av"><img src="../student-main-classroom-desktop/assets/teacher-gai.png" alt=""></span>'
-          +'<span class="room-name"><b>Gym</b><i>with Guy</i></span>'
+          +'<span class="room-av">'+markSvg('lockup-mark',0)+'</span>'
+          +'<span class="room-name"><b>Gym</b></span>'
         +'</div>'
         +'<span class="room-timer">15:21</span>'
       +'</div>'
@@ -4018,12 +4084,13 @@ var SetMotion=(function(){
     var d=t-t0;
     return d<=0?0:R.amp*Math.sin(2*Math.PI*d/R.period)*Math.exp(-d/R.decay);
   }
-  var S={id:null, set:null, G:null, now:0, speed:1, alpha:1, playing:false, last:0, raf:0, token:0};
-  var N=null, G=null;
+  var S={id:null, set:null, G:null, now:0, speed:1, alpha:1, playing:false, last:0, raf:0, token:0, scrubbing:false};
   var UI={
-    opNow:document.getElementById("set-op-now"),
-    opacity:document.getElementById("set-opacity")
+    now:document.getElementById("set-t-now"), phase:document.getElementById("set-t-phase"),
+    scrub:document.getElementById("set-scrub"), marks:document.getElementById("set-scrub-marks"),
+    pause:document.getElementById("set-pause")
   };
+  var N=null, G=null;
   function glyphProfile(g,base,baseline){
     var r=g.getBoundingClientRect(), cs=getComputedStyle(g);
     var fs=parseFloat(cs.fontSize), pad=Math.ceil(fs*.4), K=2;
@@ -4103,6 +4170,11 @@ var SetMotion=(function(){
     G.morphStart=G.tLand-(P.morph||CFG.morph);
     G.total=G.tLand+CFG.hold;
     S.G=G;
+    if(UI.marks&&G.marks){
+      UI.marks.innerHTML=G.marks.map(function(it){
+        return '<span style="left:'+(it[1]/G.total*100)+'%">'+it[0]+'</span>';
+      }).join("");
+    }
   }
   function planDrop(){
     var hit=S.set.hit, Ph=G.prof[hit], LC=G.LC, rE=G.rE, i, minTop=Infinity, xs=[];
@@ -4124,8 +4196,17 @@ var SetMotion=(function(){
       if(t<=tL){ f=press(t,tC,CFG.contact); return [1+CFG.letterSpread*f,1-CFG.letterSquash*f]; }
       e=ring(t,tL,CFG.letterRing); return [1-e*.5,1+e];
     }
+    var letter=S.set.glyphs[hit][0];
     return {
       tLand:tLand, closeStart:tC,
+      marks:[["drop",CFG.drop],["contact",tC],["catch",tLand]],
+      phase:function(t){
+        if(t<CFG.drop) return t<CFG.overlayIn[1]?"Overlay in":"Open stance";
+        if(t<tC) return "Fall";
+        if(t<=tL) return "Contact on “"+letter+"”";
+        if(t<tA) return "Rebound · paddles closing";
+        return t<tLand?"Catch":"Hold";
+      },
       ball:function(t){
         var u,s,f,e,bx,by,sc;
         if(t<tC){
@@ -4175,6 +4256,16 @@ var SetMotion=(function(){
     return {
       tLand:tLand, closeStart:Math.max(tLe,tLand-CFG.lobClose),
       closeStartL:Math.max(tLe,tLand-CFG.lobCloseLeft), morph:CFG.lobMorph,
+      marks:[["enter",t0],["right",tR],["left",tLw],["catch",tLand]],
+      phase:function(t){
+        if(t<t0) return t<CFG.overlayIn[1]?"Overlay in":"Open stance";
+        if(t<tR) return "Enter · heading right";
+        if(t<=tRe) return "Right edge";
+        if(t<tLw) return "Across · rising left";
+        if(t<=tLe) return "Left edge";
+        if(t<tA) return "Lob · paddles closing";
+        return "Hold";
+      },
       ball:function(t){
         if(t<tR) return {x:xA+v1*Math.max(0,t-t0), y:y(t), sx:1, sy:1};
         if(t<=tRe) return onWall(t,tR,1);
@@ -4212,7 +4303,18 @@ var SetMotion=(function(){
     var f0=flight(O,C1,CFG.throwTime), f1=flight(C1,C2,CFG.pass1), f2=flight(C2,LC,CFG.pass2);
     return {
       tLand:tA, closeStart:tC, morph:CFG.rallyMorph,
+      marks:[["throw",t0],["hit",tH1],["hit",tH2],["catch",tA]],
       paddles:function(t){ var p=stance(t); return [p,p,swing(t,tH1),-swing(t,tH2)]; },
+      phase:function(t){
+        if(t<t0) return t<CFG.overlayIn[1]?"Overlay in":"Open stance";
+        if(t<tH1-CFG.hitWind) return "Throw-in";
+        if(t<tH1+60) return "Hit · left paddle";
+        if(t<tH2-CFG.hitWind) return "Pass 1 · stepping in";
+        if(t<tH2+60) return "Hit · right paddle";
+        if(t<tC) return "Pass 2";
+        if(t<tA) return "Pass 2 · paddles closing";
+        return "Hold";
+      },
       ball:function(t){
         var p=t<tH1?f0(Math.max(0,t-t0)):t<tH2?f1(t-tH1):t<tA?f2(t-tH2):LC;
         var f=Math.max(press(t,tH1-25,85),press(t,tH2-25,85));
@@ -4247,26 +4349,31 @@ var SetMotion=(function(){
     N.ball.setAttribute("d",m>=1?LENS_D:morphPath(m));
     var gs=G.glyphs(t);
     N.glyphs.forEach(function(g,i){ setGlyph(g,gs[i]); });
+    if(UI.now) UI.now.textContent=Math.round(t);
+    if(UI.phase) UI.phase.textContent=G.phase?G.phase(t):"—";
+    if(UI.scrub&&!S.scrubbing&&G.total) UI.scrub.value=Math.round(t/G.total*1000);
   }
+  function syncPause(){ if(UI.pause) UI.pause.textContent=S.playing?"Pause":"Play"; }
   function frame(ts){
     S.raf=0;
     if(!S.playing||!G) return;
     var dt=S.last?ts-S.last:0; S.last=ts;
     S.now=Math.min(G.total,S.now+dt*S.speed);
     draw(S.now);
-    if(S.now>=G.total){ S.playing=false; return; }
+    if(S.now>=G.total){ S.playing=false; syncPause(); return; }
     S.raf=requestAnimationFrame(frame);
   }
   function play(from){
     if(!G) return;
     if(typeof from==="number") S.now=from;
     if(S.now>=G.total) S.now=0;
-    S.playing=true; S.last=0;
+    S.playing=true; S.last=0; syncPause();
     if(!S.raf) S.raf=requestAnimationFrame(frame);
   }
   function pause(){
     S.playing=false;
     if(S.raf){ cancelAnimationFrame(S.raf); S.raf=0; }
+    syncPause();
   }
   function fontsReady(){
     if(!document.fonts||!document.fonts.load) return Promise.resolve();
@@ -4279,8 +4386,12 @@ var SetMotion=(function(){
     var root=document.querySelector(".set-scene");
     pause();
     var tok=++S.token;
-    S.id=id; S.set=SET_SCENES[id]; S.G=G=null; S.now=0;
+    S.id=id; S.set=SET_SCENES[id]; S.G=G=null; S.now=0; S.scrubbing=false;
     N=null;
+    if(UI.now) UI.now.textContent="0";
+    if(UI.phase) UI.phase.textContent="—";
+    if(UI.marks) UI.marks.innerHTML="";
+    if(UI.scrub) UI.scrub.value=0;
     if(!root||!S.set) return;
     N={root:root,
        overlay:root.querySelector(".set-overlay"),
@@ -4316,15 +4427,20 @@ var SetMotion=(function(){
     mount:mount,
     unmount:unmount,
     replay:function(){ play(0); },
+    toggle:function(){ if(S.playing) pause(); else play(); },
     seek:function(t){ if(!G) return; pause(); S.now=Math.max(0,Math.min(G.total,t)); draw(S.now); },
+    scrub:function(v,active){
+      S.scrubbing=active;
+      if(!G||!active) return;
+      pause(); S.now=v/1000*G.total; draw(S.now);
+    },
+    setSpeed:function(v){ S.speed=v; },
     setOpacity:function(v){
       v=Math.max(0,Math.min(100,Math.round(v)));
       S.alpha=v/100;
-      if(UI.opacity) UI.opacity.value=String(v);
-      if(UI.opNow) UI.opNow.textContent=String(v);
       if(G) draw(S.now);
     },
-    state:function(){ return {id:S.id, now:S.now, total:G?G.total:0, playing:S.playing, alpha:S.alpha}; }
+    state:function(){ return {id:S.id, now:S.now, total:G?G.total:0, playing:S.playing, speed:S.speed, alpha:S.alpha}; }
   };
 })();
 
@@ -4389,6 +4505,15 @@ function syncSwitcher(){
   document.querySelectorAll('[data-set-room]').forEach(function(b){
     b.classList.toggle('on', b.getAttribute('data-set-room')===ST.setRoom);
   });
+  document.querySelectorAll('[data-ending-sessions]').forEach(function(b){
+    b.classList.toggle('on', Number(b.getAttribute('data-ending-sessions'))===ST.endSessions);
+  });
+  var timerPreview=(ST.scene==='waiting'||ST.scene==='waiting-t20'||ST.scene==='waiting-t10'||ST.scene==='arrive')
+    ? (ST.entering||ST.scene==='arrive'?'0':(ST.left<=DUR.t10||ST.scene==='waiting-t10'?'10':(ST.left<=DUR.t20?'20':'')))
+    : '';
+  document.querySelectorAll('[data-timer-preview]').forEach(function(b){
+    b.classList.toggle('on', b.getAttribute('data-timer-preview')===timerPreview);
+  });
   var note=document.getElementById('stateNote');
   if(note){
     var extra=isEndingScene()
@@ -4429,6 +4554,29 @@ document.getElementById('setReplayBtn').addEventListener('click',function(){
   if(!isSetScene()) setScene('set-1');
   else SetMotion.replay();
 });
+document.getElementById('set-pause').addEventListener('click',function(){
+  if(isSetScene()) SetMotion.toggle();
+});
+document.querySelectorAll('[data-set-speed]').forEach(function(b){
+  b.addEventListener('click',function(){
+    SetMotion.setSpeed(parseFloat(b.getAttribute('data-set-speed')));
+    document.querySelectorAll('[data-set-speed]').forEach(function(x){ x.classList.toggle('on', x===b); });
+  });
+});
+(function(){
+  var scrub=document.getElementById('set-scrub');
+  scrub.addEventListener('input',function(){ SetMotion.scrub(+scrub.value,true); });
+  scrub.addEventListener('change',function(){ SetMotion.scrub(+scrub.value,false); });
+  var opacity=document.getElementById('set-opacity');
+  var opNow=document.getElementById('set-op-now');
+  function setOpacity(v){
+    v=Math.max(0,Math.min(100,Math.round(v)));
+    opacity.value=v; opNow.textContent=v;
+    SetMotion.setOpacity(v);
+  }
+  opacity.addEventListener('input',function(){ setOpacity(+opacity.value); });
+  document.getElementById('set-op-reset').addEventListener('click',function(){ setOpacity(100); });
+})();
 document.querySelectorAll('[data-set-room]').forEach(function(b){
   b.addEventListener('click',function(){
     ST.setRoom=b.getAttribute('data-set-room');
@@ -4436,12 +4584,6 @@ document.querySelectorAll('[data-set-room]').forEach(function(b){
     else syncSwitcher();
   });
 });
-(function(){
-  var opacity=document.getElementById('set-opacity');
-  opacity.addEventListener('input',function(){ SetMotion.setOpacity(+opacity.value); });
-  document.getElementById('set-op-reset').addEventListener('click',function(){ SetMotion.setOpacity(100); });
-})();
-
 /* Hub tooltips — Main Room initHubTips */
 (function initHubTips(){
   var layer=null, hideT=null, active=null;

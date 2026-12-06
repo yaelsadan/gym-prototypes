@@ -57,6 +57,12 @@ body{
 }
 button{font:inherit}
 h1{font-size:20px;line-height:1.25}
+.mode-btn{position:fixed;top:14px;right:16px;z-index:200;font-family:inherit;font-size:12px;font-weight:700;background:var(--brand-charcoal);color:#fff;border:none;border-radius:8px;padding:8px 12px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+body.present{padding:0;background:#000}
+body.present h1,body.present .lead,body.present .controls{display:none}
+body.present .demo{justify-content:center}
+body.present .phone{width:min(390px,100vw);height:100vh;aspect-ratio:auto;border-radius:0;box-shadow:none}
+body.present .mode-btn{background:rgba(43,39,36,.5);backdrop-filter:blur(6px)}
 .lead{
   max-width:760px;
   margin:5px 0 var(--s24);
@@ -178,22 +184,12 @@ h1{font-size:20px;line-height:1.25}
   color:#fff;
   text-shadow:0 1px 3px rgba(55,50,48,.5);
 }
-.teacher-avatar{
-  width:40px;
-  height:40px;
+.session-lockup .gym-mark,
+.session-lockup .lockup-mark{
+  height:28px;
+  width:auto;
   flex:none;
-  overflow:hidden;
-  border:1.5px solid rgba(255,246,236,.78);
-  border-radius:50%;
-  background:#EDE8DC;
-  box-shadow:0 1px 4px rgba(55,50,48,.28);
-}
-.teacher-avatar img{
-  width:100%;
-  height:100%;
   display:block;
-  object-fit:cover;
-  object-position:center 18%;
 }
 .session-id{
   display:flex;
@@ -212,14 +208,6 @@ h1{font-size:20px;line-height:1.25}
   font-style:normal;
   font-synthesis:none;
   letter-spacing:-.2px;
-}
-.id-with{
-  font-family:"FedraSerifPro",var(--font-brand);
-  font-size:18px;
-  font-weight:600;
-  font-style:italic;
-  font-synthesis:none;
-  opacity:.9;
 }
 
 .welcome-panel{
@@ -304,7 +292,7 @@ h1{font-size:20px;line-height:1.25}
   letter-spacing:-.3px;
   text-wrap:balance;
 }
-.welcome-content h2 .welcome-to{display:block;font-weight:400;white-space:nowrap}
+.welcome-content h2 .welcome-to{display:block;font-weight:400;white-space:nowrap;font-size:calc(1em - 1px)}
 .welcome-content h2 .gym{display:block;font-weight:700}
 .welcome-content .sub{
   max-width:320px;
@@ -361,7 +349,7 @@ h1{font-size:20px;line-height:1.25}
   color:#fff;
   text-align:center;
 }
-.av-head{flex:none;margin-bottom:40px}
+.av-head{flex:none;margin-bottom:18px}
 .session-status-notice{
   display:inline-flex;
   align-items:flex-start;
@@ -379,7 +367,7 @@ h1{font-size:20px;line-height:1.25}
 }
 .session-status-notice:not(.session-status-countdown){
   align-items:center;
-  white-space:nowrap;
+  max-width:100%;
 }
 .session-status-notice:not(.session-status-countdown) .session-status-dot{margin-top:0}
 .session-status-dot{
@@ -406,12 +394,18 @@ h1{font-size:20px;line-height:1.25}
 }
 .av-session-status{
   flex:none;
-  width:100%;
-  max-width:100%;
-  margin:-28px 0 16px;
+  width:auto;
+  max-width:calc(100% - 28px);
+  margin:0 14px 18px;
   display:flex;
   justify-content:center;
 }
+.welcome-panel.is-late .session-status-notice{
+  max-width:300px;
+  margin:4px 0 22px;
+  white-space:normal;
+}
+.welcome-panel.is-late .welcome-content h2{font-size:36px}
 .av-head h2{
   font-family:var(--font-brand);
   font-size:30px;
@@ -1125,7 +1119,8 @@ h1{font-size:20px;line-height:1.25}
   text-align:center;
 }
 .mobile-start .t-hero{display:grid;place-items:center;margin-bottom:12px}
-.mobile-start .t-lottie{width:286px;height:190px;max-width:82vw}
+.mobile-start .t-lottie{width:220px;height:124px;max-width:70vw}
+.mobile-start .t-lottie.room-mark-host{overflow:visible}
 .mobile-start .t-lottie svg{width:100%;height:100%;display:block}
 .mobile-start h2{
   margin:8px 0 10px;
@@ -1293,6 +1288,7 @@ h1{font-size:20px;line-height:1.25}
 }
 .end-today li:nth-child(2)::before{animation-delay:-.62s}
 .end-today li:nth-child(3)::before{animation-delay:-1.24s}
+.end-today li:nth-child(4)::before{animation-delay:-1.86s}
 .end-today li::after{
   content:"";
   position:absolute;
@@ -1311,6 +1307,7 @@ h1{font-size:20px;line-height:1.25}
 }
 .end-today li:nth-child(2)::after{animation-delay:-.62s}
 .end-today li:nth-child(3)::after{animation-delay:-1.24s}
+.end-today li:nth-child(4)::after{animation-delay:-1.86s}
 @keyframes earnedCoinSpin{
   0%{transform:translateY(-50%) scaleX(1)}
   25%{transform:translateY(-50%) scaleX(.08)}
@@ -1580,12 +1577,23 @@ h1{font-size:20px;line-height:1.25}
   padding-top:22px;
   border-top:1px solid rgba(247,246,239,.3);
 }
-.end-next-copy{
-  margin:0;
-  color:rgba(247,246,239,.82);
-  font-size:16px;
+.end-next-time{
+  color:#fff;
+  font-family:var(--font-ui);
+  font-size:40px;
+  font-weight:800;
+  letter-spacing:-1px;
+  font-variant-numeric:tabular-nums;
+  line-height:.95;
+  text-align:center;
+}
+.end-next-lbl{
+  margin-top:4px;
+  color:rgba(247,246,239,.78);
+  font-size:15px;
   font-weight:500;
-  line-height:1.45;
+  line-height:1.2;
+  text-align:center;
 }
 .end-actions{
   margin-top:22px;
@@ -1636,10 +1644,10 @@ h1{font-size:20px;line-height:1.25}
 .end-badge{
   position:absolute;
   z-index:10;
-  top:-48px;
+  top:-36px;
   right:0;
   width:96px;
-  height:116px;
+  height:96px;
   overflow:visible;
   pointer-events:none;
 }
@@ -1658,8 +1666,8 @@ h1{font-size:20px;line-height:1.25}
   top:50%;
   left:50%;
   width:96px;
-  height:116px;
-  transform:translate(-50%,-46%) rotate(16deg);
+  height:96px;
+  transform:translate(-50%,-50%) rotate(16deg);
 }
 .end-done-art svg{width:100%;height:100%;display:block;overflow:visible}
 .end-done-burst-pair{
@@ -1672,10 +1680,9 @@ h1{font-size:20px;line-height:1.25}
 .end-done-burst{transform-box:fill-box;transform-origin:center}
 .end-done-burst-back{fill:var(--brand-yellow);transform:scale(1.06)}
 .end-done-burst{fill:var(--brand-yellow);transform:scale(.9)}
-.end-done-ribbon{fill:var(--neutral-100)}
 .end-done-text{
   position:absolute;
-  top:35.2%;
+  top:50%;
   left:50%;
   transform:translate(-50%,-50%);
   color:var(--brand-charcoal);
@@ -1911,11 +1918,6 @@ h1{font-size:20px;line-height:1.25}
   font-family:var(--font-ui);font-size:66px;font-weight:800;font-variant-numeric:tabular-nums;
   letter-spacing:-1.5px;line-height:1;
 }
-.practice-wait-reassurance-mobile{
-  max-width:320px;margin:12px 0 0;color:rgba(247,246,239,.66);
-  font-size:18px;font-weight:600;line-height:1.4;
-}
-
 /* Room-to-room rally — two separate paddles, yellow ball passed between them.
    The assembled Welcome lens is not used here.
    Pivot is the handle, not the head: same stance translate, rotate-only snaps. */
@@ -2236,6 +2238,22 @@ h1{font-size:20px;line-height:1.25}
 }
 @keyframes soft-ball-breathe{0%,100%{opacity:.7}50%{opacity:1}}
 
+.blocked-mobile{
+  position:absolute;z-index:2;
+  inset:108px var(--s16) max(18px,env(safe-area-inset-bottom,0px));
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:24px 12px 40px;text-align:center;color:#fff;
+}
+.blocked-mobile h2{
+  margin:0 0 14px;font-family:var(--font-brand);font-size:32px;font-weight:400;
+  font-synthesis:none;line-height:1.16;letter-spacing:-.2px;
+}
+.blocked-mobile .sub{
+  max-width:320px;margin:0 0 22px;color:rgba(247,246,239,.84);
+  font-size:18px;font-weight:500;line-height:1.45;
+}
+.waiting-panel.is-blocked .waiting-prompt{max-width:300px}
+
 /* ============================================================
    Set transitions (1st / 2nd / 3rd Set) — over the Main Room.
    Approved in Current/student-transition-screens-set-animation-playground
@@ -2396,6 +2414,7 @@ h1{font-size:20px;line-height:1.25}
 </style>
 </head>
 <body>
+<button class="mode-btn" id="modeBtn" type="button">Presentation mode</button>
 <h1>Student Transition Screens — Mobile</h1>
 <p class="lead">Canonical Mobile Welcome, A/V Check, Waiting Room, Ending, Practice Room and Set transition system. Full transitions and same-space loading remain visually distinct.</p>
 
@@ -2409,15 +2428,19 @@ h1{font-size:20px;line-height:1.25}
   <aside class="controls" aria-label="Prototype controls">
     <div class="grp">Implemented state</div>
     <button class="on" type="button" data-scene="welcome">Welcome</button>
+    <button type="button" data-scene="welcome-late">Welcome — Late</button>
     <div class="grp">Welcome motion</div>
-    <button class="on" type="button" data-welcome-motion="static">Static</button>
+    <button type="button" data-welcome-motion="static">Static</button>
     <button type="button" data-welcome-motion="a">Rally</button>
-    <button type="button" data-welcome-motion="c">Gym Splash</button>
+    <button class="on" type="button" data-welcome-motion="c">Gym Splash</button>
     <button class="play" type="button" data-welcome-replay>Replay</button>
     <button type="button" data-scene="av-check">A/V Check</button>
     <button type="button" data-scene="waiting">Waiting Room</button>
     <button type="button" data-scene="ending">Ending</button>
     <button type="button" data-scene="ending-prompt">Ending — Reflection prompt</button>
+    <div class="grp">Blocked</div>
+    <button type="button" data-scene="blocked-next">Blocked — next session</button>
+    <button type="button" data-scene="blocked-none">Blocked — no next</button>
     <div class="grp">A/V permission</div>
     <button type="button" data-av-perm="needed">Permission needed</button>
     <button type="button" data-av-perm="retryable">Can request again</button>
@@ -2442,12 +2465,15 @@ h1{font-size:20px;line-height:1.25}
     <button type="button" data-timer-preview="20">T−20</button>
     <button type="button" data-timer-preview="10">T−10</button>
     <button type="button" data-timer-preview="0">0 / Entering</button>
+    <button type="button" data-toggle-clock>Toggle clock</button>
+    <div class="grp">Devices</div>
+    <button type="button" data-device="camera">Toggle camera</button>
+    <button type="button" data-device="mic">Toggle mic</button>
     <div class="grp">Practice Room transitions</div>
     <button type="button" data-scene="practice-going">Going to Practice Rooms</button>
-    <button type="button" data-scene="practice-wait-declined">Waiting — did not enter</button>
-    <button type="button" data-scene="practice-wait-left">Waiting — left room early</button>
+    <button type="button" data-scene="practice-wait-declined">Waiting — did not enter or left</button>
     <button type="button" data-scene="practice-return">Returning to Main Room</button>
-    <button type="button" data-soft-loading>Soft loading overlay</button>
+    <button type="button" data-soft-loading>Slow or stuck load</button>
     <div class="grp">Set transitions · over Main Room</div>
     <button type="button" data-scene="set-1">1st Set</button>
     <button type="button" data-scene="set-2">2nd Set</button>
@@ -2456,6 +2482,9 @@ h1{font-size:20px;line-height:1.25}
       <button class="play" type="button" data-set-replay>Replay</button>
       <button type="button" id="set-pause">Pause</button>
     </div>
+    <div class="grp">Background opacity</div>
+    <input type="range" id="set-opacity" min="0" max="100" step="1" value="100" aria-label="Background opacity">
+    <div class="set-readout"><span><b id="set-op-now">100</b>%</span><button type="button" id="set-op-reset">Frame value (100%)</button></div>
     <div class="grp">Set · speed</div>
     <div class="set-row" id="set-speed">
       <button class="on" type="button" data-set-speed="1">1×</button>
@@ -2469,28 +2498,23 @@ h1{font-size:20px;line-height:1.25}
       <div class="set-scrub-marks" id="set-scrub-marks"></div>
     </div>
     <div class="set-readout"><span><b id="set-t-now">0</b> ms</span><span id="set-t-phase">—</span></div>
-    <div class="grp">Set · background opacity</div>
-    <input type="range" id="set-opacity" min="0" max="100" step="1" value="100" aria-label="Set transition background opacity">
-    <div class="set-readout"><span><b id="set-op-now">100</b>%</span><button type="button" id="set-op-reset">Frame value (100%)</button></div>
     <div class="state" id="state-note"></div>
   </aside>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/bodymovin/5.12.2/lottie.min.js"></script>
-<script src="../student-transition-screens-desktop/matkot.js"></script>
 <script>
 /* Shared state catalogue mirrors the desktop transition routing. */
 var SCREENS = {
   welcome:{label:"Welcome",implemented:true},
-  "welcome-late":{label:"Welcome Late",implemented:false},
+  "welcome-late":{label:"Welcome Late",implemented:true},
   "av-check":{label:"A/V Check",implemented:true},
   waiting:{label:"Waiting",implemented:true},
   "waiting-t20":{label:"Waiting · T−20",implemented:false},
   "waiting-t10":{label:"Waiting · T−10",implemented:false},
   flashcards:{label:"Flashcards while waiting",implemented:false},
   starting:{label:"Starting / T−10",implemented:false},
-  "blocked-next":{label:"Blocked entry · next session",implemented:false},
-  "blocked-none":{label:"Blocked entry · no later session",implemented:false},
+  "blocked-next":{label:"Blocked entry · next session",implemented:true},
+  "blocked-none":{label:"Blocked entry · no later session",implemented:true},
   ending:{label:"Ending",implemented:true},
   "ending-prompt":{label:"Ending · Reflection prompt",implemented:true},
   arrive:{label:"Entering Main Room",implemented:false},
@@ -2505,7 +2529,7 @@ var SCREENS = {
 
 var STATE = {
   scene:"welcome",
-  welcomeMotion:"static",
+  welcomeMotion:"c",
   teacher:{name:"Guy",avatar:"../student-main-classroom-desktop/assets/teacher-gai.png"},
   session:{current:2,total:3},
   timing:{
@@ -2515,6 +2539,7 @@ var STATE = {
     t10:10,
     starting:12,
     blockedNext:180,
+    endingNext:3*60,
     welcomeLead:8*60+42
   },
   route:{path:"on-time",entering:false},
@@ -2557,16 +2582,6 @@ var ICONS = {
 };
 
 var IMG_YOU="../student-main-classroom-desktop/assets/pip-you.png";
-var MOBILE_MATKOT_SVG='<svg class="matkot-fallback" viewBox="0 0 300 170" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
-  +'<g stroke="#F7F6EF" stroke-width="4" stroke-linejoin="round">'
-  +'<g transform="rotate(-16 92 92)"><rect x="52" y="34" width="80" height="98" rx="40" fill="rgba(255,255,255,.05)"/><rect x="82" y="128" width="20" height="34" rx="9" fill="rgba(255,255,255,.05)"/></g>'
-  +'<g transform="rotate(16 208 92)"><rect x="168" y="34" width="80" height="98" rx="40" fill="rgba(255,255,255,.05)"/><rect x="198" y="128" width="20" height="34" rx="9" fill="rgba(255,255,255,.05)"/></g>'
-  +'</g><circle cx="150" cy="72" r="16" fill="#F9E24C" stroke="#F7F6EF" stroke-width="4"/></svg>';
-var MOBILE_LOTTIE=null;
-var MOBILE_LOTTIE_HOST=null;
-function mobileRackets(){
-  return '<div class="t-hero"><div id="mobile-matkot" class="t-lottie">'+MOBILE_MATKOT_SVG+'</div></div>';
-}
 function roomRallySvg(){
   var out='<svg class="room-mark" viewBox="'+MARK.vb+'" aria-hidden="true"'
     +' fill="none" stroke="'+MARK.stroke+'" stroke-width="'+MARK.sw+'"'
@@ -2581,36 +2596,11 @@ function roomRallySvg(){
 function roomPaddles(){
   return '<div class="t-hero"><div class="t-lottie room-mark-host">'+roomRallySvg()+'</div></div>';
 }
-function mountMobileMatkot(){
-  var host=document.getElementById("mobile-matkot");
-  if(!host){
-    if(MOBILE_LOTTIE){ try{ MOBILE_LOTTIE.destroy(); }catch(error){} MOBILE_LOTTIE=null; }
-    MOBILE_LOTTIE_HOST=null;
-    return;
-  }
-  if(MOBILE_LOTTIE&&MOBILE_LOTTIE_HOST===host) return;
-  if(MOBILE_LOTTIE){
-    try{ MOBILE_LOTTIE.destroy(); }catch(error){}
-    MOBILE_LOTTIE=null;
-    MOBILE_LOTTIE_HOST=null;
-  }
-  if(typeof lottie==="undefined"||typeof MATKOT==="undefined") return;
-  try{
-    host.innerHTML="";
-    MOBILE_LOTTIE_HOST=host;
-    MOBILE_LOTTIE=lottie.loadAnimation({container:host,renderer:"svg",loop:true,autoplay:true,animationData:MATKOT});
-    MOBILE_LOTTIE.setSpeed(1.15);
-  }catch(error){
-    host.innerHTML=MOBILE_MATKOT_SVG;
-    MOBILE_LOTTIE=null;
-    MOBILE_LOTTIE_HOST=null;
-  }
-}
 function mobileStartScreen(){
   var entering=STATE.waitingPhase==="entering";
   return Components.shell(
     '<main class="mobile-start">'
-      +mobileRackets()
+      +roomPaddles()
       +'<h2>'+(entering?'Entering the Main Room':'The session is about to start!')+'</h2>'
       +(entering
         ? '<div class="t-loadline" aria-hidden="true"></div>'
@@ -2642,7 +2632,6 @@ function practiceWaitingScreen(){
       +'<h2 id="practice-wait-title">You’ll rejoin the main room shortly</h2>'
       +'<p class="practice-support">Camera and mic are needed for room practice. You’ll wait here until the class regroups.</p>'
       +'<div class="practice-room-countdown-mobile" id="practice-room-countdown" role="timer" aria-live="off">'+formatTime(STATE.left)+'</div>'
-      +'<p class="practice-wait-reassurance-mobile">You’ll be muted again in the main room</p>'
     +'</main>'
   );
 }
@@ -2689,8 +2678,8 @@ var Components = {
   },
   lockup:function(){
     return '<div class="session-lockup">'
-      +'<span class="teacher-avatar"><img src="'+STATE.teacher.avatar+'" alt="'+STATE.teacher.name+'"></span>'
-      +'<div class="session-id"><span class="id-gym">Gym</span><span class="id-with">with '+STATE.teacher.name+'</span></div>'
+      +markSvg("lockup-mark",0)
+      +'<div class="session-id"><span class="id-gym">Gym</span></div>'
       +'</div>';
   },
   progress:function(){
@@ -2709,16 +2698,35 @@ var Components = {
 };
 
 var ENDING_RECAP={
-  today:[
-    {phrase:"אני רוצה קפה",gloss:"I want a coffee"},
-    {phrase:"אני בלחץ",gloss:"I'm stressed"},
-    {phrase:"לרוץ",gloss:"to run"}
-  ],
-  people:[{name:"Dana Levine",initial:"D",color:"#F7AAF3"},{name:"Lior Sharabi",initial:"L",color:"#DAEF81"},{name:"Hanna Weiss",initial:"H",color:"#90C7FC"}]
+  1:{
+    today:[
+      {phrase:"אני רוצה קפה",gloss:"I want a coffee"},
+      {phrase:"אני בלחץ",gloss:"I'm stressed"},
+      {phrase:"לרוץ",gloss:"to run"}
+    ],
+    people:[{name:"Dana Levine",initial:"D",color:"#F7AAF3"},{name:"Lior Sharabi",initial:"L",color:"#DAEF81"},{name:"Hanna Weiss",initial:"H",color:"#90C7FC"}]
+  },
+  2:{
+    today:[
+      {phrase:"אני רוצה קפה",gloss:"I want a coffee"},
+      {phrase:"איפה התחנה?",gloss:"Where is the station?"},
+      {phrase:"לרוץ",gloss:"to run"}
+    ],
+    people:[{name:"Dana Levine",initial:"D",color:"#F7AAF3"},{name:"Lior Sharabi",initial:"L",color:"#DAEF81"},{name:"Hanna Weiss",initial:"H",color:"#90C7FC"}]
+  },
+  3:{
+    today:[
+      {phrase:"אני רוצה קפה",gloss:"I want a coffee"},
+      {phrase:"אני בלחץ",gloss:"I'm stressed"},
+      {phrase:"לרוץ",gloss:"to run"},
+      {phrase:"איפה השוק?",gloss:"Where is the market?"}
+    ],
+    people:[{name:"Dana Levine",initial:"D",color:"#F7AAF3"},{name:"Lior Sharabi",initial:"L",color:"#DAEF81"},{name:"Hanna Weiss",initial:"H",color:"#90C7FC"},{name:"Tom Adler",initial:"T",color:"#90C7FC"}]
+  }
 };
 
 function endingBurstPath(){
-  var cx=100,cy=88,outer=80.2,inner=74.8,n=16,round=.42;
+  var cx=100,cy=100,outer=80.2,inner=74.8,n=16,round=.42;
   var d=[],i,a,a0,a1,ox,oy,ix,iy,jx,jy,px,py,qx,qy;
   for(i=0;i<n;i++){
     a=-Math.PI/2+(i*2*Math.PI)/n;
@@ -2814,9 +2822,7 @@ function endingBadge(){
   return '<div class="end-badge" aria-hidden="true">'
     +endingConfetti()
     +'<div class="end-done"><div class="end-done-glow"></div><div class="end-done-art">'
-      +'<svg viewBox="0 0 200 248" fill="none">'
-        +'<path class="end-done-ribbon" d="M93 122L52 136L34 224L64 208L78 236L104 142Z" '+stroke+'/>'
-        +'<path class="end-done-ribbon" d="M107 122L148 136L166 224L136 208L122 236L96 142Z" '+stroke+'/>'
+      +'<svg viewBox="0 0 200 200" fill="none">'
         +'<g class="end-done-burst-pair"><path class="end-done-burst-back" d="'+endingBurstPath()+'" '+stroke+'/><path class="end-done-burst" d="'+endingBurstPath()+'" '+stroke+'/></g>'
       +'</svg><span class="end-done-text">Done!</span>'
     +'</div></div>'
@@ -2853,6 +2859,7 @@ function endingFeedbackOpts(key,labels){
     return '<button class="end-option'+(STATE[key]===label?' on':'')+'" type="button" data-action="set-feedback" data-fb="'+key+'" data-val="'+label+'">'+label+'</button>';
   }).join("")+'</div>';
 }
+/* Reflection copy/options differ between desktop and mobile — pending PM decision */
 function reflectionPromptHtml(){
   if(STATE.scene!=="ending-prompt"||STATE.reflectionDismissed) return "";
   var saved=(STATE.fb1||STATE.fb2)?"Thanks \u2014 saved":"";
@@ -2978,7 +2985,8 @@ function dismissEndingToolsOnboarding(){
   },380);
 }
 function renderEnding(){
-  var recap=ENDING_RECAP;
+  var depth=STATE.endingSessions>=3?3:STATE.endingSessions===2?2:1;
+  var recap=ENDING_RECAP[depth];
   var today=recap.today.map(function(item){
     return '<li><span class="end-phrase" lang="he">'+item.phrase+'</span><span class="end-gloss">'+item.gloss+'</span></li>';
   }).join("");
@@ -2986,7 +2994,7 @@ function renderEnding(){
     return '<button class="end-partner" type="button" data-action="message-partner" data-name="'+person.name+'"><span class="end-partner-avatar" style="--partner-color:'+person.color+'"><span class="end-partner-halo" aria-hidden="true"></span><span class="end-partner-face">'+person.initial+'</span></span>'+person.name+'</button>';
   }).join("");
   var nextCopy=STATE.endingAvailable
-    ? '<div class="end-next"><p class="end-next-copy">There\u2019s another Gym session starting soon. Want to join?</p></div>'
+    ? '<div class="end-next"><div class="end-next-time" id="ending-next-time">'+formatTime(STATE.left)+'</div><div class="end-next-lbl">Till next session</div></div>'
     : "";
   var actions=STATE.endingAvailable
     ? '<button class="end-primary" type="button" data-action="one-more">Another one!</button>'
@@ -2994,7 +3002,7 @@ function renderEnding(){
     : '<button class="end-home" type="button" data-action="home">Back to homepage</button>';
   var promptOpen=STATE.scene==="ending-prompt"&&STATE.reflectionOpen&&!STATE.reflectionDismissed;
   return '<div class="transition-shell">'+Components.statusbar()
-    +'<main class="mobile-ending ending-streak-'+(STATE.endingSessions>=3?3:STATE.endingSessions===2?2:1)+(STATE.endingRested?' is-rested':'')+(promptOpen?' is-prompt-open':'')+'">'
+    +'<main class="mobile-ending ending-streak-'+depth+(STATE.endingRested?' is-rested':'')+(promptOpen?' is-prompt-open':'')+'">'
       +'<div class="ending-scroll">'
         +Components.lockup()
         +'<section class="ending-surface">'
@@ -3760,8 +3768,7 @@ var SetMotion=(function(){
   var UI={
     now:document.getElementById("set-t-now"), phase:document.getElementById("set-t-phase"),
     scrub:document.getElementById("set-scrub"), marks:document.getElementById("set-scrub-marks"),
-    pause:document.getElementById("set-pause"), opNow:document.getElementById("set-op-now"),
-    opacity:document.getElementById("set-opacity")
+    pause:document.getElementById("set-pause")
   };
 
   /* Top edge of a glyph's ink, per half-pixel column, in screen px. Rasterised
@@ -4132,7 +4139,7 @@ var SetMotion=(function(){
       pause(); S.now=v/1000*G.total; draw(S.now);
     },
     setSpeed:function(v){ S.speed=v; },
-    setOpacity:function(v){ S.alpha=v/100; UI.opacity.value=v; UI.opNow.textContent=v; draw(S.now); },
+    setOpacity:function(v){ S.alpha=v/100; if(N) draw(S.now); },
     state:function(){ return {id:S.id, now:S.now, total:G?G.total:0, playing:S.playing, speed:S.speed, alpha:S.alpha}; }
   };
 })();
@@ -4182,8 +4189,23 @@ var Renderers = {
       +'</main>'
     );
   },
+  "welcome-late":function(){
+    return Components.shell(
+      '<main class="welcome-panel is-late">'
+        +'<div class="welcome-shape" aria-hidden="true"><img src="welcome-shape.png" alt=""></div>'
+        +Components.progress()
+        +'<div class="welcome-content">'
+          +markSvg("welcome-icon",2)
+          +'<h2>Good, you made it.</h2>'
+          +'<p class="sub">Get ready to work out your Hebrew muscles and get exposed to new words and phrases!</p>'
+          +'<div class="w-late-status">'+sessionStartedNotice()+'</div>'
+          +'<button class="primary-cta" type="button" data-action="av-check">Check camera &amp; mic</button>'
+        +'</div>'
+      +'</main>'
+    );
+  },
   waiting:function(){
-    if(STATE.waitingPhase!=="waiting") return mobileStartScreen();
+    if(STATE.scene!=="blocked-next"&&STATE.waitingPhase!=="waiting") return mobileStartScreen();
     var previewInner=STATE.camOff
       ? '<span class="av-face">Y</span><span class="camoff-cap">Camera off</span>'
       : '<div class="vid" style="background-image:url(\''+IMG_YOU+'\')"></div>'
@@ -4204,22 +4226,30 @@ var Renderers = {
         +'</div>'
       : '';
     var selfView=selfViewTrigger+selfViewOverlay;
+    var blocked=STATE.scene==="blocked-next";
+    var waitTitle=STATE.flashcardsActive?"Session starts in":(blocked?"Next session starts in":"We\u2019re about to start");
+    var waitPrompt=blocked
+      ? "This session is almost over, so you\u2019ll join the next one. Would you like to practice meanwhile?"
+      : "Want to warm up while you wait?";
+    var countdownClass=blocked
+      ? (STATE.left<=STATE.timing.t20&&STATE.left>STATE.timing.t10?" pre-start":"")
+      : (STATE.left<=STATE.timing.t20?" pre-start":"");
     var waitingBody=STATE.flashcardsActive
       ? '<section class="flash-wait-context" aria-label="Session countdown">'
           +Components.progress()
-          +'<div class="flash-wait-label">Session starts in</div>'
-          +'<div class="waiting-countdown'+(STATE.left<=STATE.timing.t20?' pre-start':'')+'" id="waiting-countdown" role="timer" aria-live="off">'+formatTime(STATE.left)+'</div>'
+          +'<div class="flash-wait-label">'+waitTitle+'</div>'
+          +'<div class="waiting-countdown'+countdownClass+'" id="waiting-countdown" role="timer" aria-live="off">'+formatTime(STATE.left)+'</div>'
         +'</section>'
         +waitingFlashcard()
       : Components.progress()
         +'<div class="waiting-content">'
-          +'<h2>We\u2019re about to start</h2>'
-          +'<div class="waiting-countdown'+(STATE.left<=STATE.timing.t20?' pre-start':'')+'" id="waiting-countdown" role="timer" aria-live="off">'+formatTime(STATE.left)+'</div>'
-          +'<p class="waiting-prompt">Want to warm up while you wait?</p>'
+          +'<h2>'+waitTitle+'</h2>'
+          +'<div class="waiting-countdown'+countdownClass+'" id="waiting-countdown" role="timer" aria-live="off">'+formatTime(STATE.left)+'</div>'
+          +'<p class="waiting-prompt">'+waitPrompt+'</p>'
           +'<button class="primary-cta" type="button" data-action="open-flashcards">Practice flashcards</button>'
         +'</div>';
     return Components.shell(
-      '<main class="waiting-panel'+(STATE.flashcardsActive?' flashcards-active':'')+(STATE.waitingSelfOpen?' self-view-open':'')+'">'
+      '<main class="waiting-panel'+(blocked?' is-blocked':'')+(STATE.flashcardsActive?' flashcards-active':'')+(STATE.waitingSelfOpen?' self-view-open':'')+'">'
         +waitingBody
         +selfView
       +'</main>'
@@ -4240,6 +4270,18 @@ var Renderers = {
   "set-1":function(){ return setTransitionScreen("set-1"); },
   "set-2":function(){ return setTransitionScreen("set-2"); },
   "set-3":function(){ return setTransitionScreen("set-3"); },
+  "blocked-next":function(){
+    return Renderers.waiting();
+  },
+  "blocked-none":function(){
+    return Components.shell(
+      '<main class="blocked-mobile">'
+        +'<h2>This session is almost over.</h2>'
+        +'<p class="sub">You can\u2019t join in the last 7 minutes, and there isn\u2019t another session in this block.</p>'
+        +'<button class="primary-cta" type="button" data-action="home">Go to Homepage</button>'
+      +'</main>'
+    );
+  },
   ending:function(){
     return renderEnding();
   },
@@ -4273,6 +4315,12 @@ function setScene(scene, opts){
   if(scene==="welcome"){
     STATE.left=STATE.timing.welcomeLead;
     STATE.clockOn=false;
+    STATE.route.path="on-time";
+    closeWaitingSecondary();
+  }else if(scene==="welcome-late"){
+    STATE.left=0;
+    STATE.clockOn=false;
+    STATE.route.path="late";
     closeWaitingSecondary();
   }else if(scene==="av-check"){
     if(STATE.avTimingPreview==="t10"||STATE.avTimingPreview==="late"||STATE.avTimingPreview==="default"){
@@ -4289,9 +4337,17 @@ function setScene(scene, opts){
     STATE.left=STATE.timing.waiting;
     STATE.clockOn=true;
     STATE.waitingPhase="waiting";
+    STATE.route.path="on-time";
+    closeWaitingSecondary();
+  }else if(scene==="blocked-next"){
+    STATE.left=STATE.timing.blockedNext;
+    STATE.clockOn=true;
+    STATE.waitingPhase="waiting";
+    closeWaitingSecondary();
+  }else if(scene==="blocked-none"){
+    STATE.clockOn=false;
     closeWaitingSecondary();
   }else if(isEndingScene(scene)){
-    STATE.clockOn=false;
     STATE.endingRested=false;
     STATE.endingToolsDismissed=false;
     STATE.fb1="";
@@ -4299,6 +4355,10 @@ function setScene(scene, opts){
     STATE.reflectionDismissed=false;
     STATE.reflectionSkipDelay=false;
     STATE.reflectionOpen=false;
+    if(STATE.endingAvailable){
+      STATE.left=STATE.timing.endingNext;
+      STATE.clockOn=true;
+    }else STATE.clockOn=false;
   }else if(scene==="practice-wait-declined"||scene==="practice-wait-left"){
     STATE.left=5*60;
     STATE.clockOn=true;
@@ -4323,7 +4383,7 @@ function render(){
   if(STATE.scene==="welcome"){
     playWelcomeMotion({
       desktop:false,
-      variant:STATE.welcomeMotion||"static",
+      variant:STATE.welcomeMotion||"c",
       surface:document.getElementById("welcomeMotionHost"),
       play:true
     });
@@ -4332,7 +4392,7 @@ function render(){
     button.classList.toggle("on",button.dataset.scene===STATE.scene);
   });
   document.querySelectorAll("[data-welcome-motion]").forEach(function(button){
-    button.classList.toggle("on",button.dataset.welcomeMotion===(STATE.welcomeMotion||"static"));
+    button.classList.toggle("on",button.dataset.welcomeMotion===(STATE.welcomeMotion||"c"));
   });
   var timerPreview=STATE.scene==="waiting"
     ? (STATE.waitingPhase==="entering"?"0":(STATE.waitingPhase==="t10"?"10":(STATE.left<=STATE.timing.t20?"20":"")))
@@ -4376,12 +4436,17 @@ function render(){
             : STATE.scene==="practice-return"
               ? "Full transition · Practice Rooms to Main Room."
               : isSetScene()
-                ? SET_SCENES[STATE.scene].title+" transition over the Main Room. Review only: not wired into the live session flow. Use the background opacity slider to check how the Main Room reads through the overlay."
-        : "Canonical Mobile Welcome. Continue opens the mobile A/V Check.";
+                ? SET_SCENES[STATE.scene].title+" transition over the Main Room. Review only: not wired into the live session flow."
+        : STATE.scene==="welcome-late"
+          ? "WELCOME LATE — Good, you made it. Session-already-started note, no motion. CTA: Check camera & mic."
+          : STATE.scene==="blocked-next"
+            ? "ENTRY BLOCKED — last 7 minutes, another session exists. Waiting Room for the next one."
+            : STATE.scene==="blocked-none"
+              ? "ENTRY BLOCKED — last 7 minutes, no later session. Same transition shell, no kicker."
+        : "Canonical Mobile Welcome. CTA: Check camera & mic.";
   if(isSetScene()) SetMotion.mount(STATE.scene);
   else SetMotion.unmount();
   syncAvMicMeter();
-  mountMobileMatkot();
   if(isEndingScene()) playMobileEnding();
   if(STATE.scene==="av-check") refreshAvPermission();
 }
@@ -4421,9 +4486,6 @@ document.querySelectorAll("[data-set-speed]").forEach(function(button){
   var scrub=document.getElementById("set-scrub");
   scrub.addEventListener("input",function(){ SetMotion.scrub(+scrub.value,true); });
   scrub.addEventListener("change",function(){ SetMotion.scrub(+scrub.value,false); });
-  var opacity=document.getElementById("set-opacity");
-  opacity.addEventListener("input",function(){ SetMotion.setOpacity(+opacity.value); });
-  document.getElementById("set-op-reset").addEventListener("click",function(){ SetMotion.setOpacity(100); });
 })();
 
 document.querySelectorAll("[data-av-perm]").forEach(function(button){
@@ -4447,12 +4509,40 @@ document.querySelectorAll("[data-timer-preview]").forEach(function(button){
 document.querySelectorAll("[data-soft-loading]").forEach(function(button){
   button.addEventListener("click",toggleSoftLoading);
 });
+document.querySelectorAll("[data-toggle-clock]").forEach(function(button){
+  button.addEventListener("click",function(){ STATE.clockOn=!STATE.clockOn; });
+});
+document.querySelectorAll("[data-device]").forEach(function(button){
+  button.addEventListener("click",function(){
+    if(button.dataset.device==="camera") STATE.camOff=!STATE.camOff;
+    else STATE.micOff=!STATE.micOff;
+    render();
+  });
+});
+document.getElementById("modeBtn").addEventListener("click",function(){
+  var on=document.body.classList.toggle("present");
+  this.textContent=on?"Exit presentation":"Presentation mode";
+});
+(function(){
+  var opacity=document.getElementById("set-opacity");
+  var opNow=document.getElementById("set-op-now");
+  function setOpacity(v){
+    v=Math.max(0,Math.min(100,Math.round(v)));
+    opacity.value=v; opNow.textContent=v;
+    SetMotion.setOpacity(v);
+  }
+  opacity.addEventListener("input",function(){ setOpacity(+opacity.value); });
+  document.getElementById("set-op-reset").addEventListener("click",function(){ setOpacity(100); });
+})();
 function previewEnding(){
   var already=isEndingScene();
   STATE.endingRested=already;
   STATE.softLoading=false;
-  STATE.clockOn=false;
   if(!already) STATE.scene="ending";
+  if(STATE.endingAvailable){
+    if(!already||STATE.left<=0) STATE.left=STATE.timing.endingNext;
+    STATE.clockOn=true;
+  }else STATE.clockOn=false;
   render();
 }
 document.querySelectorAll("[data-ending-sessions]").forEach(function(button){
@@ -4557,6 +4647,23 @@ function finishAv(){
 
 /* Waiting countdown mirrors desktop: yellow at T−20, rackets at T−10, entering at zero. */
 setInterval(function(){
+  if(isEndingScene()&&STATE.clockOn&&STATE.endingAvailable){
+    if(STATE.left>0) STATE.left--;
+    var endClock=document.getElementById("ending-next-time");
+    if(endClock) endClock.textContent=formatTime(STATE.left);
+    if(STATE.left<=0) STATE.clockOn=false;
+    return;
+  }
+  if(STATE.scene==="blocked-next"&&STATE.clockOn){
+    if(STATE.left>0) STATE.left--;
+    var blockedClock=document.getElementById("waiting-countdown");
+    if(blockedClock){
+      blockedClock.textContent=formatTime(STATE.left);
+      blockedClock.classList.toggle("pre-start",STATE.left<=STATE.timing.t20&&STATE.left>STATE.timing.t10);
+    }
+    if(STATE.left<=0) STATE.clockOn=false;
+    return;
+  }
   if(STATE.scene==="av-check"&&STATE.clockOn){
     if(STATE.left<=0){ STATE.clockOn=false; return; }
     STATE.left--;

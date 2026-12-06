@@ -483,7 +483,7 @@ body.present .mode-btn:hover{opacity:1}
 .composer input::placeholder{color:rgba(255,255,255,.5)}
 .composer .send{width:42px;height:42px;border-radius:var(--pill);border:none;display:grid;place-items:center;background:#E6E3DB;color:#B7B2A9;cursor:not-allowed;flex:none;transition:background .15s,color .15s}
 .composer .send svg{width:19px;height:19px}.composer .send.active{background:var(--brand-yellow);color:#373230;cursor:pointer}
-.tl-section{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;opacity:.45;margin:0 0 12px}
+.tl-section{font-size:11px;font-weight:700;letter-spacing:0;text-transform:none;opacity:.45;margin:0 0 12px}
 .tl-section.later{margin-top:18px}
 .tl-step{position:relative;display:grid;grid-template-columns:22px 1fr;gap:12px;padding-bottom:22px}
 .tl-step:last-of-type{padding-bottom:8px}
@@ -1142,10 +1142,10 @@ body.present .topbar .session-rec{font-size:13.5px}
 /* (3) Timeline — fine-lined hierarchy inside the same panel family */
 .tl-section{
   font-family:var(--font-ui);
-  font-size:11px;
+  font-size:13px;
   font-weight:600;
-  letter-spacing:.55px;
-  text-transform:uppercase;
+  letter-spacing:0;
+  text-transform:none;
   color:rgba(255,246,236,.50);
   opacity:1;
   margin:0 0 16px;
@@ -1165,7 +1165,7 @@ body.present .topbar .session-rec{font-size:13.5px}
   width:1px;
   background:rgba(255,246,236,.14);
 }
-/* Stop the line before LATER TODAY (last-of-type is unreliable among mixed siblings) */
+/* Stop the line before the next section heading (last-of-type is unreliable among mixed siblings) */
 .tl-step:has(+ .tl-section)::before{display:none}
 .tl-step:has(+ .tl-section){padding-bottom:4px}
 .tl-dot{
@@ -2909,6 +2909,11 @@ body.present .vol-choice{width:296px}
   color:var(--gym-ink);text-shadow:none;pointer-events:auto;opacity:1;transform:none;
 }
 #frame .mr-v3 .mr-title{grid-column:1;display:flex;align-items:center;gap:calc(10px * var(--chrome));min-width:0;white-space:nowrap}
+#frame .mr-v3 .mr-x{
+  width:calc(32px * var(--chrome));height:calc(32px * var(--chrome));padding:0;border-radius:999px;flex:none;cursor:pointer;
+  border:1px solid var(--gym-hairline);background:transparent;color:var(--gym-ink);display:grid;place-items:center;
+}
+#frame .mr-v3 .mr-x svg{width:calc(15px * var(--chrome));height:calc(15px * var(--chrome));stroke-width:2}
 /* "what to do now" cue for the current part — above the video, never on the teacher's face */
 #frame .mr-v3 .mr-cue{
   grid-column:2;justify-self:center;display:inline-flex;align-items:center;gap:calc(8px * var(--chrome));
@@ -3185,21 +3190,27 @@ body.present #frame .mr-v3 .mr-aid .car-cue,
 }
 
 /* ---- control dock ---- */
-#frame .mr-v3 .mr-dock{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:calc(12px * var(--chrome));min-height:calc(72px * var(--chrome))}
+#frame .mr-v3 .mr-dock{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:calc(12px * var(--chrome));min-height:calc(72px * var(--chrome));transition:opacity .32s ease,transform .32s ease}
+#frame.dock-idle .mr-v3 .mr-dock{opacity:0;pointer-events:none;transform:translateY(8px)}
+.left-gym{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:48px 32px;background:#373230;color:#F7F6EF;text-align:center;font-family:var(--font-ui)}
+.left-gym h2{margin:0;font-size:32px;font-weight:700;letter-spacing:-.3px}
+.left-gym p{margin:0;font-size:17px;line-height:1.45;color:rgba(247,246,239,.82)}
 #frame .mr-v3 .mr-dock-start{min-width:0}
 #frame .mr-v3 .mr-part{
-  display:flex;flex-direction:column;gap:calc(6px * var(--chrome));min-width:0;align-items:flex-end;
-  margin:0;padding:0;border:none;background:transparent;color:inherit;font:inherit;
-  cursor:pointer;text-align:right;
+  display:flex;align-items:center;justify-content:flex-end;min-width:0;
+  margin:0;padding:calc(10px * var(--chrome)) 0;border:none;background:transparent;color:inherit;font:inherit;
+  cursor:pointer;
 }
-#frame .mr-v3 .mr-part-lbl{font-size:calc(14px * var(--chrome));font-weight:600;line-height:calc(18px * var(--chrome));color:rgba(247,246,239,.86);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(520px,42vw)}
-#frame .mr-v3 .mr-part:hover .mr-part-lbl{color:var(--gym-ink)}
-#frame .mr-v3 .mr-part.is-on .mr-part-lbl{color:var(--gym-yellow)}
 #frame .mr-v3 .mr-top-end .mr-session{flex:none}
 #frame .mr-v3 .mr-session.is-final{color:var(--gym-yellow)}
-#frame .mr-v3 .mr-seg{display:flex;gap:calc(4px * var(--chrome));justify-content:flex-end}
-#frame .mr-v3 .mr-seg i{width:calc(20px * var(--chrome));height:calc(4px * var(--chrome));border-radius:2px;background:rgba(247,246,239,.24)}
-#frame .mr-v3 .mr-seg i.on{background:var(--gym-yellow)}
+#frame .mr-v3 .mr-seg{
+  display:block;width:calc(156px * var(--chrome));height:calc(4px * var(--chrome));
+  border-radius:999px;background:rgba(247,246,239,.24);overflow:hidden;
+}
+#frame .mr-v3 .mr-seg i{
+  display:block;height:100%;width:0;border-radius:inherit;background:var(--gym-yellow);
+  transition:width .35s ease;
+}
 #frame .mr-v3 .mr-dock-mid{display:flex;align-items:flex-start;gap:calc(8px * var(--chrome))}
 #frame .mr-v3 .mr-dock-end{display:flex;justify-content:flex-end}
 #frame .mr-v3 .mr-ctl{display:flex;flex-direction:column;align-items:center;gap:calc(6px * var(--chrome));min-width:calc(76px * var(--chrome))}
@@ -3260,16 +3271,25 @@ body.present #frame .mr-v3 .mr-aid .car-cue,
 #frame .mr-v3 .mr-ctl-row{position:relative;width:calc(48px * var(--chrome));height:calc(48px * var(--chrome))}
 #frame .mr-v3 .mr-cam-menu{
   display:none;position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);z-index:30;
-  min-width:188px;padding:6px;border-radius:16px;background:#2f2b28;border:1px solid var(--gym-hairline);
+  min-width:256px;padding:6px;border-radius:16px;background:#2f2b28;border:1px solid var(--gym-hairline);
   box-shadow:0 12px 32px rgba(0,0,0,.4);
 }
 #frame .mr-v3 .mr-cam.is-open .mr-cam-menu,
 #frame .mr-v3 .mr-mic.is-open .mr-cam-menu{display:block}
 #frame .mr-v3 .mr-cam-item{
-  display:flex;align-items:center;width:100%;min-height:44px;padding:0 14px;border:none;border-radius:10px;
-  background:transparent;color:var(--gym-ink);font-family:var(--font-ui);font-size:15px;font-weight:600;text-align:left;cursor:pointer;
+  display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:0 12px;border:none;border-radius:10px;
+  background:transparent;color:var(--gym-ink);font-family:var(--font-ui);font-size:15px;font-weight:600;text-align:left;cursor:pointer;white-space:nowrap;
 }
 #frame .mr-v3 .mr-cam-item:hover{background:var(--gym-control)}
+#frame .mr-v3 .mr-cam-item.is-on,
+#frame .mr-v3 .mr-cam-item.is-on:hover{background:var(--gym-yellow);color:var(--gym-on-yellow)}
+#frame .mr-v3 .mr-tick{margin-left:auto;width:16px;height:16px;display:flex;flex:none}
+#frame .mr-v3 .mr-tick svg{width:16px;height:16px}
+#frame .mr-v3 .mr-menu-k{
+  padding:8px 14px 2px;font-family:var(--font-ui);font-size:12px;font-weight:600;line-height:16px;color:rgba(247,246,239,.55);
+}
+#frame .mr-v3 .mr-menu-k:first-child{padding-top:4px}
+#frame .mr-v3 .mr-menu-rule{height:1px;margin:6px 8px;background:rgba(247,246,239,.14)}
 #frame .mr-v3 .mr-more{position:relative}
 #frame .mr-v3 .mr-more-menu{
   display:none;position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);z-index:30;
@@ -3292,8 +3312,13 @@ body.present #frame .mr-v3 .mr-aid .car-cue,
 #frame .mr-v3 .mr-leave svg{width:calc(18px * var(--chrome));height:calc(18px * var(--chrome));stroke-width:1.6}
 
 /* leave-class confirm — milky decision card */
-#frame > .leave-ov{z-index:60;animation:leaveOvIn .18s ease-out both}
-#frame .leave-ov .invite.milky.leave-dlg{width:460px;padding:30px 32px 26px;animation:leaveDlgIn .22s cubic-bezier(.22,1,.36,1) both}
+#frame > .leave-ov{z-index:60;animation:leaveOvIn .18s ease-out both;background:rgba(34,30,28,.4);-webkit-backdrop-filter:none;backdrop-filter:none}
+#frame .leave-ov .invite.milky.leave-dlg.is-gym{width:640px}
+#frame .leave-ov .invite.milky.leave-dlg.is-gym .btn{font-size:14.5px;padding:13px 8px}
+#frame .leave-ov .invite.milky.leave-dlg{width:560px;padding:30px 32px 26px;animation:leaveDlgIn .22s cubic-bezier(.22,1,.36,1) both}
+#frame .leave-ov .invite.milky .btn{padding:13px 14px;font-size:15px;white-space:nowrap}
+#frame .leave-ov .invite.milky .btn.report{background:#F7F6EF;color:var(--gym-alert);border:1px solid var(--gym-alert)}
+#frame .leave-ov .invite.milky .btn.report:hover{background:rgba(249,116,107,.12)}
 #frame .leave-ov .invite.milky h4{margin-bottom:8px}
 #frame .leave-ov .invite.milky .btn.danger{background:var(--gym-alert);color:var(--brand-charcoal);border:1px solid var(--gym-alert)}
 #frame .leave-ov .invite.milky .btn.danger:hover{background:#F55F55;border-color:#F55F55}
@@ -3320,7 +3345,8 @@ body.present #frame .mr-v3 .mr-aid .car-cue,
 }
 @media (prefers-reduced-motion:reduce){
   #frame .mr-v3 .ephem-msg,
-  #frame .mr-v3 .mr-btn{transition:none}
+  #frame .mr-v3 .mr-btn,
+  #frame .mr-v3 .mr-seg i{transition:none}
   #frame .mr-v3 .ephem-msg.enter,
   #frame .mr-v3 .ephem-msg.leaving{transform:none}
 }
@@ -3706,6 +3732,9 @@ body.present #frame .mr-v3 .mr-aid .car-cue,
       <button class="rv" data-rv="on" onclick="setReview(true)">Review part</button>
       <button class="rv on" data-rv="off" onclick="setReview(false)">Off</button>
       <button onclick="replayReview()">Replay</button>
+      <button class="rvn" data-copy="1" onclick="setReviewCopy(1)" title="Let’s review!">1</button>
+      <button class="rvn" data-copy="2" onclick="setReviewCopy(2)" title="A quick reminder!">2</button>
+      <button class="rvn" data-copy="3" onclick="setReviewCopy(3)" title="Recap time!">3</button>
     </div>
   </div>
   <div class="state-note" id="note"></div>
@@ -4033,7 +4062,7 @@ function chatPanel(){
     +'<button class="react-btn" onclick="toggleReactions(this)"'+hubTipAttrs('Reactions')+'>'+I.smile
       +'<div class="react-pop"><div class="rx-set"><span class="rx-dot"></span><span class="rx-dot"></span><span class="rx-dot"></span><span class="rx-dot"></span></div><div class="rx-cap">Citizen set · approved reaction set to be injected later</div></div>'
     +'</button>'
-    +'<input placeholder="Write to the class…" dir="auto" oninput="this.closest(\'.composer\').querySelector(\'.send\').classList.toggle(\'active\',this.value.trim().length>0)">'
+    +'<input placeholder="Write in chat" dir="auto" oninput="this.closest(\'.composer\').querySelector(\'.send\').classList.toggle(\'active\',this.value.trim().length>0)">'
     +'<button class="send"'+hubTipAttrs('Send')+'>'+I.send+'</button>'
     +'</div>';
   return panelShell('Chat',body,composer);
@@ -4042,22 +4071,23 @@ function timelinePanel(){
   /* live/current step kept via class "live" + aria-current — no visible "Live now" copy */
   function step(s,n,live){var dot=s==='done'?'<span class="tl-dot">'+I.check+'</span>':'<span class="tl-dot"></span>';return '<div class="tl-step '+s+'"'+(live?' aria-current="step"':'')+'>'+dot+'<div class="tl-body"><div class="tl-name">'+n+'</div></div></div>';}
   function card(t,s,subs){var l='';subs.forEach(function(x){l+='<div class="tl-sub"><span class="sd"></span><span class="sn">'+x+'</span></div>';});return '<div class="tl-card"><div class="hd" onclick="this.parentNode.classList.toggle(\'open\')"><div class="bd"><div class="nm">'+t+'</div><div class="sub">'+s+'</div></div><span class="chev">'+I.chev+'</span></div><div class="list">'+l+'</div></div>';}
-  var later=[card('At the market','Numbers, prices, bargaining',['Warm-up','Numbers 1–100','Asking the price','Bargaining role-play']),card('Coffee &amp; small talk','Café vocabulary, ordering',['Café vocabulary','Ordering drill','Small-talk role-play'])];
-  var laterOpen=!!ST.laterOpen;
-  var body='<div class="tl-section">Current session</div>'+step('done','Join &amp; sound check')+step('live','Greetings &amp; introductions',true)+step('up','Ordering at a café')+step('up','Small-talk drill')+step('up','Wrap-up &amp; feedback')
-    +'<button type="button" class="tl-section later tl-later-tg" aria-expanded="'+laterOpen+'" aria-controls="tlLater" onclick="toggleLater(this)">Later today \u00b7 '+later.length+'<span class="chev" aria-hidden="true">'+I.chev+'</span></button>'
-    +'<div class="tl-later" id="tlLater"'+(laterOpen?'':' hidden')+'>'+later.join('')+'</div>';
+  var stations=SESSION_PARTS.map(function(p){return p.name;});
+  var upcoming=[card('At the market','Numbers, prices, bargaining',stations),card('Coffee &amp; small talk','Café vocabulary, ordering',stations)];
+  var body='<div class="tl-section">Current session</div>';
+  SESSION_PARTS.forEach(function(p,i){
+    var state=i<SESSION_PART?'done':(i===SESSION_PART?'live':'up');
+    body+=step(state,p.name,state==='live');
+  });
+  /* Nearest upcoming session is Next up. Anything after it is Later. One session left stays Next up. */
+  if(upcoming.length){
+    body+='<div class="tl-section later">Next up</div>'+upcoming[0];
+    if(upcoming.length>1) body+='<div class="tl-section later">Later</div>'+upcoming.slice(1).join('');
+  }
   return panelShell('Timeline',body,'');
-}
-function toggleLater(btn){
-  ST.laterOpen=!ST.laterOpen;
-  btn.setAttribute('aria-expanded',ST.laterOpen);
-  var list=document.getElementById(btn.getAttribute('aria-controls'));
-  if(list) list.hidden=!ST.laterOpen;
 }
 function participantsPanel(){
   function row(i,n,lvlc,chip,sub){var av='<div class="pp-av">'+(lvlc?'<span class="pp-lvl" style="background:'+lvlc+'" aria-hidden="true"></span>':'')+'<span class="av-face">'+i+'</span></div>';var line='<span class="pp-name">'+n+'</span>'+(chip?'<span class="pp-chip '+chip[0]+'">'+chip[1]+'</span>':'');return '<div class="pp-row">'+av+'<div><div class="pp-line">'+line+'</div>'+(sub?'<div class="pp-sub">'+sub+'</div>':'')+'</div></div>';}
-  var body='<div class="pp-search">'+I.search+'<span dir="auto">Search participants…</span></div><div class="pp-group">You</div>'+row('Y','You','#DAEF81',['you','You'],'Green \u00b7 France')+'<div class="pp-group">Classmates</div>'+row('D','Dana Levine','#F7AAF3',null,'Yellow \u00b7 Portugal')+row('D','David Cohen','#F69700',null,'Orange \u00b7 Brazil')+row('L','Lior Sharabi','#DAEF81',null,'Green \u00b7 Spain')+row('T','Tom Adler','#90C7FC',null,'Blue \u00b7 Germany')+row('S','Sarrah Mansour','#DAEF81',null,'Green \u00b7 France')+row('H','Hanna Weiss','#90C7FC',null,'Blue \u00b7 Poland')+row('N','Noa Ben-David','#F7AAF3',null,'Yellow \u00b7 Italy')+row('A','Amit Kaplan','#F69700',null,'Orange \u00b7 Mexico')+row('R','Ron Mizrahi','#DAEF81',null,'Green \u00b7 Canada')+row('E','Eden Azulay','#90C7FC',null,'Blue \u00b7 Argentina')+row('Y','Yael Rosenberg','#F7AAF3',null,'Yellow \u00b7 Netherlands')+row('I','Ido Barak','#F69700',null,'Orange \u00b7 Sweden');
+  var body='<div class="pp-search">'+I.search+'<span dir="auto">Search participants…</span></div><div class="pp-group">You</div>'+row('Y','You','#DAEF81',['you','You'],'Green \u00b7 France')+row('D','Dana Levine','#F7AAF3',null,'Yellow \u00b7 Portugal')+row('D','David Cohen','#F69700',null,'Orange \u00b7 Brazil')+row('L','Lior Sharabi','#DAEF81',null,'Green \u00b7 Spain')+row('T','Tom Adler','#90C7FC',null,'Blue \u00b7 Germany')+row('S','Sarrah Mansour','#DAEF81',null,'Green \u00b7 France')+row('H','Hanna Weiss','#90C7FC',null,'Blue \u00b7 Poland')+row('N','Noa Ben-David','#F7AAF3',null,'Yellow \u00b7 Italy')+row('A','Amit Kaplan','#F69700',null,'Orange \u00b7 Mexico')+row('R','Ron Mizrahi','#DAEF81',null,'Green \u00b7 Canada')+row('E','Eden Azulay','#90C7FC',null,'Blue \u00b7 Argentina')+row('Y','Yael Rosenberg','#F7AAF3',null,'Yellow \u00b7 Netherlands')+row('I','Ido Barak','#F69700',null,'Orange \u00b7 Sweden');
   return panelShell('Participants',body,'');
 }
 function panelShell(title,body,footer){return '<div class="panel-head"><span class="pt">'+title+'</span><button class="pclose" onclick="setPanel(\'\')"'+hubTipAttrs('Close')+'>'+I.x+'</button></div><div class="panel-body">'+body+'</div>'+footer;}
@@ -4065,29 +4095,49 @@ function panelShell(title,body,footer){return '<div class="panel-head"><span cla
 var TEACHER='Guy';
 var CLASS_COUNT=89;
 /* cue: what the student does right now in this part (placeholder copy).
-   type:'review' marks a Review part: entering it plays the Review intro on the teacher video. */
+   type:'review' marks a Review part. Entering it plays that part's copy:
+   1 Let’s review!, 2 A quick reminder!, 3 Recap time!, then it cycles. */
 var SESSION_PARTS=[
-  {name:'Join &amp; sound check',cue:'Listen'},
-  {name:'Greetings &amp; introductions'},
-  {name:'Ordering at a caf\u00e9',cue:'Your turn'},
-  {name:'Small-talk drill'},
-  {name:'Wrap-up &amp; feedback',cue:'Listen'}
+  {name:'אני רוצה קפה',cue:'Listen'},
+  {name:'אני בלחץ'},
+  {name:'אני רוצה קפה (Review)',cue:'Your turn',type:'review'},
+  {name:'לרוץ'},
+  {name:'אני בלחץ (review)',cue:'Listen',type:'review'},
+  {name:'לרוץ (review)',type:'review'}
 ];
 var SESSION_PART=1;
+var reviewPick=null; /* playground override of the part's review copy; null uses its place in the session */
+function reviewCopy(){
+  if(reviewPick) return reviewPick;
+  return ReviewIntro.reviewIndex(SESSION_PARTS, SESSION_PARTS[SESSION_PART]);
+}
 function setSessionPart(i){
   if(i<0||i>=SESSION_PARTS.length||i===SESSION_PART) return;
+  reviewPick=null;
   SESSION_PART=i;
   render();
 }
 function syncReview(){
-  var on=ReviewIntro.isReview(SESSION_PARTS[SESSION_PART]);
-  ReviewIntro.sync(document.querySelector('#frame .stage.mr-video'),SESSION_PARTS[SESSION_PART]);
+  var part=SESSION_PARTS[SESSION_PART];
+  var on=ReviewIntro.isReview(part);
+  var stage=document.querySelector('#frame .stage.mr-video');
+  ReviewIntro.sync(stage, part, reviewCopy());
   document.querySelectorAll('.controls .rv').forEach(function(b){ b.classList.toggle('on',b.dataset.rv===(on?'on':'off')); });
+  document.querySelectorAll('.controls .rvn').forEach(function(b){ b.classList.toggle('on', on && Number(b.dataset.copy)===reviewCopy()); });
 }
-/* debug: make the current part a Review part (plays the intro) or a normal part (fades it out) */
+/* debug: make the current part a Review part (plays its copy) or a normal part (fades it out) */
 function setReview(on){
   var p=SESSION_PARTS[SESSION_PART];
-  if(on) p.type='review'; else delete p.type;
+  if(on) p.type='review'; else { delete p.type; reviewPick=null; }
+  syncReview();
+}
+function setReviewCopy(n){
+  reviewPick=n;
+  var p=SESSION_PARTS[SESSION_PART];
+  var stage=document.querySelector('#frame .stage.mr-video');
+  var same=p.type==='review' && ReviewIntro.activeCopy()===n;
+  p.type='review';
+  if(same) ReviewIntro.replay(stage);
   syncReview();
 }
 function replayReview(){
@@ -4109,12 +4159,11 @@ setInterval(function(){
   c.classList.toggle('is-final',sessionLeft<60);
 },1000);
 function partHtml(){
-  var n=SESSION_PARTS.length, cur=SESSION_PART, seg='', i;
-  var plain=SESSION_PARTS[cur].name.replace(/&amp;/g,'&');
+  var n=SESSION_PARTS.length, cur=SESSION_PART;
+  var pct=n?Math.round(((cur+1)/n)*100):0;
   var open=ST.panel==='timeline';
-  for(i=0;i<n;i++) seg+='<i'+(i<=cur?' class="on"':'')+'></i>';
-  return '<button type="button" class="mr-part'+(open?' is-on':'')+'" onclick="togglePanel(\'timeline\')" aria-expanded="'+(open?'true':'false')+'" data-hub-tip="Timeline" aria-label="Timeline. Part '+(cur+1)+' of '+n+', '+plain+'">'
-    +'<span class="mr-part-lbl">Part '+(cur+1)+' of '+n+' \u00b7 '+SESSION_PARTS[cur].name+'</span><span class="mr-seg" aria-hidden="true">'+seg+'</span></button>';
+  return '<button type="button" class="mr-part'+(open?' is-on':'')+'" onclick="togglePanel(\'timeline\')" aria-expanded="'+(open?'true':'false')+'" data-hub-tip="Timeline" aria-label="Timeline">'
+    +'<span class="mr-seg" aria-hidden="true"><i style="width:'+pct+'%"></i></span></button>';
 }
 /* render() rebuilds the header on every state change, so the fade only plays when the part changed */
 var cueShownPart=null;
@@ -4130,7 +4179,7 @@ function topbar(showStudentRec){
     ? '<span class="session-rec" aria-label="Recording"><span class="rec-dot" aria-hidden="true"></span>REC</span>'
     : '';
   return '<header class="topbar mr-top">'
-    +'<div class="mr-title"><img class="mr-mark" src="assets/gym-mark.png?v=2" alt=""><span class="mr-gym">Gym</span></div>'
+    +'<div class="mr-title"><button type="button" class="mr-x" onclick="openLeaveConfirm(\'gym\')" aria-label="Leave Gym">'+I.x+'</button><img class="mr-mark" src="assets/gym-mark.png?v=2" alt=""><span class="mr-gym">Gym</span></div>'
     +cueHtml()
     +'<div class="mr-top-end">'+rec+partHtml()+'<div class="mr-chip mr-session'+(sessionLeft<60?' is-final':'')+'" role="timer" aria-label="Session time left">'+I.clock+'<span class="time">'+sessionFmt(sessionLeft)+'</span></div></div>'
     +'</header>';
@@ -4203,15 +4252,24 @@ function devCaret(kind){
   var label=kind==='video'?'Camera settings':'Mic settings';
   return '<button type="button" class="mr-dev'+(open?' is-on':'')+'" onclick="'+fn+'" aria-label="'+label+'" aria-haspopup="menu" aria-expanded="'+(open?'true':'false')+'">'+DEV_CARET+'</button>';
 }
+function mrDeviceItem(name,on,role,onclick){
+  return '<button type="button" role="'+role+'" aria-checked="'+(on?'true':'false')+'" class="mr-cam-item'+(on?' is-on':'')+'" onclick="'+onclick+'"><span>'+name+'</span>'+(on?'<span class="mr-tick" aria-hidden="true">'+I.check+'</span>':'')+'</button>';
+}
 function camControl(camOff){
   var open=!!ST.camMenu;
   var restore=!!ST.selfHidden;
-  var item=function(label,fn){
-    return '<button type="button" role="menuitem" class="mr-cam-item" onclick="ST.camMenu=false;'+fn+'">'+label+'</button>';
-  };
-  var menu='<div class="mr-cam-menu" role="menu" aria-label="Camera options">'
-    +(restore?item('Show self-view','showSelfView()'):'')
-    +item(camOff?'Turn camera on':'Turn camera off','toggleCam()')
+  var cams=['FaceTime HD Camera','Studio Display Camera','External Camera'];
+  var current=ST.camDevice||cams[0];
+  var devices=cams.map(function(name){
+    return mrDeviceItem(name,name===current,'menuitemradio','pickCam(\''+name+'\')');
+  }).join('');
+  var blurOn=!!ST.camBlur;
+  var menu='<div class="mr-cam-menu" role="menu" aria-label="Camera">'
+    +(restore?'<button type="button" role="menuitem" class="mr-cam-item" onclick="ST.camMenu=false;showSelfView()">Show self-view</button>':'')
+    +'<div class="mr-menu-k">Camera</div>'
+    +devices
+    +'<div class="mr-menu-rule" aria-hidden="true"></div>'
+    +mrDeviceItem('Blur background',blurOn,'menuitemcheckbox','toggleCamBlur()')
     +'</div>';
   var slash=camOff?'<span class="slash"></span>':'';
   var cls='mr-btn';
@@ -4222,18 +4280,23 @@ function camControl(camOff){
     +'<div class="mr-ctl-row">'+main+devCaret('video')+menu+'</div>'
     +'<span class="mr-ctl-lbl" aria-hidden="true">Camera</span></div>';
 }
+function audioGroup(label,devices,current,pick){
+  var rows=devices.map(function(name){
+    return mrDeviceItem(name,name===current,'menuitemradio',pick+'(\''+name+'\')');
+  }).join('');
+  return '<div class="mr-menu-k">'+label+'</div>'+rows;
+}
 function micControl(micOpen,reason){
   var openTip=(reason==='demonstration')?'Your mic is on for this demonstration':'Your mic is on for this activity';
-  var devices=['MacBook Microphone','Studio Display Microphone','External Microphone'];
-  var current=ST.micDevice||devices[0];
-  var items=devices.map(function(name){
-    var on=name===current;
-    return '<button type="button" role="menuitem" class="mr-cam-item'+(on?' is-on':'')+'" onclick="pickMic(\''+name+'\')">'+name+'</button>';
-  }).join('');
-  var menu='<div class="mr-cam-menu" role="menu" aria-label="Microphone">'+items+'</div>';
+  var mics=['MacBook Microphone','Studio Display Microphone','External Microphone'];
+  var speakers=['MacBook Speakers','Studio Display Speakers','External Speakers'];
+  var menu='<div class="mr-cam-menu" role="menu" aria-label="Microphone and speaker">'
+    +audioGroup('Microphone',mics,ST.micDevice||mics[0],'pickMic')
+    +audioGroup('Speaker',speakers,ST.speakerDevice||speakers[0],'pickSpeaker')
+    +'</div>';
   var main=micOpen
     ? '<button type="button" class="mr-btn is-on" aria-disabled="true" aria-label="'+openTip+'">'+I.mic+'</button>'
-    : '<button type="button" class="mr-btn is-locked" onclick="ST.micMenu=false;micInfo()" aria-label="Listening. '+MIC_LOCKED_COPY+'">'+MR_I.micLock+'</button>';
+    : '<button type="button" class="mr-btn is-locked" onclick="ST.micMenu=false;micInfo()" aria-label="Listening. '+MIC_LOCKED_COPY+'">'+I.mic+'<span class="slash"></span></button>';
   return '<div class="mr-ctl mr-mic'+(ST.micMenu?' is-open':'')+'"><div class="mr-ctl-row">'+main+devCaret('mic')+menu+'</div>'
     +'<span class="mr-ctl-lbl" aria-hidden="true">'+(micOpen?'Mic on':'Listening')+'</span></div>';
 }
@@ -4246,7 +4309,7 @@ function footer(camOff,micOpen,panelOpen,reason){
   return '<nav class="mr-dock" aria-label="Class controls">'
     +'<div class="mr-dock-start"></div>'
     +'<div class="mr-dock-mid">'+mic+cam+chat+people+'</div>'
-    +'<div class="mr-dock-end"><button type="button" class="mr-leave" onclick="openLeaveConfirm()" aria-haspopup="dialog">'+MR_I.leave+'<span>Leave class</span></button></div>'
+    +'<div class="mr-dock-end"><button type="button" class="mr-leave" onclick="openLeaveConfirm()" aria-haspopup="dialog">'+MR_I.leave+'<span>Leave</span></button></div>'
     +'</nav>';
 }
 function footerRail(active){
@@ -4693,18 +4756,28 @@ function setRig(v){
 }
 function setPool(n){ ST.othersPool=n; document.querySelectorAll('.op').forEach(function(b){b.classList.toggle('on',+b.dataset.op===n);}); updateNote(); }
 
-/* Leave class: confirm first. "Leave" is a placeholder (no exit flow in this prototype) and just closes. */
-function openLeaveConfirm(){
+/* X and the footer Leave button both open Leave Gym. No body, no timer.
+   This prototype has no ending screen, so Leave uses a short left-Gym state. */
+var leaveFrom='room';
+function exitMain(report){ ST.teamTold=!!report; setScene('left'); }
+function openLeaveConfirm(kind){
   var f=document.getElementById('frame'); if(!f || f.querySelector('.leave-ov')) return;
+  leaveFrom=kind==='gym'?'gym':'room';
   var ov=document.createElement('div');
   ov.className='invite-overlay leave-ov';
-  ov.innerHTML='<div class="invite milky leave-dlg" role="dialog" aria-modal="true" aria-labelledby="leaveTtl" aria-describedby="leaveTxt">'
-    +'<h4 id="leaveTtl">Leave the Gym session?</h4>'
-    +'<p id="leaveTxt">You can rejoin while the session is still running.</p>'
-    +'<div class="acts"><button type="button" class="btn ghost-d" data-act="stay">Stay</button>'
-    +'<button type="button" class="btn danger" data-act="leave">Leave</button></div></div>';
+  ov.innerHTML='<div class="invite milky leave-dlg" role="dialog" aria-modal="true" aria-labelledby="leaveTtl">'
+    +'<h4 id="leaveTtl">Leave Gym?</h4>'
+    +'<div class="acts"><button type="button" class="btn primary" data-act="stay">Stay</button>'
+    +'<button type="button" class="btn ghost-d" data-act="leave">Leave</button>'
+    +'<button type="button" class="btn report" data-act="report">Leave and report</button></div></div>';
   ov.addEventListener('pointerdown',function(e){ if(e.target===ov) closeLeaveConfirm(); });
-  ov.addEventListener('click',function(e){ if(e.target.closest('[data-act]')) closeLeaveConfirm(); });
+  ov.addEventListener('click',function(e){
+    var act=e.target.closest('[data-act]'); if(!act) return;
+    var k=act.getAttribute('data-act');
+    closeLeaveConfirm();
+    if(k==='leave') exitMain(false);
+    else if(k==='report') exitMain(true);
+  });
   ov.addEventListener('keydown',function(e){
     if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); closeLeaveConfirm(); return; }
     if(e.key!=='Tab') return;
@@ -4717,7 +4790,18 @@ function openLeaveConfirm(){
 }
 function closeLeaveConfirm(){
   var ov=document.querySelector('#frame .leave-ov'); if(ov) ov.remove();
-  var t=document.querySelector('#frame .mr-leave'); if(t) t.focus();
+  var t=document.querySelector(leaveFrom==='gym'?'#frame .mr-x':'#frame .mr-leave'); if(t) t.focus();
+}
+function showLeaveReportNote(){
+  var f=document.getElementById('frame'); if(!f) return;
+  var old=f.querySelector('.lv-note'); if(old) old.remove();
+  var p=document.createElement('div');
+  p.className='mic-pop lv-note';
+  p.setAttribute('role','status');
+  p.textContent='The team has been told.';
+  f.appendChild(p);
+  clearTimeout(micPopT);
+  micPopT=setTimeout(function(){ if(p.parentNode) p.parentNode.removeChild(p); },2800);
 }
 var micPopT=null;
 function micInfo(){ var f=document.getElementById('frame'); if(!f)return; var old=f.querySelector('.mic-pop'); if(old&&old.parentNode)old.parentNode.removeChild(old); var p=document.createElement('div'); p.className='mic-pop'; p.textContent=MIC_LOCKED_COPY; f.appendChild(p); clearTimeout(micPopT); micPopT=setTimeout(function(){ if(p&&p.parentNode)p.parentNode.removeChild(p); },2800); }
@@ -4762,7 +4846,15 @@ function scheduleChromeDim(){
   },CHROME_IDLE_MS);
 }
 function armChromeDim(){ var f=document.getElementById('frame'); if(!f) return; f.classList.remove('chrome-dim'); scheduleChromeDim(); }
-function wakeChrome(){ var f=document.getElementById('frame'); if(!f) return; f.classList.remove('chrome-dim'); scheduleChromeDim(); }
+var dockIdleT=null;
+function armDockIdle(){
+  var f=document.getElementById('frame'); if(!f) return;
+  clearTimeout(dockIdleT);
+  if(f.querySelector('.leave-ov')){ f.classList.remove('dock-idle'); return; }
+  f.classList.remove('dock-idle');
+  dockIdleT=setTimeout(function(){ if(f.querySelector('.leave-ov')) return; f.classList.add('dock-idle'); }, 3000);
+}
+function wakeChrome(){ var f=document.getElementById('frame'); if(!f) return; f.classList.remove('chrome-dim'); scheduleChromeDim(); armDockIdle(); }
 function initHeaderChrome(){
   var f=document.getElementById('frame'); if(!f) return;
   var hc=f.querySelector('.header-chrome-transient');
@@ -4808,6 +4900,10 @@ var ST={scene:'default',panel:'',width:'wide',camOff:false,collapsed:false,phase
         selfHidden:false,
         camMenu:false,
         micMenu:false,
+        camDevice:'FaceTime HD Camera',
+        camBlur:false,
+        micDevice:'MacBook Microphone',
+        speakerDevice:'MacBook Speakers',
         videoW:'1200',
         /* (v9j) neutral demo activity-aid timer toggle (Demonstration split) */
         demoTimer:false,
@@ -4833,7 +4929,7 @@ function render(){
   var showStudentRec=(scene==='demonstrate'&&ST.chosen==='you');
   /* (v9) the Practice Room Transfer and the waiting-return screen are full-screen takeovers -
      no topbar / session timer / scrims underneath. Every other scene keeps the Main Room chrome. */
-  var takeover=(scene==='transition'||scene==='waitreturn');
+  var takeover=(scene==='transition'||scene==='waitreturn'||scene==='left');
   var top=takeover?'':topbar(showStudentRec);
   var dock='', over='';
   var inner='';
@@ -4845,7 +4941,9 @@ function render(){
   var selfMode=ST.collapsed?'collapsed':(ST.camOff?'off':'open');
   var tBg=real?realBg('teacher'):'', sBg=real?realBg('student'):'';
 
-  if(scene==='dialogue'){
+  if(scene==='left'){
+    inner+='<div class="left-gym" role="status"><h2>You\u2019ve left Gym</h2>'+(ST.teamTold?'<p>The team has been told.</p>':'')+'</div>';
+  } else if(scene==='dialogue'){
     var rightName=sel?'You':'Dana';
     inner+='<div class="demo-stage"><div class="demo-split">'
       + tile('Niv',{side:'teacher',speaking:spkT,bg:tBg})
@@ -4917,7 +5015,7 @@ function render(){
   var carSeam=(scene==='demonstrate'||scene==='dialogue'||scene==='grandma');   /* split view -> center seam */
   if(ST.carousel && onChest) inner+='<div class="mr-aid mr-aid-car">'+carouselCard(false,false)+'</div>';
   else if(ST.carousel && carScenes) inner+=carouselCard(carSeam,(scene==='activity'||!!ST.demoTimer));
-  inner+=buildEphDockHtml();
+  if(scene!=='left') inner+=buildEphDockHtml();
   /* (v9) Practice Room Transfer AND waiting-return are TRUE full-screen takeovers: the right
      rail must not sit beside them. The room is a 2-col grid (stage 1fr / rail auto); dropping
      the rail column lets the stage - and the full-screen state inside it - span the whole frame. */
@@ -4947,6 +5045,7 @@ function render(){
   }
   if(leaveOv){ f.appendChild(leaveOv); var lb=leaveOv.querySelector('[data-act="'+leaveFocus+'"]'); if(lb) lb.focus(); }
   armChromeDim();
+  armDockIdle();
   initHeaderChrome();
   restoreEph();
   var newIn=f.querySelector('.mr-compose input');
@@ -5556,6 +5655,9 @@ function toggleMicMenu(e){
   render();
 }
 function pickMic(name){ ST.micDevice=name; ST.micMenu=false; render(); }
+function pickSpeaker(name){ ST.speakerDevice=name; ST.micMenu=false; render(); }
+function pickCam(name){ ST.camDevice=name; ST.camMenu=false; render(); }
+function toggleCamBlur(){ ST.camBlur=!ST.camBlur; render(); }
 function setVideoW(v){
   if(v==='1120') v='1200';
   ST.videoW=v;
