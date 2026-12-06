@@ -3190,17 +3190,23 @@ body.present #frame .mr-v3 .mr-aid .car-cue,
 }
 
 /* ---- control dock ---- */
-#frame .mr-v3 .mr-dock{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:calc(12px * var(--chrome));min-height:calc(72px * var(--chrome));transition:opacity .32s ease,transform .32s ease}
-#frame.dock-idle .mr-v3 .mr-dock{opacity:0;pointer-events:none;transform:translateY(8px)}
+#frame .mr-v3 .mr-dock{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:calc(12px * var(--chrome));min-height:calc(72px * var(--chrome))}
 .left-gym{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:48px 32px;background:#373230;color:#F7F6EF;text-align:center;font-family:var(--font-ui)}
 .left-gym h2{margin:0;font-size:32px;font-weight:700;letter-spacing:-.3px}
 .left-gym p{margin:0;font-size:17px;line-height:1.45;color:rgba(247,246,239,.82)}
 #frame .mr-v3 .mr-dock-start{min-width:0}
 #frame .mr-v3 .mr-part{
-  display:flex;align-items:center;justify-content:flex-end;min-width:0;
-  margin:0;padding:calc(10px * var(--chrome)) 0;border:none;background:transparent;color:inherit;font:inherit;
+  display:inline-flex;align-items:center;justify-content:flex-end;gap:10px;min-width:0;min-height:36px;
+  margin:0;padding:6px 6px 6px 8px;border:none;border-radius:8px;background:transparent;color:inherit;font:inherit;
   cursor:pointer;
 }
+#frame .mr-v3 .mr-part:hover{background:rgba(247,246,239,.08)}
+#frame .mr-v3 .mr-part.is-on{background:rgba(247,246,239,.14)}
+#frame .mr-v3 .mr-part:focus-visible{outline:2px solid var(--gym-yellow);outline-offset:3px}
+#frame .mr-v3 .mr-tl{width:18px;height:16px;flex:none;opacity:.8}
+#frame .mr-v3 .mr-part:hover .mr-tl,
+#frame .mr-v3 .mr-part.is-on .mr-tl,
+#frame .mr-v3 .mr-part:focus-visible .mr-tl{opacity:1}
 #frame .mr-v3 .mr-top-end .mr-session{flex:none}
 #frame .mr-v3 .mr-session.is-final{color:var(--gym-yellow)}
 #frame .mr-v3 .mr-seg{
@@ -3712,11 +3718,6 @@ body.present #frame .mr-v3 .mr-aid .car-cue,
       <button class="wd" data-wd="laptop">Laptop</button>
     </div>
     <div class="row">
-      <span class="grp-lbl">Teacher video</span>
-      <button class="vw" data-vw="full" onclick="setVideoW('full')">Full</button>
-      <button class="vw on" data-vw="1200" onclick="setVideoW('1200')">Compact</button>
-    </div>
-    <div class="row">
       <span class="grp-lbl">Carousel visuals (Main Room layer)</span>
       <button onclick="nextCarousel()">Next character</button>
       <button onclick="endCarousel()">End Carousel</button>
@@ -4158,11 +4159,13 @@ setInterval(function(){
   c.querySelector('.time').textContent=sessionFmt(sessionLeft);
   c.classList.toggle('is-final',sessionLeft<60);
 },1000);
+var TL_ICON='<svg class="mr-tl" viewBox="0 0 18 16" aria-hidden="true"><circle cx="2.2" cy="2.7" r="1.65" fill="currentColor"/><circle cx="2.2" cy="8" r="1.65" fill="currentColor"/><circle cx="2.2" cy="13.3" r="1.65" fill="currentColor"/><path d="M6.1 2.7H17M6.1 8H14.2M6.1 13.3H11.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
 function partHtml(){
   var n=SESSION_PARTS.length, cur=SESSION_PART;
   var pct=n?Math.round(((cur+1)/n)*100):0;
   var open=ST.panel==='timeline';
-  return '<button type="button" class="mr-part'+(open?' is-on':'')+'" onclick="togglePanel(\'timeline\')" aria-expanded="'+(open?'true':'false')+'" data-hub-tip="Timeline" aria-label="Timeline">'
+  return '<button type="button" class="mr-part'+(open?' is-on':'')+'" onclick="togglePanel(\'timeline\')" aria-expanded="'+(open?'true':'false')+'" aria-controls="mrSidePanel" data-hub-tip="View timeline" aria-label="View timeline">'
+    +TL_ICON
     +'<span class="mr-seg" aria-hidden="true"><i style="width:'+pct+'%"></i></span></button>';
 }
 /* render() rebuilds the header on every state change, so the fade only plays when the part changed */
@@ -4848,11 +4851,10 @@ function scheduleChromeDim(){
 function armChromeDim(){ var f=document.getElementById('frame'); if(!f) return; f.classList.remove('chrome-dim'); scheduleChromeDim(); }
 var dockIdleT=null;
 function armDockIdle(){
+  /* Idle-hide belongs to the mobile Main Room. Desktop controls stay visible. */
   var f=document.getElementById('frame'); if(!f) return;
   clearTimeout(dockIdleT);
-  if(f.querySelector('.leave-ov')){ f.classList.remove('dock-idle'); return; }
   f.classList.remove('dock-idle');
-  dockIdleT=setTimeout(function(){ if(f.querySelector('.leave-ov')) return; f.classList.add('dock-idle'); }, 3000);
 }
 function wakeChrome(){ var f=document.getElementById('frame'); if(!f) return; f.classList.remove('chrome-dim'); scheduleChromeDim(); armDockIdle(); }
 function initHeaderChrome(){
@@ -5512,7 +5514,7 @@ function sidePanelMarkup(active){
   var panel=active==='chat'?chatPanel():active==='timeline'?timelinePanel():active==='participants'?participantsPanel():'';
   if(!panel) return '';
   var label=active==='chat'?'Chat':active==='timeline'?'Timeline':'Participants';
-  return '<aside class="side-panel" aria-label="'+label+'"><div class="panel">'+panel+'</div></aside>';
+  return '<aside class="side-panel" id="mrSidePanel" aria-label="'+label+'"><div class="panel">'+panel+'</div></aside>';
 }
 function finishPanelMotion(token){
   if(token!==panelMotionToken) return;

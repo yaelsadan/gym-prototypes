@@ -94,8 +94,11 @@ html.device .phone{height:100dvh}
 .mh-session{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border-radius:999px;background:var(--gym-surface-2);border:1px solid var(--gym-hairline);font-size:13.5px;font-weight:600;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums;flex:none}
 .mh-session svg{width:15px;height:15px;stroke-width:1.7;opacity:.85;flex:none}
 .mh-session.is-final{color:var(--gym-yellow)}
-.mh-part{display:flex;align-items:center;width:100%;min-height:28px;padding:8px 0 12px;border:none;background:none;cursor:pointer}
-.mh-seg{display:block;width:100%;height:4px;border-radius:999px;background:rgba(247,246,239,.24);overflow:hidden}
+.mh-part{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:10px 2px;border:none;border-radius:8px;background:none;cursor:pointer}
+.mh-part.is-on{background:rgba(247,246,239,.1)}
+.mh-tl{width:18px;height:16px;flex:none;color:var(--gym-ink);opacity:.9}
+.mh-part.is-on .mh-tl{opacity:1}
+.mh-seg{display:block;flex:1 1 auto;min-width:0;width:auto;height:4px;border-radius:999px;background:rgba(247,246,239,.24);overflow:hidden}
 .mh-seg i{display:block;height:100%;width:0;border-radius:inherit;background:var(--gym-yellow);transition:width .35s ease}
 
 /* middle: the teacher stage runs from the header down to the dock.
@@ -247,11 +250,15 @@ html.device .phone{height:100dvh}
 
 /* Dock idle-hide. Gym, the session timer, and progress stay; the stage does not reflow. */
 .room.ctl-hidden .dock{opacity:0;transform:translateY(10px);pointer-events:none}
+/* The progress control stays in the header while the dock hides. Lift only that
+   button above the stage tap-catcher so it still opens Timeline. */
+.room.ctl-hidden .mh{z-index:26;pointer-events:none}
+.room.ctl-hidden .mh-part{pointer-events:auto}
 .tapcatch{position:absolute;inset:0;z-index:25;display:none;border:0;padding:0;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .room.ctl-hidden .tapcatch{display:block}
 
-/* leave confirm — bottom sheet, same placement as the practice-room sheet. No backdrop blur. */
-.leave-ov{position:absolute;inset:0;z-index:70;background:rgba(34,30,28,.4);-webkit-backdrop-filter:none;backdrop-filter:none;animation:leaveOvIn .18s ease-out both}
+/* leave confirm — bottom sheet, same placement as the practice-room sheet. */
+.leave-ov{position:absolute;inset:0;z-index:70;background:rgba(34,30,28,.4);-webkit-backdrop-filter:blur(10px) saturate(.92);backdrop-filter:blur(10px) saturate(.92);animation:leaveOvIn .18s ease-out both}
 .leave-dlg{position:absolute;left:0;right:0;bottom:0;width:100%;padding:14px 20px 26px;background:rgba(247,246,239,.98);color:var(--brand-charcoal);
   border-radius:24px 24px 0 0;box-shadow:0 -12px 40px rgba(55,50,48,.2);
   font-family:var(--font-ui);animation:leaveSheetUp .28s cubic-bezier(.2,.9,.25,1) both}
@@ -602,8 +609,9 @@ function headerHtml(){
       +'<div class="mh-brand"><button type="button" class="mh-x" id="mhLeave" onclick="openLeaveConfirm(\'gym\')" aria-label="Leave Gym">'+I.x+'</button><img class="mh-mark" src="'+IMG.mark+'" alt=""><span class="mh-gym">Gym</span></div>'
       +'<div class="mh-session'+(sessionLeft<60?' is-final':'')+'" id="sessChip" role="timer" aria-label="Session time left">'+I.clock+'<span class="time" id="sessTime">'+sessionFmt(sessionLeft)+'</span></div>'
     +'</div>'
-    +'<button type="button" class="mh-part" id="partBtn" onclick="togglePanel(\'timeline\')" aria-expanded="false" aria-label="Timeline">'
-      +'<span class="mh-seg" aria-hidden="true"><i style="width:'+pct+'%"></i></span>'
+    +'<button type="button" class="mh-part" id="partBtn" onclick="togglePanel(\'timeline\')" aria-expanded="false" aria-controls="sheet" aria-label="View timeline">'
+      +'<svg class="mh-tl" viewBox="0 0 18 16" aria-hidden="true"><circle cx="2.2" cy="2.7" r="1.65" fill="currentColor"/><circle cx="2.2" cy="8" r="1.65" fill="currentColor"/><circle cx="2.2" cy="13.3" r="1.65" fill="currentColor"/><path d="M6.1 2.7H17M6.1 8H14.2M6.1 13.3H11.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>'
+      +'<span class="mh-seg" aria-hidden="true"><i id="partFill" style="width:'+pct+'%"></i></span>'
     +'</button>'
   +'</header>';
 }
@@ -745,16 +753,16 @@ function participantsBody(){
   return '<div class="sh-scroll"><div class="pp">'
     +'<label class="pp-search">'+I.search+'<input id="ppSearch" type="search" dir="auto" autocomplete="off" enterkeyhint="search" placeholder="Search participants\u2026" aria-label="Search participants" oninput="filterParticipants()" onfocus="composerFocus()" onblur="composerBlur()"></label>'
     +'<div class="pp-group">You</div>'
-    +row('Y','You','#DAEF81','You','Green \u00b7 Tel Aviv')
+    +row('Y','You','#DAEF81','You','Green \u00b7 France')
     +'<div class="pp-group">Classmates</div>'
-    +row('D','Dana Halevi','#F7AAF3',null,'Yellow \u00b7 Berlin')
-    +row('D','David Mizrahi','#F69700',null,'Orange \u00b7 Madrid')
-    +row('L','Lior Ben-David','#DAEF81',null,'Green \u00b7 Tel Aviv')
-    +row('T','Tom Berger','#90C7FC',null,'Blue \u00b7 London')
-    +row('M','Mia Rosen','#F9746B',null,'Red \u00b7 Paris')
-    +row('S','Sara Klein','#6BBEC4',null,'Turquoise \u00b7 Toronto')
-    +row('H','Hanna Levi','#449CFD',null,'Light Blue \u00b7 Amsterdam')
-    +row('S','Sarrah Haddad','#FEE300',null,'Yellow \u00b7 New York')
+    +row('D','Dana Halevi','#F7AAF3',null,'Yellow \u00b7 Germany')
+    +row('D','David Mizrahi','#F69700',null,'Orange \u00b7 Spain')
+    +row('L','Lior Ben-David','#DAEF81',null,'Green \u00b7 Israel')
+    +row('T','Tom Berger','#90C7FC',null,'Blue \u00b7 United Kingdom')
+    +row('M','Mia Rosen','#F9746B',null,'Red \u00b7 France')
+    +row('S','Sara Klein','#6BBEC4',null,'Turquoise \u00b7 Canada')
+    +row('H','Hanna Levi','#449CFD',null,'Light Blue \u00b7 Netherlands')
+    +row('S','Sarrah Haddad','#FEE300',null,'Yellow \u00b7 United States')
     +'</div></div>';
 }
 function filterParticipants(){
@@ -1237,7 +1245,7 @@ function openLeaveConfirm(kind){
   ov.className='leave-ov';
   ov.innerHTML='<div class="leave-dlg" role="dialog" aria-modal="true" aria-labelledby="leaveTtl">'
     +'<div class="grab" aria-hidden="true"></div>'
-    +'<h2 id="leaveTtl">Leave Gym?</h2>'
+    +'<h2 id="leaveTtl">Are you sure you want to leave?</h2>'
     +'<div class="acts"><button type="button" class="lv-stay" data-act="stay">Stay</button>'
     +'<button type="button" class="lv-leave" data-act="leave">Leave</button>'
     +'<button type="button" class="lv-report" data-act="report">Leave and report</button></div></div>';
@@ -1293,7 +1301,7 @@ function openRoomConsent(){
     +'<p>Your camera and mic need to be on so you can speak with a classmate.</p>'
     +'<p class="priv">They\u2019re shared only inside the practice room.</p>'
     +'<div class="acts"><button type="button" class="rc-yes" data-act="yes">Yes, turn on &amp; join</button>'
-    +'<button type="button" class="rc-no" data-act="no">Not now</button></div>'
+    +'<button type="button" class="rc-no" data-act="no">Not this time</button></div>'
     +'<div class="rc-line" aria-hidden="true"><i></i></div></div>';
   ov.addEventListener('click',function(e){
     var act=e.target.closest('[data-act]');
