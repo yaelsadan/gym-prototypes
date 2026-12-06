@@ -553,13 +553,18 @@ var CLASS_COUNT=89;
    type:'review' marks a Review part. Entering it plays that part's copy:
    1 Let’s review!, 2 A quick reminder!, 3 Recap time!, then it cycles. */
 var SESSION_PARTS=[
-  {name:'אני רוצה קפה',cue:'Listen'},
-  {name:'אני בלחץ'},
-  {name:'אני רוצה קפה (Review)',cue:'Your turn',type:'review'},
-  {name:'לרוץ'},
-  {name:'אני בלחץ (review)',cue:'Listen',type:'review'},
-  {name:'לרוץ (review)',type:'review'}
+  {name:'אני רוצה קפה',en:'I want coffee',cue:'Listen'},
+  {name:'אני בלחץ',en:'I\u2019m stressed'},
+  {name:'אני רוצה קפה (Review)',en:'I want coffee',cue:'Your turn',type:'review'},
+  {name:'לרוץ',en:'to run'},
+  {name:'אני בלחץ (Review)',en:'I\u2019m stressed',cue:'Listen',type:'review'},
+  {name:'לרוץ (Review)',en:'to run',type:'review'}
 ];
+function partLabel(p){
+  var review=/ \(Review\)$/.test(p.name);
+  var he=review?p.name.replace(/ \(Review\)$/,''):p.name;
+  return '<bdi dir="rtl">'+he+'</bdi>'+(review?' (Review)':'')+(p.en?' \u00b7 '+p.en:'');
+}
 var SESSION_PART=1;
 var reviewPick=null; /* playground override of the part's review copy; null uses its place in the session */
 var sessionLeft=15*60+10;   /* mock countdown of a 17-minute session, not wired to a real session end */
@@ -785,13 +790,13 @@ function timelineBody(){
     var l=''; subs.forEach(function(x){ l+='<div class="tl-sub"><i></i><span>'+x+'</span></div>'; });
     return '<div class="tl-card"><div class="hd" onclick="this.parentNode.classList.toggle(\'open\')"><div class="b"><div class="nm">'+t+'</div><div class="sub">'+s+'</div></div><span class="chev">'+I.chev+'</span></div><div class="list">'+l+'</div></div>';
   }
-  var stations=SESSION_PARTS.map(function(p){return p.name;});
+  var stations=SESSION_PARTS.map(partLabel);
   var upcoming=[
     card('At the market','Numbers, prices, bargaining',stations),
     card('Coffee &amp; small talk','Caf&eacute; vocabulary, ordering, chit-chat',stations)
   ];
   var h='<div class="sh-scroll"><div class="tl"><div class="tl-section">Current session</div>';
-  SESSION_PARTS.forEach(function(p,i){ h+=step(i<SESSION_PART?'done':(i===SESSION_PART?'live':'up'),p.name,i===SESSION_PARTS.length-1); });
+  SESSION_PARTS.forEach(function(p,i){ h+=step(i<SESSION_PART?'done':(i===SESSION_PART?'live':'up'),partLabel(p),i===SESSION_PARTS.length-1); });
   /* Nearest upcoming session is Next up. Anything after it is Later. One session left stays Next up. */
   if(upcoming.length){
     h+='<div class="tl-section later">Next up</div>'+upcoming[0];

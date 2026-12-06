@@ -4072,12 +4072,12 @@ function timelinePanel(){
   /* live/current step kept via class "live" + aria-current — no visible "Live now" copy */
   function step(s,n,live){var dot=s==='done'?'<span class="tl-dot">'+I.check+'</span>':'<span class="tl-dot"></span>';return '<div class="tl-step '+s+'"'+(live?' aria-current="step"':'')+'>'+dot+'<div class="tl-body"><div class="tl-name">'+n+'</div></div></div>';}
   function card(t,s,subs){var l='';subs.forEach(function(x){l+='<div class="tl-sub"><span class="sd"></span><span class="sn">'+x+'</span></div>';});return '<div class="tl-card"><div class="hd" onclick="this.parentNode.classList.toggle(\'open\')"><div class="bd"><div class="nm">'+t+'</div><div class="sub">'+s+'</div></div><span class="chev">'+I.chev+'</span></div><div class="list">'+l+'</div></div>';}
-  var stations=SESSION_PARTS.map(function(p){return p.name;});
+  var stations=SESSION_PARTS.map(partLabel);
   var upcoming=[card('At the market','Numbers, prices, bargaining',stations),card('Coffee &amp; small talk','Café vocabulary, ordering',stations)];
   var body='<div class="tl-section">Current session</div>';
   SESSION_PARTS.forEach(function(p,i){
     var state=i<SESSION_PART?'done':(i===SESSION_PART?'live':'up');
-    body+=step(state,p.name,state==='live');
+    body+=step(state,partLabel(p),state==='live');
   });
   /* Nearest upcoming session is Next up. Anything after it is Later. One session left stays Next up. */
   if(upcoming.length){
@@ -4099,13 +4099,18 @@ var CLASS_COUNT=89;
    type:'review' marks a Review part. Entering it plays that part's copy:
    1 Let’s review!, 2 A quick reminder!, 3 Recap time!, then it cycles. */
 var SESSION_PARTS=[
-  {name:'אני רוצה קפה',cue:'Listen'},
-  {name:'אני בלחץ'},
-  {name:'אני רוצה קפה (Review)',cue:'Your turn',type:'review'},
-  {name:'לרוץ'},
-  {name:'אני בלחץ (review)',cue:'Listen',type:'review'},
-  {name:'לרוץ (review)',type:'review'}
+  {name:'אני רוצה קפה',en:'I want coffee',cue:'Listen'},
+  {name:'אני בלחץ',en:'I\u2019m stressed'},
+  {name:'אני רוצה קפה (Review)',en:'I want coffee',cue:'Your turn',type:'review'},
+  {name:'לרוץ',en:'to run'},
+  {name:'אני בלחץ (Review)',en:'I\u2019m stressed',cue:'Listen',type:'review'},
+  {name:'לרוץ (Review)',en:'to run',type:'review'}
 ];
+function partLabel(p){
+  var review=/ \(Review\)$/.test(p.name);
+  var he=review?p.name.replace(/ \(Review\)$/,''):p.name;
+  return '<bdi dir="rtl">'+he+'</bdi>'+(review?' (Review)':'')+(p.en?' \u00b7 '+p.en:'');
+}
 var SESSION_PART=1;
 var reviewPick=null; /* playground override of the part's review copy; null uses its place in the session */
 function reviewCopy(){
