@@ -2189,6 +2189,25 @@ body.present .car-slot.car-next .car-fig{width:76px;height:88px}
   background:rgba(55,50,48,.10);
 }
 .invite.milky .respline i{background:rgba(55,50,48,.62)}
+/* Camera-off countdown sits beside the bar. Together they keep the bar's former width. */
+.invite.milky .enf-meter{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-top:26px;
+}
+.invite.milky .enf-meter .enf-count{
+  margin:0;
+  font-size:20px;
+  min-width:2.4ch;
+  text-align:right;
+  flex:none;
+}
+.invite.milky .enf-meter .respline{
+  flex:1 1 auto;
+  min-width:0;
+  margin-top:0;
+}
 .invite.milky .resp-cap{color:var(--text-muted)}
 .invite.milky .acts{flex-wrap:nowrap;gap:12px}
 .invite-overlay.leave-scrim,
@@ -2424,16 +2443,20 @@ body.present .solo-wrap{padding:9vh 5vw calc(var(--footer-h) + 30px)}
 }
 #frame .pr-v3 .pr-chip svg{width:calc(18px * var(--s));height:calc(18px * var(--s));flex:none;stroke-width:1.6;opacity:.85;color:inherit}
 #frame .pr-v3 .pr-instr-wrap{position:relative;flex:none}
+/* One capsule: "Practice room · <exercise>" + the info mark. The whole capsule opens Instructions. */
 #frame .pr-v3 .pr-instr-link{
-  display:inline-flex;align-items:center;gap:calc(8px * var(--s));height:calc(48px * var(--s));padding:0 calc(16px * var(--s));
-  border-radius:999px;border:1px solid var(--gym-hairline);background:transparent;cursor:pointer;
-  color:rgba(247,246,239,.86);font-family:var(--font-ui);font-size:calc(15px * var(--s));font-weight:600;line-height:1;white-space:nowrap;
+  gap:calc(8px * var(--s));padding:0 calc(14px * var(--s)) 0 calc(18px * var(--s));cursor:pointer;
+  transition:background-color .18s ease,border-color .18s ease;
 }
-#frame .pr-v3 .pr-instr-link:hover{background:rgba(247,246,239,.08);color:var(--gym-ink)}
-#frame .pr-v3 .pr-instr-link[aria-expanded="true"]{border-color:rgba(247,246,239,.42);color:var(--gym-ink);background:rgba(247,246,239,.08)}
+#frame .pr-v3 .pr-instr-link:hover{background:rgba(247,246,239,.13);border-color:rgba(247,246,239,.3)}
+#frame .pr-v3 .pr-instr-link[aria-expanded="true"]{border-color:rgba(247,246,239,.42);background:rgba(247,246,239,.13)}
+#frame .pr-v3 .pr-ex-name{display:inline-block;font-weight:700}
 #frame .pr-v3 .pr-info-mark{
   width:calc(22px * var(--s));height:calc(22px * var(--s));display:grid;place-items:center;flex:none;color:inherit;
+  margin-left:calc(2px * var(--s));opacity:.8;
 }
+#frame .pr-v3 .pr-instr-link:hover .pr-info-mark,
+#frame .pr-v3 .pr-instr-link[aria-expanded="true"] .pr-info-mark{opacity:1}
 #frame .pr-v3 .pr-info-mark svg{width:100%;height:100%;display:block}
 #frame .pr-v3 .pr-sum{
   position:absolute;top:calc(100% + 8px);left:50%;z-index:9;transform:translateX(-50%);
@@ -2453,11 +2476,11 @@ body.present .solo-wrap{padding:9vh 5vw calc(var(--footer-h) + 30px)}
 }
 #frame .pr-v3 .pr-step-ic svg{width:100%;height:100%;display:block}
 #frame .pr-v3 .pr-instr-link.is-land{
-  animation:prInstrLand .72s ease;
+  animation:prInstrLand 1.1s ease-out;
 }
 @keyframes prInstrLand{
   0%{box-shadow:0 0 0 0 rgba(249,226,76,0)}
-  40%{box-shadow:0 0 0 5px rgba(249,226,76,.4);border-color:rgba(249,226,76,.8);color:var(--gym-ink)}
+  30%{box-shadow:0 0 0 4px rgba(249,226,76,.45);border-color:rgba(249,226,76,.85)}
   100%{box-shadow:0 0 0 0 rgba(249,226,76,0)}
 }
 #frame .pr-v3 .pr-chip-room{justify-self:center}
@@ -2744,6 +2767,18 @@ body.present .solo-wrap{padding:9vh 5vw calc(var(--footer-h) + 30px)}
 #frame .pr-v3 .pr-instr.is-fly{
   z-index:12;pointer-events:none;transform-origin:center center;
 }
+/* The exercise name leads the intro, in the strip under the teacher's video. When the video folds
+   into Instructions, the name is drawn up into its place in the header capsule. */
+#frame .pr-v3 .pr-intro-title{
+  margin:0;font-family:var(--font-brand);font-weight:700;font-style:normal;
+  font-size:calc(50px * var(--s));line-height:1.05;letter-spacing:.005em;white-space:nowrap;
+  color:var(--gym-ink);
+  animation:prTitleIn .6s cubic-bezier(.22,.7,.2,1) both;
+}
+@keyframes prTitleIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#frame .pr-v3 .pr-intro-title.is-fly{
+  position:absolute;z-index:13;margin:0;pointer-events:none;animation:none;transform-origin:0 0;
+}
 #frame .pr-v3 .pr-vid-face{
   position:absolute;inset:0;background:no-repeat 50% 28% / cover;transform-origin:50% 30%;
   animation:prVidKb 4s ease-in-out infinite alternate;
@@ -2914,7 +2949,8 @@ body.present .solo-wrap{padding:9vh 5vw calc(var(--footer-h) + 30px)}
 }
 @container prroom (max-width: 640px){
   #frame .pr-v3 .pr-top{grid-template-columns:1fr auto}
-  #frame .pr-v3 .pr-chip-room{display:none}
+  #frame .pr-v3 .pr-chip-room,
+  #frame .pr-v3 .pr-chip-pre{display:none}
 }
 #frame .pr-v3 .pr-task-main .car-cue{height:72px;width:auto;margin-top:8px;padding:6px 10px;align-self:flex-start}
 #frame .pr-v3 .pr-task-main .car-slot.car-curr .car-fig{width:36px;height:42px}
@@ -2955,7 +2991,8 @@ body.present .solo-wrap{padding:9vh 5vw calc(var(--footer-h) + 30px)}
   #frame .pr-v3 .pr-arr-back{animation:none;opacity:1;transform:none}
   #frame .pr-v3 .pr-btn,
   #frame .pr-v3 .pr-instr,
-  #frame .pr-v3 .pr-instr-link{transition:none;animation:none}
+  #frame .pr-v3 .pr-instr-link,
+  #frame .pr-v3 .pr-intro-title{transition:none;animation:none}
   #frame .pr-v3 .pr-wait-ball,
   #frame .pr-v3 .pr-timer.is-grow .pr-num,
   #frame .pr-v3 .pr-vid-face{animation:none;transform:none}
@@ -4735,7 +4772,10 @@ function taskBand(){
   if(centered){
     var listening=(ST.instrPhase==='play'||ST.instrPhase==='fly');
     var sub=listening?'Listen to the instructions':'Starting soon...';
-    var title=listening?'':'<p class="pr-l1'+lineCls+'">'+l1+'</p>';
+    var exLabel=ACTS[ST.activity]&&ACTS[ST.activity].label;
+    var title=listening
+      ?(exLabel?'<h2 class="pr-intro-title" id="prIntroTitle">'+exLabel+'</h2>':'')
+      :'<p class="pr-l1'+lineCls+'">'+l1+'</p>';
     ready='<div class="pr-ready">'+title+'<p class="pr-ready-sub">'+sub+'</p></div>';
   } else if(l1){
     line='<p class="pr-l1'+lineCls+' is-'+side+'">'+l1+(sub?'<span class="pr-sub">'+sub+'</span>':'')+'</p>';
@@ -4829,14 +4869,12 @@ function toggleInstrCard(e){
 }
 function prRoomChip(){
   var c=ACTS[ST.activity];
-  var name=(c&&c.label)?(' \u00b7 '+c.label):'';
-  var info='';
-  if(c){
-    var mark='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.6h.01"/></svg>';
-    info='<div class="pr-instr-wrap"><button type="button" class="pr-instr-link" onclick="toggleInstrCard(event)" aria-expanded="'+(ST.instrOpen?'true':'false')+'" aria-controls="prInstrCard"><span class="pr-info-mark">'+mark+'</span><span>Instructions</span></button>'
-      +(ST.instrOpen?exerciseBrief():'')+'</div>';
-  }
-  return '<div class="pr-chip pr-chip-room">Practice room'+name+'</div>'+info;
+  if(!c||!c.label) return '<div class="pr-chip pr-chip-room">Practice room</div>';
+  var mark='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.6h.01"/></svg>';
+  return '<div class="pr-instr-wrap"><button type="button" class="pr-chip pr-instr-link" onclick="toggleInstrCard(event)" aria-label="Practice room, '+c.label+'. Instructions" aria-expanded="'+(ST.instrOpen?'true':'false')+'" aria-controls="prInstrCard">'
+    +'<span class="pr-chip-pre">Practice room \u00b7</span><span class="pr-ex-name">'+c.label+'</span>'
+    +'<span class="pr-info-mark">'+mark+'</span></button>'
+    +(ST.instrOpen?exerciseBrief():'')+'</div>';
 }
 
 /* Control dock: Mic and Camera only. The circle toggles. The arrow beside it opens the device list. */
@@ -4979,7 +5017,7 @@ function landInstruction(){
 function beginInstrSettle(){
   var gen=++instrGen;
   var player=document.getElementById('prInstr');
-  var btn=document.querySelector('#frame .pr-instr-link');
+  var btn=document.querySelector('#frame .pr-instr-link .pr-info-mark')||document.querySelector('#frame .pr-instr-link');
   var stage=player&&player.closest('.stage');
   if(motionReduced()||!player||!btn||!stage){
     landInstruction();
@@ -4989,14 +5027,29 @@ function beginInstrSettle(){
   foldStart=tcNow();
   var sr=stage.getBoundingClientRect();
   var cs=getComputedStyle(stage);
-  var padL=parseFloat(cs.paddingLeft)||0, padT=parseFloat(cs.paddingTop)||0;
   var edgeL=parseFloat(cs.borderLeftWidth)||0, edgeT=parseFloat(cs.borderTopWidth)||0;
   var a=player.getBoundingClientRect();
   var b=btn.getBoundingClientRect();
   function place(r){
-    return {l:r.left-sr.left-edgeL-padL, t:r.top-sr.top-edgeT-padT};
+    return {l:r.left-sr.left-edgeL, t:r.top-sr.top-edgeT};
   }
   var from=place(a), to=place(b);
+  var title=document.getElementById('prIntroTitle');
+  var slot=document.querySelector('#frame .pr-ex-name');
+  if(title&&slot){
+    var ta=title.getBoundingClientRect(), tb=slot.getBoundingClientRect();
+    var tFrom=place(ta), tTo=place(tb);
+    var k=ta.width?tb.width/ta.width:1;
+    var dx=tTo.l-tFrom.l, dy=(tTo.t+tb.height/2)-(tFrom.t+ta.height*k/2);
+    stage.appendChild(title);
+    title.classList.add('is-fly');
+    title.style.left=tFrom.l+'px';
+    title.style.top=tFrom.t+'px';
+    void title.offsetWidth;
+    title.style.transition='transform .62s cubic-bezier(.4,0,.2,1), opacity .2s ease .44s';
+    title.style.transform='translate('+dx.toFixed(1)+'px,'+dy.toFixed(1)+'px) scale('+k.toFixed(4)+')';
+    title.style.opacity='0';
+  }
   stage.appendChild(player);
   player.classList.add('is-fly');
   player.style.left=from.l+'px';
@@ -5020,7 +5073,7 @@ function beginInstrSettle(){
     var next=document.querySelector('#frame .pr-instr-link');
     if(next){
       next.classList.add('is-land');
-      setTimeout(function(){ if(next.isConnected) next.classList.remove('is-land'); }, 720);
+      setTimeout(function(){ if(next.isConnected) next.classList.remove('is-land'); }, 1100);
     }
   }, 640);
 }
@@ -5134,10 +5187,10 @@ function enforcePopup(target){
   return '<div class="invite-overlay"><div class="invite milky enforce" role="dialog" aria-modal="true">'
     +'<h4>Leave the practice room?</h4>'
     +'<p>Turning off camera in the room is not possible. Do you wish to leave the room?</p>'
-    +'<div class="enf-count" id="enfCount">'+enfShown()+'</div>'
     +'<div class="acts"><button class="btn primary" onclick="leaveToWait()">Yes</button>'
     +'<button class="btn ghost-d" onclick="deviceBackOn(\''+target+'\')">No</button></div>'
-    +'<div class="respline s10"><i style="animation-delay:-'+delay+'s"></i></div>'
+    +'<div class="enf-meter"><div class="enf-count" id="enfCount">'+enfShown()+'</div>'
+    +'<div class="respline s10"><i style="animation-delay:-'+delay+'s"></i></div></div>'
     +'</div></div>';
 }
 function clearEnf(){
@@ -5277,7 +5330,9 @@ function armDockIdle(){
   dockIdleT=setTimeout(function(){ if(!dockHeld()) f.classList.add('dock-idle'); }, 3000);
 }
 function lgLeave(){ ST.leaveReport=false; ST.leaveMode=''; exitGym(false); }
-function lgReport(){ ST.leaveReport=false; ST.leaveMode=''; exitGym(true); }
+function lgReport(){ ST.leaveReport=false; ST.leaveMode=''; goReport(); }
+/* Leave and report hands off to the Report screen in the transition prototype. */
+function goReport(){ location.href='../student-transition-screens-desktop/index.html?screen=report'; }
 /* Leave gym exits the feature. This prototype has no homepage route, so the
    exit is the calm left-Gym state. Report adds the existing team acknowledgement. */
 function exitGym(report){ ST.gymReported=!!report; setScene('gymleft'); }
@@ -5291,7 +5346,7 @@ function gymLeftScreen(){
    return transition once rooms have ended. Never Solo. Solo is only for partner-left. */
 function backToMain(){ if(!ST.roomsEnded){ ST.roomTimerActive=true; } setScene(ST.roomsEnded?'return':'wait'); }  /* (1) waiting shows numeric countdown by default */
 function lrLeave(){ ST.leaveReport=false; ST.leaveMode=''; ST.teamTold=false; backToMain(); }
-function lrReport(){ ST.leaveReport=false; ST.leaveMode=''; ST.teamTold=true; backToMain(); }
+function lrReport(){ ST.leaveReport=false; ST.leaveMode=''; goReport(); }
 function submitReport(){ backToMain(); }
 function skipReport(){ backToMain(); }
 /* (1) Dedicated report screen (prototype): write-what-happened, calm/safe, not a red destructive screen. */

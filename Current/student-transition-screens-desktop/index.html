@@ -668,6 +668,19 @@ body.present .mode-btn:hover{opacity:1}
 .fc-close{position:absolute;right:14px;top:16px;width:32px;height:32px;border:none;border-radius:50%;background:rgba(55,50,48,.08);color:var(--brand-charcoal);cursor:pointer;display:grid;place-items:center}
 .fc-close svg{width:16px;height:16px}
 
+/* Report pop-up — placeholder shell only; the real form is not designed yet. Uses the Flashcards overlay values. */
+.report-layer{position:absolute;inset:0;z-index:30;background:rgba(28,25,23,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:40px}
+.report-card{width:min(520px,92%);background:var(--neutral-100);color:var(--brand-charcoal);border-radius:22px;padding:28px 32px 26px;box-shadow:0 18px 50px rgba(55,50,48,.4);position:relative}
+.report-card h2{margin:0 48px 20px 0;font-family:var(--font-ui);font-size:24px;font-weight:700;line-height:1.25;letter-spacing:-.2px}
+.report-ph{display:block;border-radius:12px;background:rgba(55,50,48,.08);margin:0 0 12px}
+.report-ph.is-line{height:18px;width:62%}
+.report-ph.is-field{height:120px}
+.report-ph.is-bar{height:48px;margin:0;border-radius:999px}
+.report-layer.is-closing{animation:reportLayerOut .26s ease forwards}
+.report-layer.is-closing .report-card{animation:reportCardOut .26s cubic-bezier(.4,0,.7,.2) forwards}
+@keyframes reportLayerOut{to{opacity:0}}
+@keyframes reportCardOut{to{transform:translateY(24px)}}
+
 /* T−10 / Starting — rackets become primary.
    Same room-mark rally as Practice Room transitions. */
 .start{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;padding:187px 56px 64px;overflow:visible}
@@ -1263,6 +1276,15 @@ body.present .mode-btn:hover{opacity:1}
   width:max-content;
   padding:0;
 }
+.ending.is-close.ending-base .end-report-link{
+  position:absolute;z-index:2;
+  left:82px;bottom:40px;
+  color:rgba(247,246,239,.72);font-family:var(--font-ui);font-size:15px;font-weight:600;
+  text-decoration:underline;text-decoration-color:rgba(247,246,239,.36);text-underline-offset:3px;
+}
+.ending.is-close.ending-base .end-report-link:hover{
+  color:#fff;text-decoration-color:rgba(247,246,239,.72);
+}
 .ending.is-close.ending-base .end-next-timer{
   width:334px;
   margin:0 0 16px;
@@ -1385,6 +1407,7 @@ body.present .mode-btn:hover{opacity:1}
 .ending.is-close:not(.is-play):not(.is-rested) .end-fb,
 .ending.is-close:not(.is-play):not(.is-rested) .end-rule,
 .ending.is-close:not(.is-play):not(.is-rested) .end-base-actions,
+.ending.is-close:not(.is-play):not(.is-rested) .end-report-link,
 .ending.is-close:not(.is-play):not(.is-rested) .end-reflection,
 .ending.is-close:not(.is-play):not(.is-rested) .end-done{opacity:0}
 .ending.is-close.is-play .end-hero{
@@ -1397,6 +1420,7 @@ body.present .mode-btn:hover{opacity:1}
 .ending.is-close.is-play .end-fb,
 .ending.is-close.is-play .end-rule,
 .ending.is-close.is-play .end-base-actions,
+.ending.is-close.is-play .end-report-link,
 .ending.is-close.is-play .end-reflection{
   animation:endCopyIn .5s cubic-bezier(.22,.68,.24,1) 3.14s both;
 }
@@ -1415,6 +1439,7 @@ body.present .mode-btn:hover{opacity:1}
 .ending.is-close.is-rested .end-fb,
 .ending.is-close.is-rested .end-rule,
 .ending.is-close.is-rested .end-base-actions,
+.ending.is-close.is-rested .end-report-link,
 .ending.is-close.is-rested .end-reflection,
 .ending.is-close.is-rested .end-done{opacity:1;animation:none}
 .ending.is-close.is-rested .end-done{transform:none}
@@ -1719,6 +1744,7 @@ body.present .mode-btn:hover{opacity:1}
   .ending.is-close .end-fb,
   .ending.is-close .end-rule,
   .ending.is-close .end-base-actions,
+  .ending.is-close .end-report-link,
   .ending.is-close .end-reflection,
   .ending.is-close .end-done{animation:none!important;opacity:1}
   .ending.is-close .end-done{transform:none!important}
@@ -2079,6 +2105,244 @@ body.present .mode-btn:hover{opacity:1}
 .set-title .it{font-style:italic;font-weight:600}
 .set-title .g-0{margin-right:.01em}
 .set-title .bl{display:inline-block;width:0;height:0;vertical-align:baseline}
+
+/* Ending wrap — Figma composition. Session copy, timer, and actions stay in the existing functions. */
+.ending.ending-wrap{container-type:size;container-name:ending;--done-scale:3.4}
+/* Watermark sits above the glass (so the blur never cuts the line) and under the content; it is pinned to the frame's top-right corner. The PNG carries its own 20% alpha. */
+.ending.ending-wrap .end-decor{
+  position:absolute;top:-84px;right:-22px;z-index:0;
+  width:485px;height:auto;display:block;pointer-events:none;user-select:none;
+}
+.ending.ending-wrap:not(.is-play):not(.is-rested) .end-decor{opacity:0}
+.ending.ending-wrap.is-play .end-decor{animation:endDecorIn 4.2s both}
+.ending.ending-wrap.is-rested .end-decor{opacity:1;animation:none}
+@keyframes endDecorIn{
+  0%,50%{opacity:0}
+  68%,100%{opacity:1}
+}
+.ending.ending-wrap.is-close .ending-stage{
+  display:block;left:22px;right:22px;top:84px;bottom:16px;
+}
+.ending.ending-wrap.is-close .ending-panel{
+  width:100%;height:100%;border-radius:24px;overflow:visible;background:transparent;
+}
+.ending.ending-wrap.is-close .ending-panel::before{
+  border-radius:24px;
+  background:rgba(247,246,239,.08);
+  border:1px solid rgba(247,246,239,.34);
+  backdrop-filter:blur(22px) saturate(1.08);
+  -webkit-backdrop-filter:blur(22px) saturate(1.08);
+}
+.ending.ending-wrap.is-close .ending-inner{
+  display:flex;flex-direction:column;align-items:stretch;height:100%;min-height:0;
+  padding:clamp(18px,3.2cqh,40px) clamp(28px,3.2cqw,56px) clamp(24px,4cqh,48px);
+  overflow:auto;
+}
+.ending.ending-wrap .end-session-mark{
+  position:absolute;top:-58px;right:8px;z-index:3;
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  color:rgba(247,246,239,.9);font-size:15px;font-weight:500;line-height:1.2;
+}
+.ending.ending-wrap .end-session-dots{display:flex;gap:6px}
+.ending.ending-wrap .end-session-dots i{
+  width:8px;height:8px;border-radius:50%;display:block;box-sizing:border-box;
+  border:1.5px solid rgba(247,246,239,.55);background:transparent;
+}
+.ending.ending-wrap .end-session-dots i.is-done{background:#F7F6EF;border-color:transparent}
+.ending.ending-wrap .end-session-dots i.is-now{background:var(--brand-yellow);border-color:transparent}
+.ending.ending-wrap:not(.is-play):not(.is-rested) .end-session-mark{opacity:0}
+.ending.ending-wrap.is-play .end-session-mark{animation:endCopyIn .5s cubic-bezier(.22,.68,.24,1) 2.86s both}
+.ending.ending-wrap.is-rested .end-session-mark{opacity:1;animation:none}
+.ending.ending-wrap.is-close .end-hero{padding:4px 78px 8px;text-align:center}
+.ending.ending-wrap.is-close .end-hero h2{
+  margin:0;font-size:clamp(32px,6cqh,56px);line-height:1.12;letter-spacing:-.3px;
+  text-align:center;white-space:normal;
+}
+.ending.ending-wrap.is-close.ending-streak-2 .end-hero h2{font-size:42px}
+.ending.ending-wrap.is-close.ending-streak-3 .end-hero h2{font-size:36px}
+.ending.ending-wrap.is-close .end-hero h2 .end-h-ach{font-weight:700;font-style:normal}
+.ending.ending-wrap.is-close .end-hero h2 .end-h-resp{font-weight:600;font-style:italic}
+.ending.ending-wrap.is-close.ending-base .end-recap{
+  display:grid;width:min(100%,1480px);max-width:none;margin-inline:auto;
+  grid-template-columns:minmax(0,1fr) minmax(220px,1.15fr) minmax(0,1fr);
+  column-gap:clamp(16px,2.4cqw,40px);align-items:center;justify-content:center;
+  align-content:center;flex:1;min-height:0;
+  margin-top:clamp(16px,2.4cqh,36px);
+}
+.ending.ending-wrap.is-close.ending-base .end-today,
+.ending.ending-wrap.is-close.ending-base .end-people{
+  grid-column:auto;grid-row:auto;padding:0;border:0;max-width:none;align-self:center;
+  margin-top:clamp(36px,7cqh,84px);
+}
+.ending.ending-wrap.is-close.ending-base .end-today{grid-column:1}
+.ending.ending-wrap.is-close .end-center{
+  grid-column:2;display:flex;flex-direction:column;align-items:center;align-self:center;justify-content:center;text-align:center;
+}
+.ending.ending-wrap.is-close.ending-base .end-people{grid-column:3}
+.ending.ending-wrap.is-close h3,
+.ending.ending-wrap.is-close.ending-base .end-today h3,
+.ending.ending-wrap.is-close.ending-base .end-people h3{
+  margin:0 0 25px;font-family:var(--font-ui);font-size:20px;font-weight:800;line-height:32px;
+  letter-spacing:.07px;text-transform:none;color:#EAE9DE;white-space:normal;
+}
+.ending.ending-wrap.is-close .end-today ul{
+  display:flex;flex-direction:column;gap:14px;margin:0;padding:0;list-style:none;
+}
+.ending.ending-wrap.is-close.ending-base .end-today li{
+  display:flex;align-items:center;gap:14px;width:100%;min-height:61px;margin:0;
+  padding:0 27px 0 9px;border-radius:999px;
+  background:rgba(0,0,0,.19);box-shadow:0 10px 28px rgba(0,0,0,.12);
+  backdrop-filter:blur(50px);-webkit-backdrop-filter:blur(50px);
+  color:#F7F6EF;font-size:17px;line-height:20px;letter-spacing:.06px;
+}
+.ending.ending-wrap.is-close.ending-base .end-today li + li{margin-top:0}
+.ending.ending-wrap.is-close.ending-base .end-today li::before{
+  content:none!important;display:none!important;animation:none!important;
+}
+.ending.ending-wrap.is-close.ending-base .end-today li::after{
+  content:"";display:block;position:absolute;left:27.5px;top:50%;z-index:0;
+  width:8px;height:45px;border:1px solid rgba(55,50,48,.72);border-radius:5px;
+  background:linear-gradient(90deg,#9E7A00 0%,#F9E24C 38%,#C69D00 72%,#765C00 100%);
+  box-shadow:2px 2px 5px rgba(18,14,12,.28);
+  transform:translateY(-50%);opacity:0;pointer-events:none;
+  animation:earnedCoinEdge 1.9s linear infinite;
+}
+.ending.ending-wrap .end-coin{
+  position:relative;z-index:1;
+  width:45px;height:45px;flex:none;border-radius:50%;
+  background:url("earned-coin.png") 51.2% 48%/142.86% 141.91% no-repeat;
+  filter:drop-shadow(0 3px 5px rgba(18,14,12,.28));
+  transform-origin:50% 50%;
+  animation:endCoinFlip 1.9s linear infinite;
+}
+.ending.ending-wrap .end-today li:nth-child(2) .end-coin,
+.ending.ending-wrap .end-today li:nth-child(2)::after{animation-delay:-.62s}
+.ending.ending-wrap .end-today li:nth-child(3) .end-coin,
+.ending.ending-wrap .end-today li:nth-child(3)::after{animation-delay:-1.24s}
+.ending.ending-wrap .end-today li:nth-child(4) .end-coin,
+.ending.ending-wrap .end-today li:nth-child(4)::after{animation-delay:-1.86s}
+@keyframes endCoinFlip{
+  0%{transform:scaleX(1)}
+  25%{transform:scaleX(.08)}
+  50%{transform:scaleX(-1)}
+  75%{transform:scaleX(-.08)}
+  100%{transform:scaleX(1)}
+}
+.ending.ending-wrap .end-phrase-copy{min-width:0;margin-left:auto;text-align:right}
+.ending.ending-wrap .end-today .end-phrase,
+.ending.ending-wrap .end-today .end-gloss{display:block}
+.ending.ending-wrap .end-today .end-phrase{font-size:17px;font-weight:500;line-height:20px}
+.ending.ending-wrap .end-today .end-gloss{
+  margin-top:2px;color:#F7F6EF;font-size:13px;font-weight:400;line-height:20px;
+}
+.ending.ending-wrap.is-close .end-gauge{
+  position:relative;align-self:center;width:min(36cqw,520px);max-width:100%;height:auto;
+  margin:0 auto clamp(28px,6cqh,64px);flex:none;
+}
+.ending.ending-wrap.is-close .end-arc{position:relative;display:block;width:100%;height:auto}
+.ending.ending-wrap.is-close.ending-base .end-next-timer{
+  position:absolute;left:0;right:0;top:34%;width:auto;margin:0;text-align:center;
+}
+.ending.ending-wrap.is-close.ending-base .end-next-time{
+  font-size:clamp(76px,15cqh,128px);font-weight:700;letter-spacing:.06px;line-height:.9;color:#fff;
+}
+.ending.ending-wrap.is-close.ending-base .end-next-lbl{
+  margin-top:0;font-size:20px;font-weight:400;line-height:32px;
+  letter-spacing:7px;text-indent:7px;color:#fff;
+}
+.ending.ending-wrap.is-close.ending-base .end-base-actions{
+  position:relative;right:auto;bottom:auto;left:auto;width:auto;padding:0;
+  display:flex;flex-direction:column;align-items:center;
+}
+.ending.ending-wrap.is-close.ending-base .end-acts{
+  width:253px;margin:0;gap:18px;align-items:center;
+}
+.ending.ending-wrap.is-close .end-acts .btn.primary,
+.ending.ending-wrap.is-close .btn.end-home.is-solo{
+  width:253px;min-height:63px;padding:15px 24px 16px;border:0;border-radius:999px;
+  background:var(--brand-yellow);color:var(--brand-charcoal);
+  font-size:20px;font-weight:700;line-height:32px;letter-spacing:.07px;
+}
+.ending.ending-wrap.is-close .end-home-link{
+  color:#fff;font-size:20px;font-weight:600;line-height:32px;letter-spacing:.07px;
+  text-decoration-color:rgba(255,255,255,.6);text-underline-offset:3px;
+}
+.ending.ending-wrap.is-close .end-home-link:hover{color:#fff;text-decoration-color:#fff}
+.ending.ending-wrap.is-close.ending-base .end-report-link{
+  position:relative;left:auto;bottom:auto;z-index:2;display:inline-block;
+  margin-top:18px;color:rgba(247,246,239,.62);font-size:14px;
+}
+.ending.ending-wrap.is-close .partners{flex-direction:column;flex-wrap:nowrap;gap:14px}
+.ending.ending-wrap.is-close .partner{
+  width:100%;max-width:100%;min-height:61px;padding:0 18px 0 9px;gap:12px;border:0;border-radius:999px;
+  background:rgba(0,0,0,.19);box-shadow:0 10px 28px rgba(0,0,0,.12);
+  backdrop-filter:blur(50px);-webkit-backdrop-filter:blur(50px);
+  color:#F7F6EF;font-size:17px;font-weight:500;line-height:27px;letter-spacing:.06px;
+}
+.ending.ending-wrap.is-close .partner:hover{background:rgba(0,0,0,.27)}
+.ending.ending-wrap.is-close .partner .av{width:48px;height:48px}
+.ending.ending-wrap.is-close .partner .av .av-halo{width:44.7px;height:44.7px}
+.ending.ending-wrap.is-close .partner .av .av-face{
+  top:2.9px;left:2.9px;width:44.7px;height:44.7px;font-size:22px;
+}
+.ending.ending-wrap .partner-name{
+  flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;
+}
+.ending.ending-wrap .partner-send{
+  width:32px;height:32px;flex:none;display:grid;place-items:center;color:#F7F6EF;
+}
+.ending.ending-wrap .partner-send svg{display:block}
+.ending.ending-wrap.is-close.ending-base .end-seal{
+  top:-28px;right:-20px;width:124px;height:124px;transform:none;
+}
+.ending.ending-wrap.is-close .end-done,
+.ending.ending-wrap.is-close .end-done-art{width:124px;height:124px}
+.ending.ending-wrap.is-close .end-done-tx{font-size:21px}
+.ending.ending-wrap.is-close.is-play .end-done{animation:endDoneTravelLarge 4.2s both}
+@keyframes endDoneTravelLarge{
+  0%{
+    opacity:0;
+    transform:translate(var(--from-x),var(--from-y)) scale(calc(var(--done-scale) * .76));
+    animation-timing-function:cubic-bezier(.2,.9,.22,1);
+  }
+  3.5%{
+    opacity:1;
+    transform:translate(var(--from-x),var(--from-y)) scale(var(--done-scale));
+    animation-timing-function:cubic-bezier(.34,.1,.5,1);
+  }
+  8.5%{
+    transform:translate(var(--from-x),var(--from-y)) scale(calc(var(--done-scale) * .94));
+    animation-timing-function:linear;
+  }
+  54%{
+    transform:translate(var(--from-x),var(--from-y)) scale(calc(var(--done-scale) * .94));
+    animation-timing-function:cubic-bezier(.28,.16,.32,1);
+  }
+  68%,100%{opacity:1;transform:none}
+}
+/* Practice Tools tip hangs under the session list, at the list's width, without pushing the recap. */
+.ending.ending-wrap.is-close .end-tools-onboarding{
+  left:0;right:auto;top:calc(100% + 18px);bottom:auto;width:100%;
+  grid-template-columns:56px minmax(0,1fr) auto;gap:10px;
+  padding:12px 12px 12px 10px;border-radius:18px;
+  border:1px solid rgba(247,246,239,.2);background:#32302E;
+  box-shadow:0 14px 30px rgba(18,14,12,.28);
+}
+.ending.ending-wrap .end-tools-visual{width:56px;height:64px;margin:0;overflow:visible}
+.ending.ending-wrap .end-tools-visual svg{width:54px;height:64px;overflow:visible}
+.ending.ending-wrap .end-tools-onboarding-copy{min-width:0}
+.ending.ending-wrap .end-tools-onboarding-copy h3{
+  font-size:15px!important;font-weight:700!important;line-height:1.2!important;text-wrap:balance;
+}
+.ending.ending-wrap .end-tools-onboarding-copy p{
+  font-size:13px;font-weight:500;line-height:1.35;color:rgba(247,246,239,.72);text-wrap:balance;
+}
+.ending.ending-wrap .end-tools-got-it{
+  min-height:34px;padding:7px 12px;border-color:rgba(247,246,239,.55);font-size:14px;
+}
+.ending.ending-wrap.ending-prompt .end-reflection{
+  top:78px;right:18px;width:min(320px,30%);
+}
 </style>
 </head>
 <body>
@@ -2104,6 +2368,7 @@ body.present .mode-btn:hover{opacity:1}
       <button class="sc" data-sc="waiting">Waiting Room</button>
       <button class="sc" data-sc="ending">Ending</button>
       <button class="sc" data-sc="ending-prompt">Ending — Reflection prompt</button>
+      <button class="sc" data-sc="report">Report (after leave)</button>
     </div>
     <div class="row">
       <span class="grp-lbl">Blocked</span>
@@ -2263,12 +2528,13 @@ var NOTES={
   'waiting-t20':'WAITING ROOM · T−20 — countdown turns brand yellow. Still on Waiting Room (not matkot yet).',
   'waiting-t10':'T−10 — waiting UI recedes; rackets + yellow countdown. At 0 → loading line + “Entering the Main Room” on the same screen.',
   'starting':'STARTING FROM A/V — less than 1 minute after check. Countdown then loading line; no Waiting Room.',
-  'blocked-next':'ENTRY BLOCKED — last 7 min of current session, another session exists. Waiting Room for the next one. New copy.',
-  'blocked-none':'ENTRY BLOCKED — last 7 min, no later session. Dedicated no-entry. Not Waiting/Return.',
+  'blocked-next':'ENTRY BLOCKED — joined more than 10 min after the session started, another session exists. Waiting Room for the next one. Copy TBD.',
+  'blocked-none':'ENTRY BLOCKED — joined more than 10 min after the session started, no later session. Dedicated no-entry. Not Waiting/Return. Copy TBD.',
   'ending-base':'ENDING — 1 SESSION · Base wrap-up. Headline for one completed session; recap stays the same. Availability is independent.',
   'ending-base-2':'ENDING — 2 IN A ROW · Base wrap-up. Stronger celebration after two consecutive sessions. Recap stays the same.',
   'ending-base-3':'ENDING — 3 BACK-TO-BACK · Base wrap-up. Strongest celebration after three consecutive sessions. Recap stays the same.',
   'ending-prompt':'ENDING — REFLECTION PROMPT · Base composition with a delayed, optional quick reflection.',
+  'report':'REPORT — after “Leave and report” (Main Room, Practice Rooms X or Leave room, Waiting Room). Student has already left the Gym. Brand background + logo only; report pop-up is a placeholder shell. × closes the pop-up → Waiting return (did not enter or left). Linkable via ?screen=report.',
   'ending-1':'ENDING · legacy 1-session hash — remaps to Ending — 1 session.',
   'ending-2':'ENDING · legacy 2-session hash — remaps to Ending — 2 in a row.',
   'ending-3':'ENDING · legacy 3+ session hash — remaps to Ending — 3 back-to-back.',
@@ -3089,7 +3355,8 @@ function screenWaiting(opts){
   var blocked=!!opts.blocked;
   var title=ST.flashOpen?'Session starts in':(blocked?'Next session starts in':'We\u2019re about to start');
   var invite=blocked
-    ? 'This session is almost over, so you\u2019ll join the next one. Would you like to practice meanwhile?'
+    /* TODO(copy): final blocked copy — joined more than 10 min after start, next session available. */
+    ? '[COPY TBD: joined 10+ min after start \u00b7 next session available]'
     : 'We\u2019re about to start! Would you like to practice meanwhile?';
   return lockupWaiting()
     +'<div class="wait'+(t10?' is-t10':'')+(blocked?' is-blocked':'')+(ST.flashOpen?' flash-open':'')+'">'
@@ -3120,10 +3387,56 @@ function screenStarting(){
 function screenBlockedNone(){
   return lockup()
     +'<div class="welcome-canon"><div class="blocked">'
-    +'<h2>This session is almost over.</h2>'
-    +'<p class="sub">You can\u2019t join in the last 7 minutes, and there isn\u2019t another session in this block.</p>'
+    /* TODO(copy): final blocked headline — no next session. */
+    +'<h2>[COPY TBD: headline \u00b7 no next session]</h2>'
+    /* TODO(copy): final blocked body — joined more than 10 min after start, no next session. */
+    +'<p class="sub">[COPY TBD: joined 10+ min after start \u00b7 no next session]</p>'
     +'<button class="btn primary" onclick="goHome()">Go to Homepage</button>'
     +'</div></div>';
+}
+
+function reportModal(context){
+  var close=context==='report'?'leaveReport()':'closeReport()';
+  return '<div class="report-layer" role="dialog" aria-modal="true" aria-labelledby="report-title">'
+    +'<div class="report-card">'
+      +'<button type="button" class="fc-close" onclick="'+close+'" aria-label="Close">'+I.x+'</button>'
+      +'<h2 id="report-title">Report an issue</h2>'
+      +'<span class="report-ph is-line" aria-hidden="true"></span>'
+      +'<span class="report-ph is-field" aria-hidden="true"></span>'
+      +'<span class="report-ph is-bar" aria-hidden="true"></span>'
+    +'</div>'
+  +'</div>';
+}
+function screenReport(){
+  return lockup()
+    +'<div class="welcome-canon"></div>'
+    +reportModal('report');
+}
+function openReport(){
+  var frame=document.getElementById('frame');
+  if(!frame || frame.querySelector('.report-layer')) return;
+  frame.insertAdjacentHTML('beforeend', reportModal('ending'));
+}
+function closeReport(done){
+  var layer=document.querySelector('.report-layer');
+  if(!layer){ if(done) done(); return; }
+  if(layer.classList.contains('is-closing')) return;
+  var finished=false;
+  function finish(){
+    if(finished) return;
+    finished=true;
+    layer.remove();
+    if(done) done();
+  }
+  if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches){ finish(); return; }
+  layer.addEventListener('animationend', function(e){
+    if(e.animationName==='reportLayerOut') finish();
+  });
+  setTimeout(finish, 340);
+  layer.classList.add('is-closing');
+}
+function leaveReport(){
+  closeReport(function(){ setScene('practice-wait-declined'); });
 }
 
 function screenArrive(){
@@ -3323,6 +3636,7 @@ function endingHeadline(){
   var n=endingDepth();
   if(n===2) return '<span class="end-h-ach">Two in a row!</span> <span class="end-h-resp">We are impressed.</span>';
   if(n===3) return '<span class="end-h-ach">Three back-to-back?</span> <span class="end-h-resp">You\u2019re a champion!</span>';
+  if(ST.endMoreAvailable) return '<span class="end-h-ach">One session down.</span> <span class="end-h-resp">Keep it up!</span>';
   return '<span class="end-h-ach">That\u2019s a wrap!</span> <span class="end-h-resp">Great practice.</span>';
 }
 function endingSceneName(){
@@ -3349,10 +3663,11 @@ function clearEndingToolsTimer(){
   END_TOOLS_TIMER=0;
 }
 function endingToolsIllustration(){
+  var coin='<circle cx="38" cy="12" r="8" fill="#F9E24C" stroke="#373230" stroke-width="1.35"/><path d="M35.5 12h5M38 9.5v5" stroke="#373230" stroke-width="1" stroke-linecap="round"/>';
   return '<div class="end-tools-visual" aria-hidden="true"><svg viewBox="0 0 76 86" fill="none">'
-    +'<g class="end-tools-coin end-tools-coin-1"><circle cx="38" cy="12" r="8" fill="#F9E24C" stroke="#373230" stroke-width="1.35"/><path d="M35.5 12h5M38 9.5v5" stroke="#373230" stroke-width="1" stroke-linecap="round"/></g>'
-    +'<g class="end-tools-coin end-tools-coin-2"><circle cx="38" cy="12" r="8" fill="#F9E24C" stroke="#373230" stroke-width="1.35"/><path d="M35.5 12h5M38 9.5v5" stroke="#373230" stroke-width="1" stroke-linecap="round"/></g>'
-    +'<g class="end-tools-coin end-tools-coin-3"><circle cx="38" cy="12" r="8" fill="#F9E24C" stroke="#373230" stroke-width="1.35"/><path d="M35.5 12h5M38 9.5v5" stroke="#373230" stroke-width="1" stroke-linecap="round"/></g>'
+    +'<g class="end-tools-coin end-tools-coin-1">'+coin+'</g>'
+    +'<g class="end-tools-coin end-tools-coin-2">'+coin+'</g>'
+    +'<g class="end-tools-coin end-tools-coin-3">'+coin+'</g>'
     +'<g class="end-tools-pouch-settle"><g class="end-tools-pouch-react">'
       +'<path class="end-tools-pouch-body" d="M16 31 C15 42 13 56 12 68 C11 76 18 82 27 82 H49 C58 82 65 76 64 68 C63 56 61 42 60 31 C52 34 24 34 16 31 Z" fill="#373230" stroke="#F7F6EF" stroke-width="1.35" stroke-linejoin="round"/>'
       +'<path class="end-tools-pouch-top" d="M16 31 C22 27 30 25 38 26 C46 25 54 27 60 31 C54 34 46 35 38 35 C30 35 22 34 16 31 Z" fill="#373230" stroke="#F7F6EF" stroke-width="1.25" stroke-linejoin="round"/>'
@@ -3414,13 +3729,26 @@ function endingShowsNextTimer(scene){
   scene=scene||ST.scene;
   return ST.endMoreAvailable && (isEndingBaseScene(scene)||scene==='ending-prompt');
 }
-function endingBaseActions(){
-  var timer=endingShowsNextTimer()
-    ? '<div class="end-next-timer">'
+function endingGauge(){
+  return '<div class="end-gauge">'
+    +'<svg class="end-arc" width="433" height="224" viewBox="0 0 433 224" aria-hidden="true">'
+      +'<defs><filter id="endArcInset" x="-5%" y="-10%" width="110%" height="120%" color-interpolation-filters="sRGB">'
+        +'<feGaussianBlur in="SourceAlpha" stdDeviation="4.1"/>'
+        +'<feComposite in2="SourceAlpha" operator="arithmetic" k2="-1" k3="1" result="inset"/>'
+        +'<feColorMatrix in="inset" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .22 0"/>'
+        +'<feBlend in2="SourceGraphic"/>'
+      +'</filter></defs>'
+      +'<path d="M6.43 216.5 A210.07 210.07 0 0 1 426.57 216.5" fill="none" stroke="#D9D9D9" stroke-width="12.85" stroke-linecap="round"/>'
+      +'<path d="M6.43 216.5 A210.07 210.07 0 0 1 426.57 216.5" fill="none" stroke="#F9E24C" stroke-width="12.85" stroke-linecap="round" pathLength="100" stroke-dasharray="59.5 100" filter="url(#endArcInset)"/>'
+    +'</svg>'
+    +'<div class="end-next-timer">'
       +'<div class="end-next-time" id="clockNum">'+fmt(ST.left)+'</div>'
       +'<div class="end-next-lbl">Till next session</div>'
-      +'</div>'
-    : '';
+    +'</div>'
+  +'</div>';
+}
+function endingBaseActions(){
+  var timer=endingShowsNextTimer()?endingGauge():'';
   return timer+'<div class="end-acts">'+endingBaseCtas()+'</div>';
 }
 function endingCtas(){
@@ -3460,6 +3788,8 @@ function syncEndingAvailability(){
     var actions=root.querySelector('.end-base-actions');
     if(!actions) return false;
     actions.innerHTML=endingBaseActions();
+    var heading=root.querySelector('.end-hero h2');
+    if(heading) heading.innerHTML=endingHeadline();
     return true;
   }
   acts.innerHTML=endingCtas();
@@ -3471,8 +3801,9 @@ function setFbNote(val){
   if(send && !ST.fbSent) send.disabled=!hasEndingFeedback();
 }
 function endingPartnerHtml(people){
+  var send='<span class="partner-send" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14.536 21.686C14.574 21.7807 14.64 21.8615 14.7253 21.9175C14.8105 21.9736 14.9109 22.0023 15.0128 21.9996C15.1148 21.997 15.2136 21.9633 15.2958 21.9029C15.3781 21.8426 15.4399 21.7585 15.473 21.662L21.973 2.662C22.005 2.57339 22.0111 2.47751 21.9906 2.38555C21.9701 2.2936 21.9238 2.20939 21.8572 2.14278C21.7906 2.07616 21.7064 2.0299 21.6144 2.00939C21.5225 1.98889 21.4266 1.995 21.338 2.027L2.338 8.527C2.2415 8.56009 2.15743 8.62192 2.09707 8.70417C2.03672 8.78642 2.00297 8.88517 2.00036 8.98716C1.99775 9.08915 2.02639 9.18949 2.08246 9.27473C2.13852 9.35996 2.21932 9.42601 2.314 9.464L10.244 12.644C10.4947 12.7444 10.7225 12.8945 10.9136 13.0852C11.1047 13.276 11.2552 13.5035 11.356 13.754L14.536 21.686Z"/><path d="M21.854 2.147L10.914 13.086"/></svg></span>';
   return people.map(function(p){
-    return '<button type="button" class="partner" data-name="'+p.n+'" onclick="openPartnerMsg(event)"><span class="av"><span class="av-halo" style="background:'+p.c+'" aria-hidden="true"></span><span class="av-face">'+p.i+'</span></span>'+p.n+'</button>';
+    return '<button type="button" class="partner" data-name="'+p.n+'" onclick="openPartnerMsg(event)"><span class="av"><span class="av-halo" style="background:'+p.c+'" aria-hidden="true"></span><span class="av-face">'+p.i+'</span></span><span class="partner-name">'+p.n+'</span>'+send+'</button>';
   }).join('');
 }
 
@@ -3502,6 +3833,9 @@ function playEndingCelebration(){
   if(!isFinite(scaleY)||scaleY<0.01) scaleY=1;
   var screenX=(fr.left+fr.width/2)-(sr.left+sr.width/2);
   var screenY=(fr.top+fr.height/2)-(sr.top+sr.height/2);
+  var rest=seal.offsetWidth||sr.width||124;
+  var celebrate=Math.min(4.6, Math.max(3.3, Math.min(fr.width, fr.height)*0.52/rest));
+  root.style.setProperty('--done-scale', celebrate.toFixed(3));
   if(confetti){
     var host=confetti.offsetParent||root;
     var hr=host.getBoundingClientRect();
@@ -3515,7 +3849,7 @@ function playEndingCelebration(){
   void seal.offsetWidth;
   root.classList.add('is-play');
   seal.addEventListener('animationend', function done(e){
-    if(e.animationName!=='endDoneTravel') return;
+    if(e.animationName!=='endDoneTravel'&&e.animationName!=='endDoneTravelLarge') return;
     ST.endingRested=true;
     root.classList.add('is-rested');
     scheduleEndingToolsOnboarding();
@@ -3526,7 +3860,7 @@ function playEnding(){ playEndingCelebration(); }
 function endingBaseCtas(){
   var solo=!ST.endMoreAvailable;
   if(solo) return '<button class="btn end-home is-solo" onclick="goHome()">Back to homepage</button>';
-  return '<button class="btn primary" onclick="oneMore()">Another one!</button>'
+  return '<button class="btn primary" onclick="oneMore()">One more!</button>'
     +'<a href="#" class="end-home-link" onclick="goHome();return false;">Back to homepage</a>';
 }
 function dismissReflection(){
@@ -3550,37 +3884,50 @@ function reflectionPrompt(){
     +'<div class="end-reflection-saved" aria-live="polite">'+saved+'</div>'
     +'</aside>';
 }
+function endingSessionMark(){
+  var n=endingDepth();
+  var dots='';
+  var i;
+  for(i=1;i<=3;i++){
+    dots+='<i'+(i<n?' class="is-done"':(i===n?' class="is-now"':''))+'></i>';
+  }
+  return '<div class="end-session-mark"><div class="end-session-lbl">Session '+n+' of 3</div>'
+    +'<div class="end-session-dots" aria-hidden="true">'+dots+'</div></div>';
+}
 function screenEndingBase(withPrompt){
   var recap=ENDING_RECAP[endingDepth()];
   var today=recap.today.map(function(item){
-    return '<li><span class="end-phrase" lang="he">'+item.phrase+'</span><span class="end-gloss">'+item.gloss+'</span></li>';
+    return '<li><span class="end-coin" aria-hidden="true"></span><span class="end-phrase-copy"><span class="end-phrase" lang="he">'+item.phrase+'</span><span class="end-gloss">'+item.gloss+'</span></span></li>';
   }).join('');
   var headline=endingHeadline();
-  var eyebrow='<div class="end-eyebrow">Session complete</div>';
-  var streak=withPrompt?'':' ending-streak-'+endingDepth();
+  var streak=' ending-streak-'+endingDepth();
   return lockupWelcome()
-    +'<div class="ending is-close'+(ST.endingRested?' is-rested':'')+' ending-base'+(withPrompt?' ending-prompt':'')+streak+'"><div class="ending-stage">'
-    +'<div class="ending-panel"><div class="ending-inner">'
-    +'<div class="end-copy">'
-      +'<div class="end-hero">'+eyebrow+'<h2>'+headline+'</h2></div>'
-      +'<div class="end-recap">'
-        +'<div class="end-today">'
-          +'<h3>Here\u2019s what you did in this session:</h3>'
-          +'<ul>'+today+'</ul>'
-          +endingToolsOnboarding()
-        +'</div>'
-        +'<div class="end-people">'
-          +'<h3>Your Gym partners:</h3>'
-          +'<div class="partners">'+endingPartnerHtml(recap.people)+'</div>'
-        +'</div>'
+    +'<div class="ending is-close ending-wrap'+(ST.endingRested?' is-rested':'')+' ending-base'+(withPrompt?' ending-prompt':'')+streak+'">'
+    +'<div class="ending-stage">'
+    +endingSessionMark()
+    +'<div class="ending-panel">'
+    +'<img class="end-decor" src="ending-racket.png" alt="" aria-hidden="true">'
+    +'<div class="ending-inner">'
+    +'<div class="end-hero"><h2>'+headline+'</h2></div>'
+    +'<div class="end-recap">'
+      +'<div class="end-today">'
+        +'<h3>Here\u2019s what you did in this session:</h3>'
+        +'<ul>'+today+'</ul>'
+        +endingToolsOnboarding()
+      +'</div>'
+      +'<div class="end-center">'
+        +'<div class="end-base-actions">'+endingBaseActions()+'</div>'
+        +'<a href="#" class="end-report-link" onclick="openReport();return false;">Report issue</a>'
+      +'</div>'
+      +'<div class="end-people">'
+        +'<h3>Your Gym partners:</h3>'
+        +'<div class="partners">'+endingPartnerHtml(recap.people)+'</div>'
       +'</div>'
     +'</div>'
-    +'<div class="end-base-actions">'
-      +endingBaseActions()
     +'</div>'
     +endingCelebrateMarkup()
     +'<div class="end-seal">'+endDoneMark()+'</div>'
-    +'</div></div>'
+    +'</div>'
     +(withPrompt?reflectionPrompt():'')
     +'</div></div>';
 }
@@ -3865,6 +4212,7 @@ function seedFor(scene){
   if(scene==='starting'){ ST.left=DUR.starting; ST.clockOn=true; ST.path='last-minute'; ST.entering=false; }
   if(scene==='blocked-next'){ ST.left=DUR.blockedNext; ST.clockOn=true; }
   if(scene==='blocked-none'){ ST.clockOn=false; }
+  if(scene==='report'){ ST.clockOn=false; }
   if(scene.indexOf('ending')===0){
     ST.endingRested=false; ST.fbSent=false;
     ST.endingToolsDismissed=false;
@@ -4456,6 +4804,7 @@ function render(){
   else if(scene==='starting') html=screenStarting();
   else if(scene==='blocked-next') html=screenWaiting({blocked:true});
   else if(scene==='blocked-none') html=screenBlockedNone();
+  else if(scene==='report') html=screenReport();
   else if(isEndingScene(scene)) html=screenEnding();
   else if(scene==='arrive') html=screenArrive();
   else if(scene==='practice-going') html=screenPracticeGoing();
@@ -4627,6 +4976,9 @@ document.querySelectorAll('[data-set-room]').forEach(function(b){
 
 function applyHash(){
   var h=(location.hash||'').replace(/^#/,'');
+  if(!h){
+    try{ if(new URLSearchParams(location.search).get('screen')==='report') h='report'; }catch(e){}
+  }
   var next=canonicalEnding(h);
   if(next && NOTES[next]){
     ST.scene=next;
