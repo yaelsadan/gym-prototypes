@@ -94,10 +94,10 @@ html.device .phone{height:100dvh}
 .mh-session{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border-radius:999px;background:var(--gym-surface-2);border:1px solid var(--gym-hairline);font-size:13.5px;font-weight:600;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums;flex:none}
 .mh-session svg{width:15px;height:15px;stroke-width:1.7;opacity:.85;flex:none}
 .mh-session.is-final{color:var(--gym-yellow)}
-.mh-part{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:10px 2px;border:none;border-radius:8px;background:none;cursor:pointer}
+.mh-part{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 2px;border:none;border-radius:8px;background:none;cursor:pointer}
 .mh-part.is-on{background:rgba(247,246,239,.1)}
-.mh-tl{width:18px;height:16px;flex:none;color:var(--gym-ink);opacity:.9}
-.mh-part.is-on .mh-tl{opacity:1}
+.mh-tl{width:32px;height:32px;padding:8px 7px;box-sizing:border-box;flex:none;color:var(--gym-ink);border-radius:50%;background:var(--gym-control);transition:background-color .15s ease}
+.mh-part:active .mh-tl,.mh-part.is-on .mh-tl{background:rgba(247,246,239,.22)}
 .mh-seg{display:block;flex:1 1 auto;min-width:0;width:auto;height:4px;border-radius:999px;background:rgba(247,246,239,.24);overflow:hidden}
 .mh-seg i{display:block;height:100%;width:0;border-radius:inherit;background:var(--gym-yellow);transition:width .35s ease}
 
@@ -496,8 +496,7 @@ html.device .phone{height:100dvh}
     <div class="row"><button class="rvn" data-copy="1" onclick="setReviewCopy(1)" title="Let’s review!">1</button><button class="rvn" data-copy="2" onclick="setReviewCopy(2)" title="A quick reminder!">2</button><button class="rvn" data-copy="3" onclick="setReviewCopy(3)" title="Recap time!">3</button></div>
 
     <div class="grp">Chat</div>
-    <button onclick="incomingClassmate()">Incoming classmate</button>
-    <button onclick="comboAidMessage()">Aid active + incoming message</button>
+    <button onclick="incomingMessage()">Incoming message</button>
     <div class="row"><button onclick="openPanel('chat')">Chat sheet</button><button onclick="chatWithKeyboard()">Chat + keyboard</button></div>
 
     <div class="grp">Sheets</div>
@@ -917,7 +916,14 @@ function incoming(m){
   syncDock();
   note();
 }
-function incomingClassmate(){ var c=CMATE[ciX++%CMATE.length]; incoming({sender:'classmate',name:c.name,level:c.level,text:c.text}); }
+function incomingMessage(){
+  var c=CMATE[ciX++%CMATE.length];
+  appendMessage({sender:'classmate',name:c.name,level:c.level,text:c.text});
+  if(st.panel==='chat') return;
+  st.unread++;
+  syncDock();
+  note();
+}
 var peekT=null;
 function showPeek(m){
   var p=$('#peek'); if(!p) return;
@@ -1241,6 +1247,8 @@ function leaveMain(report){
   panel.innerHTML='<h2>You\u2019ve left Gym</h2>'+(report?'<p>The team has been told.</p>':'');
   SCR.appendChild(panel);
 }
+/* Leave and report hands off to the Report screen in the transition prototype. */
+function goReport(){ location.href='../student-transition-screens-mobile/index.html?screen=report'; }
 function openLeaveConfirm(kind){
   var host=$('#overlay'); if(!host || host.querySelector('.leave-ov')) return;
   leaveFrom=kind==='gym'?'gym':'room';
@@ -1260,7 +1268,7 @@ function openLeaveConfirm(kind){
     var kind=act.getAttribute('data-act');
     closeLeaveConfirm();
     if(kind==='leave') leaveMain(false);
-    else if(kind==='report') leaveMain(true);
+    else if(kind==='report') goReport();
   });
   ov.addEventListener('keydown',function(e){
     if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); closeLeaveConfirm(); return; }
@@ -1422,7 +1430,6 @@ function drawQA(){
 /* =====================================================================
    REVIEW HELPERS (outside the phone)
    ===================================================================== */
-function comboAidMessage(){ setPanel(''); if(!st.aid) aidTimer(); setTimeout(incomingClassmate,500); }
 function note(){
   var n=document.getElementById('state-note'); if(!n||!st) return;
   var aid=st.aid==='timer'?('timer \u00b7 '+st.act):(st.aid||'none');

@@ -4768,6 +4768,8 @@ function setPool(n){ ST.othersPool=n; document.querySelectorAll('.op').forEach(f
    This prototype has no ending screen, so Leave uses a short left-Gym state. */
 var leaveFrom='room';
 function exitMain(report){ ST.teamTold=!!report; setScene('left'); }
+/* Leave and report hands off to the Report screen in the transition prototype. */
+function goReport(){ location.href='../student-transition-screens-desktop/index.html?screen=report'; }
 function openLeaveConfirm(kind){
   var f=document.getElementById('frame'); if(!f || f.querySelector('.leave-ov')) return;
   leaveFrom=kind==='gym'?'gym':'room';
@@ -4784,7 +4786,7 @@ function openLeaveConfirm(kind){
     var k=act.getAttribute('data-act');
     closeLeaveConfirm();
     if(k==='leave') exitMain(false);
-    else if(k==='report') exitMain(true);
+    else if(k==='report') goReport();
   });
   ov.addEventListener('keydown',function(e){
     if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); closeLeaveConfirm(); return; }

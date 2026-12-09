@@ -2655,11 +2655,6 @@ body.present .mode-btn{background:rgba(43,39,36,.5);backdrop-filter:blur(6px)}
     <div class="grp">Blocked</div>
     <button type="button" data-scene="blocked-next">Blocked — next session</button>
     <button type="button" data-scene="blocked-none">Blocked — no next</button>
-    <div class="grp">A/V permission</div>
-    <button type="button" data-av-perm="needed">Permission needed</button>
-    <button type="button" data-av-perm="retryable">Can request again</button>
-    <button type="button" data-av-perm="blocked">Permission blocked</button>
-    <button type="button" data-av-perm="granted">Permission granted</button>
     <div class="grp">A/V Check · timing</div>
     <button type="button" data-av-timing="default">Default</button>
     <button type="button" data-av-timing="t10">T−10</button>
@@ -3369,11 +3364,6 @@ function avPermIsError(){
 function applyAvPerm(status){
   STATE.perm=status;
   STATE.permError=status==="blocked"||status==="retryable";
-}
-function setAvPermPreview(kind){
-  STATE.permPreview=STATE.permPreview===kind?"":kind;
-  STATE.permError=avPermIsError();
-  render();
 }
 function stopAvTracks(stream){
   if(!stream) return;
@@ -4508,8 +4498,7 @@ var Renderers = {
     var blocked=STATE.scene==="blocked-next";
     var waitTitle=STATE.flashcardsActive?"Session starts in":(blocked?"Next session starts in":"We\u2019re about to start");
     var waitPrompt=blocked
-      /* TODO(copy): final blocked copy — joined more than 10 min after start, next session available. */
-      ? "[COPY TBD: joined 10+ min after start \u00b7 next session available]"
+      ? "This session is wrapping up, but the next one is starting soon! What about some practice in the meanwhile?"
       : "Want to warm up while you wait?";
     var countdownClass=blocked
       ? (STATE.left<=STATE.timing.t20&&STATE.left>STATE.timing.t10?" pre-start":"")
@@ -4556,11 +4545,9 @@ var Renderers = {
   "blocked-none":function(){
     return Components.shell(
       '<main class="blocked-mobile">'
-        /* TODO(copy): final blocked headline — no next session. */
-        +'<h2>[COPY TBD: headline \u00b7 no next session]</h2>'
-        /* TODO(copy): final blocked body — joined more than 10 min after start, no next session. */
-        +'<p class="sub">[COPY TBD: joined 10+ min after start \u00b7 no next session]</p>'
-        +'<button class="primary-cta" type="button" data-action="home">Go to Homepage</button>'
+        +'<h2>This session is wrapping up</h2>'
+        +'<p class="sub">That\u2019s the last session for now, but there\u2019s lots more waiting for you in the Hub.</p>'
+        +'<button class="primary-cta" type="button" data-action="home">Back to homepage</button>'
       +'</main>'
     );
   },
@@ -4697,9 +4684,6 @@ function render(){
   document.querySelectorAll("[data-soft-loading]").forEach(function(button){
     button.classList.toggle("on",STATE.softLoading);
   });
-  document.querySelectorAll("[data-av-perm]").forEach(function(button){
-    button.classList.toggle("on",button.dataset.avPerm===avPermState());
-  });
   document.querySelectorAll("[data-av-timing]").forEach(function(button){
     var active=avTimingPreviewActive();
     button.classList.toggle("on",active!==""&&button.dataset.avTiming===active);
@@ -4727,9 +4711,9 @@ function render(){
         : STATE.scene==="welcome-late"
           ? "WELCOME LATE — Good, you made it. Session-already-started note, no motion. CTA: Check camera & mic."
           : STATE.scene==="blocked-next"
-            ? "ENTRY BLOCKED — joined more than 10 min after the session started, another session exists. Waiting Room for the next one. Copy TBD."
+            ? "ENTRY BLOCKED — joined more than 10 min after the session started, another session exists. Title: Next session starts in. CTA: Practice flashcards."
             : STATE.scene==="blocked-none"
-              ? "ENTRY BLOCKED — joined more than 10 min after the session started, no later session. Same transition shell, no kicker. Copy TBD."
+              ? "ENTRY BLOCKED — joined more than 10 min after the session started, no later session. Title: This session is wrapping up. CTA: Back to homepage."
         : "Canonical Mobile Welcome. CTA: Check camera & mic.";
   if(isSetScene()) SetMotion.mount(STATE.scene);
   else SetMotion.unmount();
@@ -4775,9 +4759,6 @@ document.querySelectorAll("[data-set-speed]").forEach(function(button){
   scrub.addEventListener("change",function(){ SetMotion.scrub(+scrub.value,false); });
 })();
 
-document.querySelectorAll("[data-av-perm]").forEach(function(button){
-  button.addEventListener("click",function(){ setAvPermPreview(button.dataset.avPerm); });
-});
 document.querySelectorAll("[data-av-timing]").forEach(function(button){
   button.addEventListener("click",function(){ setAvTimingPreview(button.dataset.avTiming); });
 });
