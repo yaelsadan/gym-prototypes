@@ -48,6 +48,7 @@ button{font-family:inherit;color:inherit;-webkit-tap-highlight-color:transparent
 .controls .row button{flex:1 1 auto}
 .controls button:hover{border-color:var(--brand-charcoal)}
 .controls button.on{background:var(--brand-charcoal);color:#fff;border-color:var(--brand-charcoal)}
+.controls button:disabled{opacity:.45;cursor:default;border-color:var(--page-line)}
 .controls .state{font-size:12px;color:var(--page-muted);background:#fff;border:1px dashed var(--page-line);border-radius:8px;padding:8px;line-height:1.45;margin-top:10px}
 
 /* ---------- phone ---------- */
@@ -276,6 +277,13 @@ html.device .phone{height:100dvh}
 .left-gym p{margin:0;font-family:var(--font-ui);font-size:15px;line-height:1.45;color:rgba(247,246,239,.82)}
 .lv-note{left:16px;right:16px;width:auto;text-align:center;animation:none}
 .lv-note::after{display:none}
+/* Fallback review states (C1–T3): the full-width mic notice, the leave sheet without buttons, and the left-Gym cover. */
+.mic-pop.fb-note{text-align:left}
+.mic-pop.fb-note b{display:block;font-weight:700;margin-bottom:2px}
+.mic-pop.fb-note b::before{content:"";display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:var(--gym-yellow);vertical-align:1px}
+.leave-dlg.fb-dlg{padding-top:24px}
+.leave-dlg.fb-dlg h2{margin-bottom:8px}
+.leave-dlg.fb-dlg p{margin:0}
 @keyframes leaveOvIn{from{opacity:0}to{opacity:1}}
 @keyframes leaveSheetUp{from{transform:translateY(100%)}to{transform:none}}
 
@@ -506,6 +514,22 @@ html.device .phone{height:100dvh}
     <div class="row"><button onclick="hideSelf()">Hide self-view</button><button onclick="showSelf()">Show self-view</button></div>
     <div class="row"><button onclick="toggleCam()">Camera on / off</button><button onclick="toggleMicOpen()">Teacher opens mic</button></div>
     <button onclick="micTap()">Mic tooltip</button>
+
+    <div class="grp">Fallback · connection (one student)</div>
+    <div class="row"><button class="fb" data-fb="c1" onclick="setFallback('c1')">C1 · Connection warning</button></div>
+    <div class="row"><button class="fb" data-fb="c2-before" onclick="setFallback('c2-before')">C2 · Before exit</button><button class="fb" data-fb="c2-after" onclick="setFallback('c2-after')">C2 · After exit</button></div>
+
+    <div class="grp">Fallback · technical, one student</div>
+    <div class="row"><button class="fb" data-fb="t2-before" onclick="setFallback('t2-before')">T2 · Before exit</button><button class="fb" data-fb="t2-after" onclick="setFallback('t2-after')">T2 · After exit</button></div>
+    <button class="fb" data-fb="t3-after" onclick="setFallback('t3-after')">T3 · After return — failed during activity</button>
+    <button class="fb" data-fb="t3-after-transition" onclick="setFallback('t3-after-transition')">T3 · After return — failed during transition</button>
+
+    <div class="grp">Fallback · technical, whole session</div>
+    <button onclick="runT1('fail')">T1 · Run silent recovery (both attempts fail)</button>
+    <div class="row"><button onclick="runT1('retry')">T1 · Recovers on retry</button><button onclick="runT1('next')">T1 · Recovers on next video</button></div>
+    <div class="row"><button class="fb" data-fb="t1-before" onclick="setFallback('t1-before')">T1 · Session close</button><button class="fb" data-fb="t1-after" onclick="setFallback('t1-after')">T1 · After close</button></div>
+    <button class="fb-adv" onclick="advanceFallback()" disabled title="Review only: moves the current before-exit preview (C2, T1 or T2) to its after-exit preview. Not a student-facing button; exit timing is undecided.">Debug · advance to after exit</button>
+    <button onclick="setFallback('')">Clear fallback</button>
 
     <div class="grp">QA</div>
     <button id="qaBtn" onclick="toggleQA()">Show face-safe zone</button>
@@ -1348,6 +1372,96 @@ function closeRoomConsent(){
 function roomConsentYes(){ st.consentChoice='yes'; closeRoomConsent(); }
 function roomConsentNo(){ st.consentChoice='no'; closeRoomConsent(); }
 
+/* Fallback review states (C1 · C2 · T1 · T2 · T3).
+   Copy is draft: "-before" and C1 come from Gym Fallback Flows (07 Dec 2026); "-after" and T3 are
+   placeholder past-tense counterparts. Simulated only - no media recovery, no failure detection.
+   Exit timing, buttons, destinations and rejoin are undecided, so exit messages carry no buttons
+   and nothing advances on its own; only the debug control outside the phone moves before to after. */
+var FB_COPY={
+  'c1':{h:'Your connection is unstable',p:'Your internet connection is affecting video playback. Please check your connection.'},
+  'c2-before':{h:'Connection too unstable to continue',p:'Your connection is too unstable to continue. You\u2019ll be disconnected from this Gym session.'},
+  'c2-after':{h:'You\u2019ve been disconnected',p:'Your connection was too unstable to continue this Gym session.'},
+  't1-before':{h:'This Gym session can\u2019t continue',p:'We couldn\u2019t restore video playback. This session will now close because of a technical issue.'},
+  't1-after':{h:'This Gym session has closed',p:'We couldn\u2019t restore video playback, so the session closed because of a technical issue.'},
+  't2-before':{h:'Your Gym session can\u2019t continue',p:'A technical issue is preventing you from continuing. Your session will now close.'},
+  't2-after':{h:'Your Gym session has closed',p:'A technical issue prevented you from continuing.'},
+  't3-after':{h:'You\u2019re back in the main room',p:'A technical issue interrupted your practice room activity.'},
+  't3-after-transition':{h:'You\u2019re back in the main room',p:'A technical issue interrupted the move between rooms.'}
+};
+var FB_NOTE={
+  'c1':'C1 connection warning (draft copy). One student, non-blocking; the room stays usable. Open: format, duration, dismissal, C1/C2 threshold.',
+  'c2-before':'C2 before exit (draft copy, future tense). One student. No buttons, no auto-advance. Open: show C2 at all, timing, buttons.',
+  'c2-after':'C2 after exit (placeholder past tense). This student only. Open: buttons, destination, rejoin.',
+  't1-before':'T1 session close (draft copy). Everyone, only after both silent video attempts failed. Open: button, destination, acknowledgement, rejoin, scope.',
+  't1-after':'T1 after close (placeholder past tense). Not the Ending recap. Open: destination, rejoin.',
+  't2-before':'T2 before exit (draft copy, future tense). One student in the Main Room; others continue. Open: timing, buttons, destination.',
+  't2-after':'T2 after exit (placeholder past tense). Open: buttons, destination, rejoin, support.',
+  't3-after':'T3 after return, failed during a practice room activity (placeholder past tense, review only). Back in the live Main Room, session open, controls usable. Open: notice vs. popup, timing, failed return. In-progress return: transition screens.',
+  't3-after-transition':'T3 after return, failed during a transition (placeholder past tense, review only). Back in the live Main Room, session open, controls usable. Open: notice vs. popup, timing, failed return.'
+};
+var T1_MSG={
+  a:'T1 silent recovery 1 of 2: retrying the current video. Nothing shown to students. (Prototype pacing; limits and timeouts undefined.)',
+  b:'T1 silent recovery 2 of 2: retry failed, trying the next video. Nothing shown to students.',
+  retry:'T1 recovered on the retry. The session continues; students see nothing.',
+  next:'T1 recovered on the next video. The session continues; students see nothing.'
+};
+var FB={id:'',msg:'',timers:[]};
+function fbKind(id){
+  if(id==='c1'||/^t3-after/.test(id)) return 'note';
+  if(/-before$/.test(id)) return 'modal';
+  if(/-after$/.test(id)) return 'cover';
+  return '';
+}
+function clearT1(){ FB.timers.forEach(clearTimeout); FB.timers=[]; }
+function syncFbButtons(){
+  document.querySelectorAll('#controls .fb').forEach(function(b){ b.classList.toggle('on',b.dataset.fb===FB.id); });
+  document.querySelectorAll('#controls .fb-adv').forEach(function(b){ b.disabled=fbKind(FB.id)!=='modal'; });
+}
+function advanceFallback(){ if(fbKind(FB.id)==='modal') setFallback(FB.id.replace(/-before$/,'-after')); }
+function fbNoteText(){ return FB.msg||(FB.id?FB_NOTE[FB.id]:''); }
+function setFallback(id){
+  clearT1(); FB.msg='';
+  FB.id=FB_COPY[id]?id:'';
+  if(SCR) SCR.querySelectorAll('.fb-layer').forEach(function(n){ n.remove(); });
+  if(st.consent){ st.consentChoice=''; closeRoomConsent(); }
+  if(SCR&&SCR.querySelector('.leave-ov')) closeLeaveConfirm();
+  var left=SCR&&SCR.querySelector('.left-gym'); if(left) left.remove();
+  var c=FB_COPY[FB.id], k=fbKind(FB.id);
+  if(c){
+    var el=document.createElement('div');
+    if(k==='note'){
+      el.className='mic-pop lv-note fb-note fb-layer';
+      el.setAttribute('role','status');
+      el.innerHTML='<b>'+c.h+'</b>'+c.p;
+      SCR.appendChild(el);
+    } else if(k==='modal'){
+      el.className='leave-ov fb-layer';
+      el.innerHTML='<div class="leave-dlg fb-dlg" role="alertdialog" aria-modal="true" aria-labelledby="fbTtl" aria-describedby="fbBody">'
+        +'<h2 id="fbTtl">'+c.h+'</h2><p id="fbBody">'+c.p+'</p></div>';
+      $('#overlay').appendChild(el);
+      showChrome();
+    } else {
+      el.className='left-gym fb-layer';
+      el.setAttribute('role','status');
+      el.innerHTML='<h2>'+c.h+'</h2><p>'+c.p+'</p>';
+      SCR.appendChild(el);
+    }
+  }
+  syncFbButtons(); note();
+}
+function runT1(outcome){
+  setFallback('');
+  FB.msg=T1_MSG.a; note();
+  FB.timers.push(setTimeout(function(){
+    if(outcome==='retry'){ FB.msg=T1_MSG.retry; note(); return; }
+    FB.msg=T1_MSG.b; note();
+    FB.timers.push(setTimeout(function(){
+      if(outcome==='next'){ FB.msg=T1_MSG.next; note(); return; }
+      setFallback('t1-before');
+    },1600));
+  },1600));
+}
+
 /* =====================================================================
    DOCK + HEADER SYNC
    ===================================================================== */
@@ -1440,7 +1554,8 @@ function note(){
     +' \u00b7 unread: '+st.unread
     +(st.consent?'<br>room consent: <b>open</b>':(st.consentChoice==='yes'?'<br>room consent: <b>yes</b> \u2192 practice room transfer':(st.consentChoice==='no'?'<br>room consent: <b>not now</b> \u2192 waiting return':'')))
     +'<br>self-view: '+(st.selfHidden?'hidden':'shown')+' ('+({tl:'top-left',tr:'top-right',bl:'bottom-left',br:'bottom-right'})[st.selfCorner]+')'+' \u00b7 camera: '+(st.camOff?'off':'on')+' \u00b7 mic: '+(st.micOpen?'open (teacher)':'muted, teacher-controlled')
-    +(stage?('<br>stage '+stage.offsetWidth+'\u00d7'+stage.offsetHeight+' \u00b7 video scale '+f.scale.toFixed(3)+' (fixed for this device)'):'');
+    +(stage?('<br>stage '+stage.offsetWidth+'\u00d7'+stage.offsetHeight+' \u00b7 video scale '+f.scale.toFixed(3)+' (fixed for this device)'):'')
+    +(fbNoteText()?'<br>fallback: <b>'+esc(fbNoteText())+'</b>':'');
 }
 function setSize(s){
   var ph=document.getElementById('phone');
@@ -1453,6 +1568,7 @@ function setSize(s){
 }
 function resetAll(){
   stopCar(); clearTimeout(peekT); hideMicPop(); clearMCConsent();
+  clearT1(); FB.id=''; FB.msg=''; syncFbButtons();
   MSGS=MSGS.slice(0,MSGS_START);
   var qa=st&&st.qa;
   st=freshState(); st.qa=!!qa;
@@ -1504,6 +1620,10 @@ function resetAll(){
   });
   requestAnimationFrame(actRAF);
   window.addEventListener('load',function(){ layout(); drawQA(); note(); });
+  /* review deep link: ?fallback=c1 | c2-before | c2-after | t1-run | t1-before | t1-after | t2-before | t2-after | t3-after | t3-after-transition */
+  var fbq=q.get('fallback');
+  if(fbq==='t1-run') runT1('fail');
+  else if(fbq && FB_COPY[fbq]) setFallback(fbq);
 })();
 </script>
 </body>

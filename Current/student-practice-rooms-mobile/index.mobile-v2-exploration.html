@@ -54,6 +54,7 @@ button{font-family:inherit}
 .hb:hover{border-color:var(--brand-charcoal)}
 .hb.on{background:var(--brand-charcoal);border-color:var(--brand-charcoal);color:#fff}
 .hb.primary{background:var(--brand-yellow);border-color:var(--brand-charcoal)}
+.hb:disabled{opacity:.45;cursor:default;border-color:var(--line-subtle)}
 .tl{display:flex;gap:3px;width:100%;user-select:none}
 .tl-seg{position:relative;min-width:0;cursor:pointer;display:flex;flex-direction:column;gap:6px}
 .tl-bar{height:10px;border-radius:5px;background:#E2DED5;overflow:hidden}
@@ -191,7 +192,7 @@ button{font-family:inherit}
 .room.ctl-hidden .rsub{opacity:0}
 
 /* ---------- the TEACHER INTRODUCTION — a small video card over the shared participant area ---------- */
-.tcard{position:absolute;left:50%;top:calc(50% - 24px);z-index:7;width:var(--tc-w);aspect-ratio:4 / 5;margin-left:calc(var(--tc-w) / -2);
+.tcard{position:absolute;left:50%;top:calc(50% - 24px - var(--seam-up, 0px));z-index:7;width:var(--tc-w);aspect-ratio:4 / 5;margin-left:calc(var(--tc-w) / -2);
   border-radius:20px;overflow:hidden;background:#2f2a27;display:none;pointer-events:none;
   border:1.5px solid rgba(247,246,239,.6);
   box-shadow:0 18px 44px rgba(20,16,14,.48),0 0 0 6px rgba(247,246,239,.07);
@@ -199,7 +200,7 @@ button{font-family:inherit}
 .room.is-intro .tcard{display:block}
 /* The exercise name leads the introduction, above the teacher's card. On the fold it is drawn
    up into its place in the header capsule. JS drives the flight from the resting position. */
-.tctitle{position:absolute;left:0;right:0;bottom:calc(50% + 24px + var(--tc-w) * .625 + 14px);z-index:7;
+.tctitle{position:absolute;left:0;right:0;bottom:calc(50% + 24px + var(--tc-w) * .625 + 14px + var(--seam-up, 0px));z-index:7;
   display:none;justify-content:center;pointer-events:none}
 .room.is-intro .tctitle{display:flex}
 .tctitle span{display:inline-block;font-family:var(--font-brand);font-weight:400;font-style:normal;font-size:36px;line-height:1.05;
@@ -496,6 +497,24 @@ button{font-family:inherit}
 .phone.rm .rname,.phone.rm .rclock{transition:opacity .12s linear}
 .phone.rm .dock{transition:opacity .12s linear}
 .phone.rm .room.ctl-hidden .dock,.phone.rm .room.is-done .dock{transform:translateX(-50%)}
+
+/* Fallback review states (C1, C2, T1): the Instructions card as a notice, the bottom sheet without buttons, the Time's-up cover.
+   C1 sits in its own slot in the room column, directly above the controls; the room reserves the
+   controls' height below it, so both videos shrink to make space instead of being covered. */
+.room.has-fb-note{padding-bottom:calc(var(--dock-b) + var(--dock-h) + 12px)}
+.icard.fb-note{position:relative;left:auto;right:auto;top:auto;z-index:11;flex:none;margin:0 6px;padding:7px 12px;pointer-events:none}
+.icard.fb-note h4{font-size:14px;font-weight:700;white-space:nowrap}
+.icard.fb-note h4::before{content:"";display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:var(--brand-yellow);vertical-align:1px}
+.icard.fb-note p{margin:4px 0 0;font-size:13px;font-weight:600;line-height:1.35;color:rgba(247,246,239,.92)}
+.icard.fb-note .fb-s{display:none}
+@container room (max-height:700px){
+  .icard.fb-note{display:flex;align-items:baseline;gap:8px;padding:8px 12px}
+  .icard.fb-note p{margin:0;white-space:nowrap}
+  .icard.fb-note .fb-l{display:none}
+  .icard.fb-note .fb-s{display:inline}
+}
+.sheet.fb-dlg{padding-top:24px}
+.sheet.fb-dlg p{margin-bottom:0}
 </style>
 <link rel="stylesheet" href="../shared/circuit-stickers.css">
 </head>
@@ -586,11 +605,47 @@ button{font-family:inherit}
           <button class="hb" onclick="setRoom(108)">Reset room clock (1:48)</button>
         </div>
       </div>
+      <div>
+        <div class="grp-t">Fallback · connection (one student)</div>
+        <div class="row">
+          <button class="hb fb" data-fb="c1" onclick="setFallback('c1')">C1 · Connection warning</button>
+          <button class="hb fb" data-fb="c2-before" onclick="setFallback('c2-before')">C2 · Before exit</button>
+          <button class="hb fb" data-fb="c2-after" onclick="setFallback('c2-after')">C2 · After exit</button>
+          <button class="hb fb-adv" onclick="advanceFallback()" disabled title="Review only: moves the before-exit preview (C2 or T1) to its after-exit preview. Not a student-facing button; exit timing is undecided.">Debug · advance to after exit</button>
+          <button class="hb" onclick="setFallback('')">Clear fallback</button>
+        </div>
+      </div>
+      <div>
+        <div class="grp-t">Fallback · technical, whole session (shown in this room)</div>
+        <div class="row">
+          <button class="hb fb" data-fb="t1-before" onclick="setFallback('t1-before')">T1 · Session close</button>
+          <button class="hb fb" data-fb="t1-after" onclick="setFallback('t1-after')">T1 · After close</button>
+        </div>
+      </div>
+      <div>
+        <div class="grp-t">T3 · technical return (one student)</div>
+        <div class="row">
+          <button class="hb" onclick="location.href='../student-transition-screens-mobile/index.html?screen=practice-return-tech'">T3 · Return in progress &#8599;</button>
+          <button class="hb" onclick="location.href='../student-main-classroom-mobile/index.mobile-v2-exploration.html?fallback=t3-after'">T3 · After arrival &#8599;</button>
+        </div>
+      </div>
       <div class="readout" id="readout"></div>
     </div>
   </div>
 
   <div class="notes">
+    <div class="note">
+      <h3>Fallback review states — C1 · C2 · T1 here, T3 linked (review only, not approved behavior)</h3>
+      <ul>
+        <li><b>C1 · Connection warning.</b> The Instructions card style with a yellow dot. It appears at once, in one fixed slot directly above the controls: the room reserves that slot plus the controls' height, so both videos shrink (portraits rescale once) instead of anything being covered. It stays clear of both faces, the strip, the teacher card, the Instructions card and the controls, also while the controls are showing. On 390×844 it uses the draft copy. On 375×667 it uses one proposed line: <i>Connection unstable · Check your internet.</i> Taps pass through it; the exercise, clocks and controls keep running.</li>
+        <li><b>C2 · Before exit.</b> The bottom sheet and scrim, with no buttons and no grab handle. It cannot be dismissed and does not advance on its own. <i>Debug · advance to after exit</i> in the panel moves the preview on; it is not a student-facing button.</li>
+        <li><b>C2 · After exit.</b> The Time's-up cover with placeholder past-tense copy. Not "You've left Gym", not the Ending recap.</li>
+        <li><b>T1 · Session close.</b> T1 closes the whole session, so a student in a Practice Room sees it in the room, over the exercise, together with their partner; nobody is routed through the Main Room first. Same bottom sheet as C2 with the T1 draft copy, then the Time's-up cover with placeholder past-tense copy. While T1 is shown, the exercise and the room clock stop, so nothing moves on to Completion or Time's up behind it; they continue after Clear fallback. Whether T1 can start during Practice Rooms is not decided.</li>
+        <li><b>T3.</b> The in-progress return is in the mobile transition screens (<code>?screen=practice-return-tech</code> for a failure during the activity, <code>practice-return-tech-transition</code> during a transition); the after-arrival notice is in the mobile Main Room (<code>?fallback=t3-after</code> or <code>t3-after-transition</code>).</li>
+        <li><b>Deep links:</b> <code>?fallback=c1</code> · <code>c2-before</code> · <code>c2-after</code> · <code>t1-before</code> · <code>t1-after</code>.</li>
+        <li><b>Open decisions:</b> C1 format, duration and dismissal; the short C1 line; the C1/C2 threshold; whether C2 shows a message before the exit; exit timing; buttons and destination after C2 and T1; rejoin; what the partner sees when this student drops; whether T1 can start during Practice Rooms and whether its "video playback" wording fits there.</li>
+      </ul>
+    </div>
     <div class="note">
       <h3>Three moments</h3>
       <ul>
@@ -759,11 +814,20 @@ function buildRoom(){
 /* Portraits keep ONE scale for the whole session: the scale that fills the largest
    window either person ever gets (half the area during the introduction, or the
    speaker's share once the strip is open). Windows crop from the bottom, never a head. */
-var BAND_H=96;
+var BAND_H=96, SEAM_UP=0;
 function layoutImages(){
   var room=$('room'), a=$('tTop'), b=$('tBot');
   BAND_H=parseFloat(getComputedStyle(room).getPropertyValue('--band-h'))||96;
-  var H=room.clientHeight-16, w=a.offsetWidth;
+  /* space reserved below the videos (the C1 slot) moves the seam between them up by half of it;
+     the teacher card and the exercise name follow the seam, but the name stays 8px under the header capsule */
+  var cs=getComputedStyle(room), slot=room.querySelector(':scope > .fb-note');
+  var reserved=parseFloat(cs.paddingBottom)-parseFloat(cs.paddingTop)+(slot?slot.offsetHeight+8:0);
+  var cap=$('rexBtn'), capB=cap?cap.offsetHeight:0;
+  while(cap&&cap!==room){ capB+=cap.offsetTop; cap=cap.offsetParent; }
+  var titleTop=room.clientHeight/2-38-(parseFloat(cs.getPropertyValue('--tc-w'))||150)*.625-parseFloat(getComputedStyle($('tctitle')).fontSize)*1.05;
+  SEAM_UP=Math.max(0, Math.min(reserved/2, cap===room?titleTop-capB-8:reserved/2));
+  room.style.setProperty('--seam-up', SEAM_UP.toFixed(1)+'px');
+  var H=room.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-(slot?slot.offsetHeight+8:0), w=a.offsetWidth;
   var open=H-BAND_H-16, closed=H-8;
   var win=Math.max(closed/2, open*SPLIT);
   var sc=Math.max(win/IMG_H, w/IMG_W);
@@ -1021,7 +1085,7 @@ function paintArc(ballU, fillU, ballO, fillO, fillFrom){
 function suckTarget(){
   var room=$('room'), rr=room.getBoundingClientRect(), b=$('rexBtn').querySelector('.rex-i').getBoundingClientRect();
   var z=(rr.width/room.offsetWidth)||1;
-  return [(b.left+b.width/2-rr.left)/z-room.clientWidth/2, (b.top+b.height/2-rr.top)/z-(room.clientHeight/2-24)];
+  return [(b.left+b.width/2-rr.left)/z-room.clientWidth/2, (b.top+b.height/2-rr.top)/z-(room.clientHeight/2-24-SEAM_UP)];
 }
 /* the exercise name's flight from its resting place above the card to its slot in the capsule:
    [dx, dy, scale], for a transform with its origin at the title's top-left */
@@ -1169,7 +1233,8 @@ function loop(now){
   var raw=Math.min(0.1,(now-lastT)/1000); lastT=now;
   var dt=raw*S.speed;
   S.ui+=raw;
-  if(!S.paused){
+  /* T1 closes the whole session: the exercise and the room clock stop behind its message */
+  if(!S.paused && !/^t1-/.test(FB.id)){
     if(S.t<TOTAL) S.t=Math.min(TOTAL,S.t+dt);
     if(S.room>0) S.room=Math.max(0,S.room-dt);
   }
@@ -1294,6 +1359,51 @@ function closeSheet(){ S.sheet=''; var el=$('sheet'); el.classList.remove('open'
 function debugLeave(){ if(S.sheet==='leave') closeSheet(); else openSheet('leave'); }
 function debugLate(){ if(S.sheet==='late') closeSheet(); else openSheet('late'); }
 function sheetExit(msg){ closeSheet(); note('Prototype only: '+msg+' (not built in this exploration).'); }
+/* ---------- fallback review states (C1, C2, T1) ----------
+   Copy is draft: C1, C2-before and T1-before come from Gym Fallback Flows (07 Dec 2026); the short C1
+   line (s, a) is proposed copy for short screens; the "-after" copy is placeholder past tense.
+   Simulated only - no media recovery, no failure detection. Exit timing, buttons, destination and
+   rejoin are undecided, so exit sheets have no buttons, cannot be dismissed, and do not advance on
+   their own. T1 closes the whole session, so it is shown here in the room, not via the Main Room.
+   T3 previews live in the transition screens and the Main Room. */
+var FB_COPY={
+  'c1':{h:'Your connection is unstable',p:'Your internet connection is affecting video playback. Please check your connection.',s:'Connection unstable',a:'Check your internet.'},
+  'c2-before':{h:'Connection too unstable to continue',p:'Your connection is too unstable to continue. You\u2019ll be disconnected from this Gym session.'},
+  'c2-after':{h:'You\u2019ve been disconnected',p:'Your connection was too unstable to continue this Gym session.'},
+  't1-before':{h:'This Gym session can\u2019t continue',p:'We couldn\u2019t restore video playback. This session will now close because of a technical issue.'},
+  't1-after':{h:'This Gym session has closed',p:'We couldn\u2019t restore video playback, so the session closed because of a technical issue.'}
+};
+var FB_NOTE={
+  'c1':'C1 connection warning (draft copy; the short-screen line is proposed copy). One student, non-blocking; the exercise, both clocks and the controls keep running. Shown at once in a slot reserved directly above the controls; both videos shrink to make room. Open: format, duration, dismissal, C1/C2 threshold.',
+  'c2-before':'C2 before exit (draft copy, future tense). One student. No buttons, no auto-advance. Open: show C2 at all, timing, buttons, what the partner sees.',
+  'c2-after':'C2 after exit (placeholder past tense, not in the doc). This student only. Open: buttons, destination, rejoin.',
+  't1-before':'T1 session close (draft copy), shown in the Practice Room: the whole session closes, so both partners see it where they are; nobody is sent to the Main Room first. Only after both silent video attempts failed. Open: whether T1 can start during Practice Rooms, wording ("video playback" refers to the session video), button, destination, acknowledgement, rejoin.',
+  't1-after':'T1 after close (placeholder past tense). The session closed for everyone. Not the Ending recap. Open: destination, rejoin.'
+};
+var FB={id:''};
+function setFallback(id){
+  FB.id=FB_COPY[id]?id:'';
+  document.querySelectorAll('#room > .fb-layer').forEach(function(n){ n.remove(); });
+  if(S.sheet) closeSheet();
+  var c=FB_COPY[FB.id], room=$('room');
+  room.classList.toggle('has-fb-note', FB.id==='c1');
+  if(c){
+    if(FB.id==='c1'){
+      room.insertAdjacentHTML('beforeend','<div class="icard open fb-note fb-layer" role="status"><h4><span class="fb-l">'+c.h+'</span><span class="fb-s">'+c.s+'</span></h4><p><span class="fb-l">'+c.p+'</span><span class="fb-s">'+c.a+'</span></p></div>');
+    } else if(/-before$/.test(FB.id)){
+      room.insertAdjacentHTML('beforeend','<div class="scrim open fb-layer"></div>'
+        +'<div class="sheet open fb-dlg fb-layer" role="alertdialog" aria-modal="true" aria-labelledby="fbTtl" aria-describedby="fbBody"><h4 id="fbTtl">'+c.h+'</h4><p id="fbBody">'+c.p+'</p></div>');
+      showControls();
+    } else {
+      room.insertAdjacentHTML('beforeend','<div class="timesup open fb-layer" role="status"><h4>'+c.h+'</h4><p>'+c.p+'</p></div>');
+    }
+  }
+  layoutImages();
+  document.querySelectorAll('.panel .fb').forEach(function(b){ b.classList.toggle('on',b.dataset.fb===FB.id); });
+  document.querySelectorAll('.panel .fb-adv').forEach(function(b){ b.disabled=!/-before$/.test(FB.id); });
+}
+function advanceFallback(){ if(/-before$/.test(FB.id)) setFallback(FB.id.replace(/-before$/,'-after')); }
+
 /* Leave and report hands off to the Report screen in the transition prototype. */
 function goReport(){ location.href='../student-transition-screens-mobile/index.html?screen=report'; }
 function dkMore(){
@@ -1396,7 +1506,8 @@ function paintReadout(p,rem){
     +pic
     +(S.paused?' &nbsp;|&nbsp; <b>paused</b>':'')
     +(reduced()?' &nbsp;|&nbsp; reduced motion':'')
-    +(noteMsg?'<br>'+noteMsg:'');
+    +(noteMsg?'<br>'+noteMsg:'')
+    +(FB.id?'<br>Fallback: <b>'+FB_NOTE[FB.id]+'</b>':'');
   var el=$('readout'); if(el.innerHTML!==html) el.innerHTML=html;
 }
 function jumpTo(i,offset){
@@ -1478,6 +1589,8 @@ setSpeed(1);
 syncReduced();
 showControls();
 window.addEventListener('load', layoutImages);
+/* review deep link: ?fallback=c1 | c2-before | c2-after | t1-before | t1-after */
+(function(){ var f=new URLSearchParams(location.search).get('fallback'); if(FB_COPY[f]) setFallback(f); })();
 requestAnimationFrame(loop);
 </script>
 </body>

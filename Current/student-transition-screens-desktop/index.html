@@ -2424,6 +2424,14 @@ body.present .mode-btn:hover{opacity:1}
       <button class="sc" data-sc="practice-return">Returning to Main Room</button>
       <button type="button" class="soft-control" onclick="toggleSoftLoading()">Slow or stuck load</button>
     </div>
+    <div class="row">
+      <span class="grp-lbl">Fallback · T3 technical return (one student)</span>
+      <button class="sc" data-sc="practice-return-tech">T3 · Returning — failed during activity</button>
+      <button type="button" onclick="location.href='../student-main-classroom-desktop/Mainclassroom-%20Student%20view-playground.html?mode=debug&amp;fallback=t3-after'">After arrival &#8599;</button>
+      <span class="sep"></span>
+      <button class="sc" data-sc="practice-return-tech-transition">T3 · Returning — failed during transition</button>
+      <button type="button" onclick="location.href='../student-main-classroom-desktop/Mainclassroom-%20Student%20view-playground.html?mode=debug&amp;fallback=t3-after-transition'">After arrival &#8599;</button>
+    </div>
     <div class="row" id="setReviewRow">
       <span class="grp-lbl">Set transitions · over Main Room</span>
       <button class="sc" data-sc="set-1">1st Set</button>
@@ -2544,6 +2552,8 @@ var NOTES={
   'practice-wait-declined':'WAITING RETURN — did not enter. Uses the shared canonical holding layout.',
   'practice-wait-left':'WAITING RETURN — left early. Uses the same canonical holding layout with a distinct internal reason.',
   'practice-return':'RETURNING — full spatial transition from Practice Rooms back to Main Room.',
+  'practice-return-tech':'T3 FALLBACK · RETURNING, FAILED DURING A PRACTICE ROOM ACTIVITY (review only, draft copy) — the Returning layout with neutral copy for a technical return. This student only; the session stays open. Open: whether this screen is shown at all, wording, how long it holds, and what happens if the return fails.',
+  'practice-return-tech-transition':'T3 FALLBACK · RETURNING, FAILED DURING A TRANSITION (review only, placeholder copy) — the move into or out of a practice room failed, so the student goes back to the main room. Same layout; the session stays open. Open: whether this screen is shown at all, wording, how long it holds, and what happens if the return fails.',
   'set-1':'1ST SET — review only, over the desktop Main Room. The ball drops onto the “s”, then rebounds into the paddles. Not wired into the live session flow.',
   'set-2':'2ND SET — review only. Enters from outside the left edge, hits the right edge of the room, hits the left edge, then lobs into the paddles. Launch is quicker on the wider room so the flight stays about the same length.',
   'set-3':'3RD SET — review only. Thrown in from outside the right edge, passed twice, and caught in the mark. Not wired into the live session flow.'
@@ -3472,6 +3482,15 @@ function screenPracticeReturn(){
     +'<p class="practice-support">Heading back to the main room...</p>'
     +'</main>';
 }
+/* T3 technical return: draft copy for review; "Great set." would be inaccurate after a failure. */
+function screenPracticeReturnTech(duringTransition){
+  return '<main class="practice-transition is-return" aria-labelledby="practice-return-title">'
+    +lockupWelcome()
+    +roomPaddles()
+    +'<h2 id="practice-return-title">Returning to the main room</h2>'
+    +'<p class="practice-support">'+(duringTransition?'A technical issue interrupted the move between rooms.':'A technical issue interrupted this activity.')+'</p>'
+    +'</main>';
+}
 function softLoadingOverlay(){
   if(!ST.softLoading) return '';
   return '<div class="soft-loading-overlay" role="status" aria-label="Loading">'
@@ -4226,7 +4245,7 @@ function seedFor(scene){
     }
   }
   if(scene==='arrive'){ ST.clockOn=false; }
-  if(scene==='practice-going'||scene==='practice-return'){ ST.clockOn=false; ST.practiceWaitReason=''; }
+  if(scene==='practice-going'||scene==='practice-return'||scene==='practice-return-tech'||scene==='practice-return-tech-transition'){ ST.clockOn=false; ST.practiceWaitReason=''; }
   if(scene==='practice-wait-declined'){
     ST.left=5*60; ST.clockOn=true; ST.practiceWaitReason='declined-timeout';
   }
@@ -4810,6 +4829,8 @@ function render(){
   else if(scene==='practice-going') html=screenPracticeGoing();
   else if(scene==='practice-wait-declined'||scene==='practice-wait-left') html=screenPracticeWaiting();
   else if(scene==='practice-return') html=screenPracticeReturn();
+  else if(scene==='practice-return-tech') html=screenPracticeReturnTech(false);
+  else if(scene==='practice-return-tech-transition') html=screenPracticeReturnTech(true);
   else if(isSetScene(scene)) html=screenSet(scene);
   else html=screenWelcome(false);
 

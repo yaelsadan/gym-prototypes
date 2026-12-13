@@ -3334,6 +3334,14 @@ body.present #frame .mr-v3 .mr-aid .car-cue,
 @keyframes leaveDlgIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){ #frame > .leave-ov,#frame .leave-ov .invite.milky.leave-dlg{animation:none} }
 
+/* Fallback review states (C1–T3): the mic-pop notice, the leave decision card and the left-Gym cover, with draft copy. */
+#frame > .mic-pop.fb-note{max-width:440px;text-align:left;font-weight:500;line-height:1.45}
+#frame > .mic-pop.fb-note b{display:block;font-weight:700;margin-bottom:2px}
+#frame > .mic-pop.fb-note b::before{content:"";display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:var(--brand-yellow);vertical-align:1px}
+.controls button.fb-adv:disabled{opacity:.45;cursor:default}
+#frame > .fb-layer.is-settled,
+#frame > .fb-layer.is-settled .invite.milky.leave-dlg{animation:none}
+
 /* popups keep their existing size over the whole room */
 #frame .mr-v3 > .mr-over{
   position:absolute;left:0;top:0;z-index:40;
@@ -3737,12 +3745,64 @@ body.present #frame .mr-v3 .mr-aid .car-cue,
       <button class="rvn" data-copy="2" onclick="setReviewCopy(2)" title="A quick reminder!">2</button>
       <button class="rvn" data-copy="3" onclick="setReviewCopy(3)" title="Recap time!">3</button>
     </div>
+    <div class="row">
+      <span class="grp-lbl">Fallback · connection (one student)</span>
+      <button class="fb" data-fb="c1" onclick="setFallback('c1')">C1 · Connection warning</button>
+      <button class="fb" data-fb="c2-before" onclick="setFallback('c2-before')">C2 · Before exit</button>
+      <button class="fb" data-fb="c2-after" onclick="setFallback('c2-after')">C2 · After exit</button>
+      <span class="sep"></span>
+      <span class="grp-lbl">Fallback · technical, one student</span>
+      <button class="fb" data-fb="t2-before" onclick="setFallback('t2-before')">T2 · Before exit</button>
+      <button class="fb" data-fb="t2-after" onclick="setFallback('t2-after')">T2 · After exit</button>
+      <button class="fb" data-fb="t3-after" onclick="setFallback('t3-after')">T3 · After return — failed during activity</button>
+      <button class="fb" data-fb="t3-after-transition" onclick="setFallback('t3-after-transition')">T3 · After return — failed during transition</button>
+    </div>
+    <div class="row">
+      <span class="grp-lbl">Fallback · technical, whole session</span>
+      <button onclick="runT1('fail')">T1 · Run silent recovery (both attempts fail)</button>
+      <button onclick="runT1('retry')">T1 · Recovers on retry</button>
+      <button onclick="runT1('next')">T1 · Recovers on next video</button>
+      <button class="fb" data-fb="t1-before" onclick="setFallback('t1-before')">T1 · Session close</button>
+      <button class="fb" data-fb="t1-after" onclick="setFallback('t1-after')">T1 · After close</button>
+      <span class="sep"></span>
+      <button class="fb-adv" onclick="advanceFallback()" disabled title="Review only: moves the current before-exit preview (C2, T1 or T2) to its after-exit preview. Not a student-facing button; exit timing is undecided.">Debug · advance to after exit</button>
+      <button onclick="setFallback('')">Clear fallback</button>
+    </div>
   </div>
   <div class="state-note" id="note"></div>
 
   <div class="frame-wrap"><div class="frame w-wide" id="frame"></div></div>
 
   <div class="notes">
+    <div class="note-card">
+      <h3>Fallback review states &mdash; C1 &middot; C2 &middot; T1 &middot; T2 &middot; T3 (review only, not approved behavior)</h3>
+      <div class="two">
+        <div>
+          <h4>What is shown, and what it reuses</h4>
+          <ul>
+            <li><b>C1 &middot; connection warning</b> &mdash; one student, non-blocking. Reuses the <em>mic-pop</em> notice (title line + body, yellow dot). The room, rail, chat and controls stay usable.</li>
+            <li><b>C2 / T2 &middot; before exit</b> &mdash; one student. Reuses the <em>Leave Gym</em> milky decision card, with <b>no buttons</b>. <b>T1 &middot; session close</b> uses the same card for everyone, and only after the two silent video attempts failed (<em>T1 &middot; Run silent recovery</em> narrates both attempts in the note line; nothing is shown in the room while they run).</li>
+            <li><b>After exit / after close</b> &mdash; reuses the charcoal <em>left-Gym</em> cover with technical wording. It never says &ldquo;You&rsquo;ve left Gym&rdquo; and it is not the Ending recap.</li>
+            <li><b>T3 &middot; after return</b> &mdash; the student is back in the live Main Room with their session open; a non-blocking notice says why, and the controls stay usable. Two variants: <em>failed during activity</em> (&ldquo;A technical issue interrupted your practice room activity.&rdquo;) and <em>failed during transition</em> (&ldquo;A technical issue interrupted the move between rooms.&rdquo;). The in-progress return lives in <em>student-transition-screens-desktop</em>. The normal successful return keeps &ldquo;Great set.&rdquo;</li>
+            <li><b>Debug &middot; advance to after exit</b> &mdash; a review control outside the frame that moves C2, T1 or T2 from the before-exit card to the after-exit cover. It is not a student-facing button and does not imply an exit delay.</li>
+            <li><b>Copy:</b> C1 and every &ldquo;before&rdquo; message are the document&rsquo;s draft copy, written in the future tense. Every &ldquo;after&rdquo; message and the T3 notice are <b>placeholder past-tense counterparts</b> written for this review and need a copy pass.</li>
+            <li>Deep links: <code>?mode=debug&amp;fallback=c1</code> &middot; <code>c2-before</code> &middot; <code>c2-after</code> &middot; <code>t1-run</code> &middot; <code>t1-before</code> &middot; <code>t1-after</code> &middot; <code>t2-before</code> &middot; <code>t2-after</code> &middot; <code>t3-after</code> &middot; <code>t3-after-transition</code>.</li>
+          </ul>
+        </div>
+        <div>
+          <h4>Open decisions &mdash; deliberately not assumed</h4>
+          <ul>
+            <li><b>Thresholds:</b> when lower quality turns into C1, and C1 into C2. Engineering owns the numbers.</li>
+            <li><b>C1:</b> display format, how long the notice stays, whether it can be dismissed.</li>
+            <li><b>C2:</b> whether it is shown at all; exit timing; buttons; destination; rejoin.</li>
+            <li><b>T1:</b> retry limits, timeouts and failure classification (the 1.6s steps here are prototype pacing only); session-wide scope to confirm; button label; destination; whether closure waits for acknowledgement; rejoin.</li>
+            <li><b>T2:</b> timing, buttons, destination, rejoin and support actions after an individual close.</li>
+            <li><b>T3:</b> notice vs. popup with a button; timing; wording before vs. after the move; what happens if returning to the Main Room fails.</li>
+            <li><b>Unresolved for every exit flow:</b> exit timing, buttons, destinations and rejoin. No exit message advances on its own and none has buttons; only the debug control above steps from &ldquo;before&rdquo; to &ldquo;after&rdquo;.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
     <div class="note-card">
       <h3>v8 &mdash; header title + Carousel placeholder slot</h3>
       <ul>
@@ -4813,6 +4873,93 @@ function showLeaveReportNote(){
   clearTimeout(micPopT);
   micPopT=setTimeout(function(){ if(p.parentNode) p.parentNode.removeChild(p); },2800);
 }
+/* ===== Fallback review states (C1 · C2 · T1 · T2 · T3) =====
+   Copy is draft: "-before" and C1 come from Gym Fallback Flows (07 Dec 2026); "-after" and T3 are
+   placeholder past-tense counterparts. Simulated only - no media recovery, no failure detection.
+   Exit timing, buttons, destinations and rejoin are undecided, so exit messages carry no buttons
+   and nothing advances on its own; only the debug control outside the frame moves before to after. */
+var FB_COPY={
+  'c1':{h:'Your connection is unstable',p:'Your internet connection is affecting video playback. Please check your connection.'},
+  'c2-before':{h:'Connection too unstable to continue',p:'Your connection is too unstable to continue. You\u2019ll be disconnected from this Gym session.'},
+  'c2-after':{h:'You\u2019ve been disconnected',p:'Your connection was too unstable to continue this Gym session.'},
+  't1-before':{h:'This Gym session can\u2019t continue',p:'We couldn\u2019t restore video playback. This session will now close because of a technical issue.'},
+  't1-after':{h:'This Gym session has closed',p:'We couldn\u2019t restore video playback, so the session closed because of a technical issue.'},
+  't2-before':{h:'Your Gym session can\u2019t continue',p:'A technical issue is preventing you from continuing. Your session will now close.'},
+  't2-after':{h:'Your Gym session has closed',p:'A technical issue prevented you from continuing.'},
+  't3-after':{h:'You\u2019re back in the main room',p:'A technical issue interrupted your practice room activity.'},
+  't3-after-transition':{h:'You\u2019re back in the main room',p:'A technical issue interrupted the move between rooms.'}
+};
+var FB_NOTE={
+  'c1':'C1 \u00b7 CONNECTION WARNING (draft copy) - one student. Non-blocking notice over the live room; the session stays usable. Assumed to follow a silent drop to lower video quality. OPEN: display format, how long it stays, dismissal, and the threshold between C1 and C2.',
+  'c2-before':'C2 \u00b7 BEFORE EXIT (draft copy, future tense) - one student, any live room. No buttons and no auto-advance. OPEN: whether C2 is shown at all, exit timing, buttons. Next: "C2 \u00b7 After exit".',
+  'c2-after':'C2 \u00b7 AFTER EXIT (placeholder past-tense copy, not in the doc) - this student only; everyone else continues. OPEN: buttons, destination, whether the student can rejoin.',
+  't1-before':'T1 \u00b7 SESSION CLOSE (draft copy) - everyone. Shown only after both silent attempts failed (retry the current video, then try the next video). OPEN: button label, exit destination, whether closure waits for acknowledgement, rejoin, confirm the session-wide scope.',
+  't1-after':'T1 \u00b7 AFTER CLOSE (placeholder past-tense copy) - the session closed for everyone. Deliberately not the Ending recap. OPEN: destination and rejoin.',
+  't2-before':'T2 \u00b7 BEFORE EXIT (draft copy, future tense) - one student in the Main Room; other students continue. No buttons and no auto-advance. OPEN: timing, buttons, destination. Next: "T2 \u00b7 After exit".',
+  't2-after':'T2 \u00b7 AFTER EXIT (placeholder past-tense copy) - this student only. OPEN: buttons, destination, rejoin, support action.',
+  't3-after':'T3 \u00b7 AFTER RETURN, FAILED DURING A PRACTICE ROOM ACTIVITY (placeholder past-tense copy, review only) - the student is back in the live Main Room and their session stayed open. Non-blocking notice; the controls stay usable. OPEN: notice vs. popup with a button, timing, what happens if the return fails. In-progress return: student-transition-screens-desktop \u2192 "T3 \u00b7 Return in progress".',
+  't3-after-transition':'T3 \u00b7 AFTER RETURN, FAILED DURING A TRANSITION (placeholder past-tense copy, review only) - the move into or out of a practice room failed; the student is back in the live Main Room and their session stayed open. OPEN: notice vs. popup, timing, what happens if the return fails.'
+};
+var T1_MSG={
+  a:'T1 \u00b7 SILENT RECOVERY 1 of 2 - retrying the current video. Nothing is shown to students. (Prototype pacing only; retry limits and timeouts are undefined.)',
+  b:'T1 \u00b7 SILENT RECOVERY 2 of 2 - the retry failed, trying the next video. Nothing is shown to students.',
+  retry:'T1 \u00b7 RECOVERED on the retry - the session continues and students see nothing.',
+  next:'T1 \u00b7 RECOVERED on the next video - the session continues and students see nothing.'
+};
+var FB={id:'',shown:'',msg:'',timers:[]};
+function fbKind(id){
+  if(id==='c1'||/^t3-after/.test(id)) return 'note';
+  if(/-before$/.test(id)) return 'modal';
+  if(/-after$/.test(id)) return 'cover';
+  return '';
+}
+function clearT1(){ FB.timers.forEach(clearTimeout); FB.timers=[]; }
+function syncFbButtons(){
+  document.querySelectorAll('.controls .fb').forEach(function(b){ b.classList.toggle('on',b.dataset.fb===FB.id); });
+  document.querySelectorAll('.controls .fb-adv').forEach(function(b){ b.disabled=fbKind(FB.id)!=='modal'; });
+}
+function advanceFallback(){ if(fbKind(FB.id)==='modal') setFallback(FB.id.replace(/-before$/,'-after')); }
+function setFallback(id){
+  clearT1(); FB.msg='';
+  FB.id=FB_COPY[id]?id:'';
+  var lo=document.querySelector('#frame .leave-ov:not(.fb-ov)'); if(lo) lo.remove();
+  syncFbButtons();
+  if(fbKind(FB.id)==='cover'){ setScene('fbexit'); return; }
+  var live=(ST.scene==='default'||ST.scene==='activity'||ST.scene==='roomconsent');
+  if(!live) setScene('default'); else render();
+}
+function runT1(outcome){
+  setFallback('');
+  FB.msg=T1_MSG.a; updateNote();
+  FB.timers.push(setTimeout(function(){
+    if(outcome==='retry'){ FB.msg=T1_MSG.retry; updateNote(); return; }
+    FB.msg=T1_MSG.b; updateNote();
+    FB.timers.push(setTimeout(function(){
+      if(outcome==='next'){ FB.msg=T1_MSG.next; updateNote(); return; }
+      setFallback('t1-before');
+    },1600));
+  },1600));
+}
+function applyFallback(f){
+  f.querySelectorAll(':scope > .fb-layer').forEach(function(n){ n.remove(); });
+  var kind=fbKind(FB.id), c=FB_COPY[FB.id];
+  if(!c||kind==='cover'){ FB.shown=FB.id; return; }
+  var el=document.createElement('div');
+  if(kind==='note'){
+    el.className='mic-pop fb-note fb-layer';
+    el.setAttribute('role','status');
+    el.innerHTML='<b>'+c.h+'</b>'+c.p;
+  } else {
+    el.className='invite-overlay leave-ov fb-ov fb-layer';
+    el.innerHTML='<div class="invite milky leave-dlg" role="alertdialog" aria-modal="true" aria-labelledby="fbTtl" aria-describedby="fbBody">'
+      +'<h4 id="fbTtl">'+c.h+'</h4><p id="fbBody">'+c.p+'</p></div>';
+  }
+  if(FB.shown===FB.id) el.classList.add('is-settled');
+  FB.shown=FB.id;
+  f.appendChild(el);
+}
+function fbNoteText(){ return FB.msg||(FB.id?FB_NOTE[FB.id]:''); }
+
 var micPopT=null;
 function micInfo(){ var f=document.getElementById('frame'); if(!f)return; var old=f.querySelector('.mic-pop'); if(old&&old.parentNode)old.parentNode.removeChild(old); var p=document.createElement('div'); p.className='mic-pop'; p.textContent=MIC_LOCKED_COPY; f.appendChild(p); clearTimeout(micPopT); micPopT=setTimeout(function(){ if(p&&p.parentNode)p.parentNode.removeChild(p); },2800); }
 /* Room Consent (A) \u2014 the ONE decision UI: agree to camera/mic + join a room.
@@ -4938,7 +5085,7 @@ function render(){
   var showStudentRec=(scene==='demonstrate'&&ST.chosen==='you');
   /* (v9) the Practice Room Transfer and the waiting-return screen are full-screen takeovers -
      no topbar / session timer / scrims underneath. Every other scene keeps the Main Room chrome. */
-  var takeover=(scene==='transition'||scene==='waitreturn'||scene==='left');
+  var takeover=(scene==='transition'||scene==='waitreturn'||scene==='left'||scene==='fbexit');
   var top=takeover?'':topbar(showStudentRec);
   var dock='', over='';
   var inner='';
@@ -4952,6 +5099,9 @@ function render(){
 
   if(scene==='left'){
     inner+='<div class="left-gym" role="status"><h2>You\u2019ve left Gym</h2>'+(ST.teamTold?'<p>The team has been told.</p>':'')+'</div>';
+  } else if(scene==='fbexit'){
+    var fc=FB_COPY[FB.id]||FB_COPY['t2-after'];
+    inner+='<div class="left-gym" role="status"><h2>'+fc.h+'</h2><p>'+fc.p+'</p></div>';
   } else if(scene==='dialogue'){
     var rightName=sel?'You':'Dana';
     inner+='<div class="demo-stage"><div class="demo-split">'
@@ -5024,14 +5174,14 @@ function render(){
   var carSeam=(scene==='demonstrate'||scene==='dialogue'||scene==='grandma');   /* split view -> center seam */
   if(ST.carousel && onChest) inner+='<div class="mr-aid mr-aid-car">'+carouselCard(false,false)+'</div>';
   else if(ST.carousel && carScenes) inner+=carouselCard(carSeam,(scene==='activity'||!!ST.demoTimer));
-  if(scene!=='left') inner+=buildEphDockHtml();
+  if(scene!=='left'&&scene!=='fbexit') inner+=buildEphDockHtml();
   /* (v9) Practice Room Transfer AND waiting-return are TRUE full-screen takeovers: the right
      rail must not sit beside them. The room is a 2-col grid (stage 1fr / rail auto); dropping
      the rail column lets the stage - and the full-screen state inside it - span the whole frame. */
   var showRight = (scene!=='transition' && scene!=='waitreturn');
   var oldIn=f.querySelector('.mr-compose input');
   var draft=oldIn?oldIn.value:'', draftFocus=!!(oldIn&&document.activeElement===oldIn);
-  var leaveOv=f.querySelector('.leave-ov');
+  var leaveOv=f.querySelector('.leave-ov:not(.fb-ov)');
   var leaveFocus=(leaveOv&&leaveOv.contains(document.activeElement))?document.activeElement.getAttribute('data-act'):'stay';
   if(takeover){
     f.innerHTML='<div class="room"><div class="stage">'+inner+'</div></div>';
@@ -5053,6 +5203,7 @@ function render(){
       +'</div>';
   }
   if(leaveOv){ f.appendChild(leaveOv); var lb=leaveOv.querySelector('[data-act="'+leaveFocus+'"]'); if(lb) lb.focus(); }
+  applyFallback(f);
   armChromeDim();
   armDockIdle();
   initHeaderChrome();
@@ -5424,6 +5575,7 @@ function updateNote(){
     'volunteer':'DEMONSTRATION volunteer — hand-held card (Want to volunteer? · Yalla! / Not today, 10s after entrance). Yes → pool + pending; a 10s timeout with no volunteer returns to the normal Main Room (no student-facing no-volunteers state).',
     'roomconsent':'ROOM CONSENT (A) - milky centered modal with a visible 10s decision timer. Yes → Practice Room Transfer (B). Not now / 10s timeout → Waiting-return (never Solo, never normal Main Room). In the integrated product students are asked for camera/mic consent only once.',
     'waitreturn':'PRODUCT FLOW HANDOFF · Waiting-return after declining or timing out room consent. Visual UI lives in student-transition-screens-desktop.',
+    'fbexit':'FALLBACK EXIT COVER - technical / connection exit, not the voluntary left-Gym state and not the Ending recap.',
     'dialogue':'DIALOGUE · MVP — neutral labels, shared timer floating low in the center gutter. Open a panel to confirm it stays active over the scene.',
     'grandma':'LEGACY / DEBUG ONLY - Operation Grandma is now a Practice Rooms activity. The Main Room version should be retired before the final checkpoint unless product decides otherwise. OPERATION GRANDMA — press ▶ Play sequence: A active → Timer done → cinematic 3 → 2 → 1 overlay (next turn pulses) → B active. Large spacious corner timer, no STARTS chip.'
   };
@@ -5433,7 +5585,8 @@ function updateNote(){
   var draw=' \u00b7 Draw: '+ST.rig+' \u00b7 others in the pool: '+ST.othersPool
          +(ST.iVolunteered?' \u00b7 you volunteered':'')
          +(ST.scene==='demonstrate'?(' \u00b7 chosen: '+(ST.chosen==='you'?'YOU':ST.chosenName)):'');
-  document.getElementById('note').textContent=(sc[ST.scene]||'')+pn+car+draw+nv;
+  var fbn=fbNoteText();
+  document.getElementById('note').textContent=(fbn?fbn+' \u2014 ':'')+(sc[ST.scene]||'')+pn+car+draw+nv;
 }
 function toggleReactions(btn){var p=btn.querySelector('.react-pop');if(p)p.classList.toggle('open');}
 
@@ -5461,6 +5614,8 @@ function setScene(s){
   clearG(); clearVol();
   s=mainRoomScene(s);
   if(s!=='roomconsent') clearMCConsent();   /* leaving consent cancels its 10s decision timer */
+  if(s!=='fbexit' && fbKind(FB.id)==='cover'){ FB.id=''; syncFbButtons(); }
+  if(s==='left'||s==='transition'||s==='waitreturn'){ clearT1(); FB.msg=''; FB.id=''; syncFbButtons(); }
   ST.scene=s;
   document.querySelectorAll('.sc').forEach(function(b){b.classList.toggle('on',b.dataset.sc===s);});
   if(s==='roomconsent') armMCConsent();      /* every Room Consent shows a visible 10s timer + auto-declines to waiting-return */
@@ -6397,6 +6552,10 @@ function trigIncomingHidden(){
   syncAll();
   armPipIntro();
   render();
+  /* review deep link: ?fallback=c1 | c2-before | c2-after | t1-run | t1-before | t1-after | t2-before | t2-after | t3-after | t3-after-transition */
+  var fbq=p.get('fallback');
+  if(fbq==='t1-run') runT1('fail');
+  else if(fbq && FB_COPY[fbq]) setFallback(fbq);
 })();
 
 /* ===== Hub-style tooltips (shared) ===== */
