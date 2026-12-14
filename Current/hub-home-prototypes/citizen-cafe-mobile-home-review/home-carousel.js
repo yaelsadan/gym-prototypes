@@ -113,6 +113,8 @@
   function active() {
     [...track.children].forEach((slide, i) => {
       slide.classList.toggle("is-active", i === current);
+      slide.classList.toggle("is-prev", i < current);
+      slide.classList.toggle("is-next", i > current);
       slide.tabIndex = i === current || Math.abs(i - current) === 1 ? 0 : -1;
       slide.setAttribute("aria-hidden", Math.abs(i - current) > 1 ? "true" : "false");
     });
