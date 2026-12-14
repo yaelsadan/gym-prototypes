@@ -1,0 +1,92 @@
+/* Mobile Home review: 394px Figma frame, with a fixed circular Gym/Café/Circles track. */
+.home.carousel-ready .blue-field{height:220px}
+.home.carousel-ready .header{height:65px;padding:10px 18px 6px}
+.home.carousel-ready .header-actions{border:0;background:none;padding:0;gap:3px}
+.home.carousel-ready .avatar{display:block;width:30px;height:30px;margin-left:5px}
+.home.carousel-ready .greeting{margin:14px 18px 0;font-size:26px;line-height:33px}
+.home.carousel-ready .greeting em{font-family:"Fedra Demi Italic","Fedra Display",Georgia,serif;font-style:italic;font-weight:600}
+.home.carousel-ready .live-label{display:flex;align-items:center;justify-content:space-between;margin:28px 18px 0;font-size:16px;font-weight:600;line-height:25px}
+.home.carousel-ready .live-label .community-chevron{font:400 25px/20px Assistant,sans-serif;transform:translateY(-2px)}
+.home.carousel-ready .home-inner>.cafe-card{display:none}
+.home.carousel-ready .main-content{padding:8px 18px 0}
+.home.carousel-ready .section{margin-bottom:25px}
+.home.carousel-ready .section-title{font-size:16px;line-height:22px}
+.home.carousel-ready .class-strip{height:59px;margin-top:13px;border-radius:18px;padding:8px 16px}
+.home.carousel-ready .class-badge{width:28px;height:28px}
+.home.carousel-ready .class-badge img{width:28px;height:28px}
+.home.carousel-ready .class-copy b{font-size:19px}
+.home.carousel-ready .shortcuts{margin-top:13px}
+.home.carousel-ready .shortcut{height:76px}
+.home.carousel-ready .week{margin-left:-18px;margin-right:-18px}
+.home.carousel-ready .week-head{padding:0 18px}
+.home.carousel-ready .schedule-track{scroll-padding-left:18px}
+.home.carousel-ready .schedule-card:first-child{margin-left:18px}
+.community-carousel{position:relative;width:100%;overflow:hidden;margin-top:12px}
+.community-carousel__stage{height:172px;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.community-carousel__track{display:flex;gap:12px;width:max-content;will-change:transform;align-items:flex-start}
+.community-slide{position:relative;flex:0 0 271px;width:271px;height:153px;overflow:hidden;padding:0;border:1px solid #eae9de;border-radius:12px;background:#fff;color:#373230;box-shadow:0 4px 6px #0000000f;text-align:left;cursor:pointer;transition:height .18s ease,border-radius .18s ease}
+.community-slide.is-active{height:172px;border-radius:16px;box-shadow:0 -1px 3px #0000001a,0 0 18px #0000001a}
+.community-slide:focus-visible{outline:3px solid #373230;outline-offset:-3px}
+.community-slide__body{position:absolute;z-index:2;inset:0;transition:opacity .18s ease}
+.community-slide:not(.is-active) .community-slide__body,.community-slide:not(.is-active) .community-slide__status{opacity:0;pointer-events:none}
+.community-slide__name{font:700 32px/36px "Fedra Display",Georgia,serif}
+.community-slide__photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.community-slide__status{position:absolute;z-index:4;top:7px;right:7px;border-radius:20px;padding:3px 8px;background:#928f7d;color:#fff;font:600 9px/13px Assistant,sans-serif;white-space:nowrap}
+.community-slide__status.live{background:#6d8c58;border:1px solid #7ee07c}
+.community-slide__cta{position:absolute;bottom:13px;left:15px;right:15px;height:42px;border-radius:24px;background:#ffe300;color:#373230;display:grid;place-items:center;font:700 13px/16px Assistant,sans-serif;text-align:center}
+.community-slide__cta.outline{border:1px solid #928f7d;background:#fff}
+.community-slide--cafe{background:#373230;color:#fff;border:0}
+.community-slide--cafe::before{content:"";position:absolute;z-index:1;inset:0;background:#352d2dc4}
+.community-slide--cafe .community-slide__name{position:absolute;top:8px;left:0;right:0;text-align:center}
+.community-slide--cafe .community-slide__description{position:absolute;top:48px;left:0;right:0;text-align:center;font:400 15px/21px Assistant,sans-serif;color:white}
+.community-slide__clock{font-size:17px}
+.community-slide--cafe .community-slide__status{border:1px solid #f7f6ef;background:#928f7d}
+.community-slide--cafe .community-slide__status.live{background:#6d8c58;border-color:#7ee07c}
+.community-slide--cafe .community-slide__cta.text-only{bottom:15px;height:30px;background:none;color:#fff;font-size:15px}
+.community-slide--cafe .community-slide__cta:not(.text-only){bottom:10px;height:30px;left:11px;right:11px;font-size:11px}
+.community-slide__people{position:absolute;left:0;right:0;top:95px;height:28px;display:flex;align-items:center;justify-content:center}
+.community-slide__people img{width:25px;height:25px;border-radius:50%;object-fit:cover;margin-left:-5px;border:1px solid white}
+.community-slide__people img:first-child{margin-left:0}
+.community-slide__people span{width:27px;height:27px;margin-left:-4px;border-radius:50%;background:#f7f6ef;color:#77716c;display:grid;place-items:center;font-size:9px}
+.community-slide--gym .community-slide__gym-art{position:absolute;top:-18px;left:26px;width:218px;height:201px;opacity:.2;object-fit:contain;pointer-events:none}
+.community-slide--gym .community-slide__name{position:absolute;top:9px;left:0;right:0;text-align:center}
+.community-slide--gym .community-slide__length{position:absolute;top:54px;left:0;right:0;text-align:center;font-size:15px}
+.community-slide--gym .community-slide__status{right:6px}
+.community-slide--gym.is-live{background:radial-gradient(ellipse at 90% 0%,#928f7d 0%,#655f57 30%,#373230 75%);color:#fff;border:0}
+.community-slide--gym.is-live .community-slide__name{top:8px;left:16px;right:auto}
+.community-slide--gym.is-live .community-slide__length{top:7px;left:125px;right:auto;padding:2px 7px;border-radius:15px;background:#928f7d;color:#fff;font-size:10px;white-space:nowrap}
+.community-slide--gym.is-live .community-slide__gym-art{left:130px;top:-13px;width:216px;height:200px;opacity:.2}
+.community-slide__slots{position:absolute;top:58px;left:17px;right:17px;display:flex;justify-content:space-between;align-items:flex-start;text-align:center;font:400 14px/18px Assistant,sans-serif}
+.community-slide__slots::before{content:"";position:absolute;top:4px;left:25px;right:25px;border-top:1px solid #fff;opacity:.7}
+.community-slide__slots>span{position:relative;z-index:1;width:55px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.community-slide__slots i{width:13px;height:13px;border:1px solid #fff;border-radius:50%;background:#928f7d;margin-bottom:1px}
+.community-slide__slots span:first-child i{background:#eae9de}
+.community-slide__slots .highlight{color:#ffe300;font-weight:700}
+.community-slide__slots .highlight i{background:#ffe300;border-color:#ffe300;box-shadow:0 0 0 3px #ffe30044}
+.community-slide__slots small{font:400 12px/14px Assistant,sans-serif;color:#f7f6ef;white-space:nowrap}
+.community-slide--gym.is-live .community-slide__cta{bottom:14px}
+.community-slide--gym:not(.is-live) .community-slide__cta{left:64px;right:64px;bottom:15px;height:44px}
+.community-slide--circles{background:#fff;border:0}
+.community-slide__circle-banner{position:absolute;top:0;left:0;width:100%;height:54px;object-fit:cover;object-position:center 52%}
+.community-slide--circles .community-slide__status{top:7px;right:7px;background:#fff;color:#373230;font-size:9px}
+.community-slide--circles .community-slide__status.live{background:#6d8c58;color:#fff}
+.community-slide__host-back,.community-slide__host{position:absolute;top:27px;left:16px;width:52px;height:52px;border-radius:50%}
+.community-slide__host{left:21px;object-fit:cover}
+.community-slide__circle-brand{position:absolute;top:35px;left:71px;color:white;font:400 12px/17px "Fedra Display",Georgia,serif;white-space:nowrap}
+.community-slide__host-name{position:absolute;top:61px;left:71px;font:italic 12px/16px "Fedra Display",Georgia,serif}
+.community-slide--circles .community-slide__name{position:absolute;top:82px;left:12px;right:10px;font-size:16px;line-height:18px}
+.community-slide__duration{position:absolute;left:12px;bottom:10px;color:#928f7d;font:400 11px/15px Assistant,sans-serif}
+.community-slide--circles .community-slide__cta{left:auto;right:13px;bottom:10px;width:101px;height:34px}
+.community-slide__peek{position:absolute;z-index:5;inset:0;display:none;pointer-events:none}
+.community-slide:not(.is-active) .community-slide__peek{display:block}
+.community-slide__peek::before{content:"";position:absolute;inset:0;background:#37323099}
+.community-slide--gym .community-slide__peek::before{background:#ffffffaa}
+.community-slide__peek-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.45)}
+.community-slide__peek-icon{position:absolute;z-index:1;left:10px;top:9px;width:27px;height:26px;object-fit:contain}
+.community-slide__peek span{position:absolute;z-index:2;left:9px;top:37px;writing-mode:vertical-rl;transform:rotate(180deg);color:#fff;font:700 19px/26px "Fedra Display",Georgia,serif}
+.community-slide--gym .community-slide__peek span{color:#928f7d}
+.community-carousel__dots{height:18px;margin-top:5px;display:flex;align-items:center;justify-content:center;gap:7px}
+.community-carousel__dots span{width:8px;height:8px;border-radius:50%;background:#c6c6c6}
+.community-carousel__dots span.active{background:#131313}
+@media(max-width:370px){.home.carousel-ready .greeting,.home.carousel-ready .live-label{margin-left:14px;margin-right:14px}.home.carousel-ready .header{padding-left:14px;padding-right:14px}}
+@media(prefers-reduced-motion:reduce){.community-carousel__track,.community-slide__body,.community-slide{transition:none!important;animation:none!important}}

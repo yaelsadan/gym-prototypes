@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Citizen Café — Interim Home</title>
+<title>Citizen Café — Mobile Home · Live & Community</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23F9E24C'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -983,6 +983,7 @@ body[data-view="calendar"] .nav,body[data-view="calendar"] .match-bar,body[data-
 }
   
 </style>
+<link rel="stylesheet" href="home-carousel.css">
 </head>
 <body>
 <svg class="mc-sprite" aria-hidden="true" focusable="false">
@@ -1019,9 +1020,9 @@ body[data-view="calendar"] .nav,body[data-view="calendar"] .match-bar,body[data-
   </article>
   <div class="main-content">
    <section class="section class-section" aria-labelledby="class-title">
-    <h2 class="section-title" id="class-title">My class</h2>
-    <button class="class-strip" data-go="class"><span class="class-badge"><img src="assets/level-light-blue.png" alt=""></span><span class="class-copy"><b>Light Blue</b><span>Next class · Thu 8:30 PM</span></span><span class="chevron">›</span></button>
-    <div class="shortcuts"><button class="shortcut shortcut--practice" data-class-target="practice"><img src="assets/practice-icon.svg" alt=""><span>Practice</span></button><button class="shortcut shortcut--classpods" data-class-target="classpods"><span class="catchup">Catch up!</span><img src="assets/headphones-reference.png" alt=""><span>Classpods</span></button></div>
+    <h2 class="section-title" id="class-title">My Class</h2>
+    <button class="class-strip" data-go="class"><span class="class-badge"><img src="assets/carousel/class-pods-badge.svg" alt=""></span><span class="class-copy"><b>Class-pods</b></span><span class="chevron">›</span></button>
+    <div class="shortcuts"><button class="shortcut shortcut--practice" data-class-target="practice"><img src="assets/carousel/practice.svg" alt=""><span>Practice</span></button><button class="shortcut shortcut--classpods" data-class-target="classpods"><span class="catchup">Catch up!</span><img src="assets/carousel/classpods-shortcut.svg" alt=""><span>Classpods</span></button></div>
    </section>
    <section class="section week" aria-labelledby="week-title">
     <div class="week-head"><h2 class="section-title" id="week-title">This week</h2><button class="text-link" data-go="calendar">View calendar</button></div>
@@ -1911,4 +1912,6 @@ window.addEventListener("resize",syncDock);
       render();
     })();
   </script>
+  <script src="home-carousel-priority.js"></script>
+  <script src="home-carousel.js"></script>
 </body></html>
