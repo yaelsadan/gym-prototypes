@@ -2684,10 +2684,7 @@ body.present .mode-btn{background:rgba(43,39,36,.5);backdrop-filter:blur(6px)}
     <button type="button" data-scene="practice-return">Returning to Main Room</button>
     <button type="button" data-soft-loading>Slow or stuck load</button>
     <div class="grp">Fallback · T3 technical return (one student)</div>
-    <button type="button" data-scene="practice-return-tech">T3 · Returning — failed during activity</button>
-    <button type="button" onclick="location.href='../student-main-classroom-mobile/index.mobile-v2-exploration.html?fallback=t3-after'">After arrival (activity) &#8599;</button>
-    <button type="button" data-scene="practice-return-tech-transition">T3 · Returning — failed during transition</button>
-    <button type="button" onclick="location.href='../student-main-classroom-mobile/index.mobile-v2-exploration.html?fallback=t3-after-transition'">After arrival (transition) &#8599;</button>
+    <button type="button" data-scene="practice-return-tech">T3 · Taking you back to the main room</button>
     <div class="grp">Set transitions · over Main Room</div>
     <button type="button" data-scene="set-1">1st Set</button>
     <button type="button" data-scene="set-2">2nd Set</button>
@@ -2737,8 +2734,8 @@ var SCREENS = {
   "practice-wait-declined":{label:"Waiting return · did not enter",implemented:true},
   "practice-wait-left":{label:"Waiting return · left early",implemented:true},
   "practice-return":{label:"Returning to Main Room",implemented:true},
-  "practice-return-tech":{label:"T3 · Returning after a technical issue (activity)",implemented:true},
-  "practice-return-tech-transition":{label:"T3 · Returning after a technical issue (transition)",implemented:true},
+  "practice-return-tech":{label:"T3 · Taking you back to the main room",implemented:true},
+  "practice-return-tech-transition":{label:"T3 · Taking you back to the main room (older link)",implemented:true},
   "set-1":{label:"1st Set",implemented:true},
   "set-2":{label:"2nd Set",implemented:true},
   "set-3":{label:"3rd Set",implemented:true}
@@ -2861,13 +2858,14 @@ function practiceReturnScreen(){
     +'</main>'
   );
 }
-/* T3 technical return: draft copy for review; "Great set." would be inaccurate after a failure. */
-function practiceReturnTechScreen(duringTransition){
+/* T3 technical return, from Gym Fallbacks Flow and Copy; "Great set." would be inaccurate after a failure.
+   One copy whether the failure happened during the activity or during a transition. */
+function practiceReturnTechScreen(){
   return Components.shell(
     '<main class="practice-transition-mobile is-return" aria-labelledby="practice-return-title">'
       +roomPaddles()
-      +'<h2 id="practice-return-title">Returning to the main room</h2>'
-      +'<p class="practice-support">'+(duringTransition?'A technical issue interrupted the move between rooms.':'A technical issue interrupted this activity.')+'</p>'
+      +'<h2 id="practice-return-title">Taking you back to the main room</h2>'
+      +'<p class="practice-support">We lost the connection to your practice room. You\u2019ll be back with the group in a moment.</p>'
     +'</main>'
   );
 }
@@ -4554,10 +4552,10 @@ var Renderers = {
     return practiceReturnScreen();
   },
   "practice-return-tech":function(){
-    return practiceReturnTechScreen(false);
+    return practiceReturnTechScreen();
   },
   "practice-return-tech-transition":function(){
-    return practiceReturnTechScreen(true);
+    return practiceReturnTechScreen();
   },
   "set-1":function(){ return setTransitionScreen("set-1"); },
   "set-2":function(){ return setTransitionScreen("set-2"); },
@@ -4729,10 +4727,8 @@ function render(){
             ? "Shared Waiting-return layout · internal reason: "+STATE.practiceWaitReason+"."
             : STATE.scene==="practice-return"
               ? "Full transition · Practice Rooms to Main Room."
-            : STATE.scene==="practice-return-tech"
-              ? "T3 fallback · returning, failed during a Practice Room activity (review only, draft copy). The Returning layout with neutral copy for a technical return; this student only, the session stays open. Open: whether this screen is shown, wording, how long it holds, what happens if the return fails."
-            : STATE.scene==="practice-return-tech-transition"
-              ? "T3 fallback · returning, failed during a transition (review only, placeholder copy). Same layout; the move into or out of a Practice Room failed. This student only, the session stays open. Open: whether this screen is shown, wording, how long it holds, what happens if the return fails."
+            : STATE.scene==="practice-return-tech"||STATE.scene==="practice-return-tech-transition"
+              ? "T3 fallback · sent back to the main room (review only). The Returning layout with the T3 copy, for a failure during a Practice Room activity or during a move between rooms; this student only, the session stays open. No button; there is no separate notice after arrival. Open: what happens if the return fails."
               : isSetScene()
                 ? SET_SCENES[STATE.scene].title+" transition over the Main Room. Review only: not wired into the live session flow."
         : STATE.scene==="welcome-late"
