@@ -18,6 +18,7 @@
       case "gym-live": return { gym: [session(-25, 51)], cafe: [session(tomorrow, 60)], circles: [session(tomorrow + 120, 60)] };
       case "gym-watch": return { gym: [session(-38, 51)], cafe: [session(tomorrow, 60)], circles: [session(tomorrow + 120, 60)] };
       case "circle-imminent": return { gym: [session(-25, 51)], cafe: [session(tomorrow, 60)], circles: [session(5, 60)] };
+      case "circle-live": return { gym: [session(tomorrow, 51)], cafe: [session(tomorrow + 60, 60)], circles: [session(-5, 45)] };
       case "circle-today-gym": return { gym: [session(-25, 51)], cafe: [session(tomorrow, 60)], circles: [session(120, 60)] };
       case "circle-today-cafe": return { gym: [session(tomorrow, 51)], cafe: [session(-5, 60)], circles: [session(120, 60)] };
       case "gym-cafe-live": return { gym: [session(-25, 51)], cafe: [session(-5, 60)], circles: [session(tomorrow, 60)] };
