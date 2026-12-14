@@ -42,7 +42,8 @@
   const dots = carousel.querySelector(".community-carousel__dots");
   const virtual = ["circles", "gym", "cafe", "circles", "gym"];
   let current = 2, offset = 0, touched = false, nudged = false, animation = null;
-  let pressX = null, suppressClickUntil = 0, transitionTimer = 0;
+  let drag = null, suppressClickUntil = 0, transitionTimer = 0;
+  let wheelDistance = 0, lastWheelMove = 0;
 
   function first(events) { return [...events].sort((a, b) => new Date(a.start) - new Date(b.start))[0]; }
   function live(event, now) { return event && new Date(event.start) <= now && now < new Date(event.end); }
@@ -59,7 +60,7 @@
       image = photo("cafe-photo.jpg");
       peekIcon = photo("cafe-photo.jpg", "community-slide__peek-photo") + photo("cafe-side-icon.svg", "community-slide__peek-icon");
       status = `<span class="community-slide__status ${open ? "live" : ""}">${open ? "◉ Live now" : "Closed"}</span>`;
-      body = `<span class="community-slide__name">Café</span><span class="community-slide__description"><span class="community-slide__clock">◷</span> 6 min<br>1-on-1 Hebrew practice</span>` +
+      body = `<span class="community-slide__name">Café</span><span class="community-slide__description"><span class="community-slide__clock">◷</span> 6 min${open ? "" : "<br>1-on-1 Hebrew practice"}</span>` +
         (open ? `<span class="community-slide__people">${[1,2,3].map(i => photo(`cafe-person-${i}.png`, "community-slide__person")).join("")}<span>+24</span></span>` : "") +
         `<span class="community-slide__cta ${open ? "" : "text-only"}">${open ? "Start a conversation" : session ? "Opens again at " + timeText(session.start) : "See opening hours"}</span>`;
     } else if (type === "gym") {
@@ -161,14 +162,47 @@
     }, 300);
   }
 
-  stage.addEventListener("pointerdown", event => { touched = true; pressX = event.clientX; if (animation) animation.cancel(); });
-  stage.addEventListener("pointerup", event => {
-    if (pressX == null) return;
-    const distance = event.clientX - pressX;
-    pressX = null;
-    if (Math.abs(distance) > 30) { suppressClickUntil = Date.now() + 400; move(distance < 0 ? 1 : -1); }
+  stage.addEventListener("pointerdown", event => {
+    if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) return;
+    touched = true;
+    if (animation) { animation.cancel(); animation = null; }
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, moving: false };
   });
-  stage.addEventListener("pointercancel", () => { pressX = null; });
+  stage.addEventListener("pointermove", event => {
+    if (!drag || drag.id !== event.pointerId) return;
+    const dx = event.clientX - drag.x;
+    const dy = event.clientY - drag.y;
+    if (!drag.moving && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
+      drag.moving = true;
+      stage.setPointerCapture(event.pointerId);
+    }
+    if (drag.moving) {
+      track.style.transition = "none";
+      track.style.transform = `translate3d(${offset + dx}px,0,0)`;
+    }
+  });
+  stage.addEventListener("pointerup", event => {
+    if (!drag || drag.id !== event.pointerId) return;
+    const dx = event.clientX - drag.x;
+    const wasMoving = drag.moving;
+    drag = null;
+    if (wasMoving) suppressClickUntil = Date.now() + 450;
+    if (Math.abs(dx) >= 30) move(dx < 0 ? 1 : -1);
+    else position(wasMoving);
+  });
+  stage.addEventListener("pointercancel", () => { drag = null; position(true); });
+  stage.addEventListener("wheel", event => {
+    const horizontal = Math.abs(event.deltaX) > Math.abs(event.deltaY) * .6;
+    if (!horizontal && !event.shiftKey) return;
+    event.preventDefault();
+    touched = true;
+    if (Date.now() - lastWheelMove < 360) return;
+    wheelDistance += event.deltaX || event.deltaY;
+    if (Math.abs(wheelDistance) < 35) return;
+    move(wheelDistance > 0 ? 1 : -1);
+    wheelDistance = 0;
+    lastWheelMove = Date.now();
+  }, { passive: false });
   carousel.addEventListener("click", event => {
     if (Date.now() < suppressClickUntil) return;
     const slide = event.target.closest(".community-slide");
