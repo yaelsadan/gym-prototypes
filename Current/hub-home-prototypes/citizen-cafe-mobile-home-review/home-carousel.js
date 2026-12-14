@@ -70,7 +70,7 @@
       const watch = active && new Date(session.end) - now < 15 * 60000;
       state = active || soon ? "is-live" : "is-idle";
       image = photo(active || soon ? "gym-live-outline.svg" : "gym-outline.svg", "community-slide__gym-art");
-      peekIcon = photo("gym-side.svg", "community-slide__peek-icon");
+      peekIcon = photo("gym-side-outline.svg", "community-slide__peek-art") + photo("gym-side.svg", "community-slide__peek-icon");
       status = `<span class="community-slide__status ${active ? "live" : ""}">${active ? "◉ Live now" : soon ? "Starts in " + Math.max(0, Math.ceil((new Date(session.start) - now) / 60000)) + " min" : "Closed"}</span>`;
       if (active || soon) {
         const start = session ? new Date(session.start) : now;
