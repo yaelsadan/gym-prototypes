@@ -45,7 +45,7 @@
 .community-slide--cafe .community-slide__cta.text-only{bottom:15px;height:30px;background:none;color:#fff;font-size:15px}
 .community-slide--cafe .community-slide__cta:not(.text-only){bottom:10px;height:30px;left:11px;right:11px;font-size:11px}
 .community-slide__people{position:absolute;left:0;right:0;top:95px;height:28px;display:flex;align-items:center;justify-content:center}
-.community-slide__people img{width:25px;height:25px;border-radius:50%;object-fit:cover;margin-left:-5px;border:1px solid white}
+.community-slide__people img{position:relative;width:25px;height:25px;border-radius:50%;object-fit:cover;margin-left:-5px;border:1px solid white}
 .community-slide__people img:first-child{margin-left:0}
 .community-slide__people span{width:27px;height:27px;margin-left:-4px;border-radius:50%;background:#f7f6ef;color:#77716c;display:grid;place-items:center;font-size:9px}
 .community-slide--gym .community-slide__gym-art{position:absolute;top:-18px;left:26px;width:218px;height:201px;opacity:.2;object-fit:contain;pointer-events:none}

@@ -59,7 +59,7 @@
       peekIcon = photo("cafe-photo.jpg", "community-slide__peek-photo") + photo("cafe-side-icon.svg", "community-slide__peek-icon");
       status = `<span class="community-slide__status ${open ? "live" : ""}">${open ? "◉ Live now" : "Closed"}</span>`;
       body = `<span class="community-slide__name">Café</span><span class="community-slide__description"><span class="community-slide__clock">◷</span> 6 min<br>1-on-1 Hebrew practice</span>` +
-        (open ? `<span class="community-slide__people">${[1,2,3].map(i => photo(`cafe-person-${i}.png`)).join("")}<span>+24</span></span>` : "") +
+        (open ? `<span class="community-slide__people">${[1,2,3].map(i => photo(`cafe-person-${i}.png`, "community-slide__person")).join("")}<span>+24</span></span>` : "") +
         `<span class="community-slide__cta ${open ? "" : "text-only"}">${open ? "Start a conversation" : session ? "Opens again at " + timeText(session.start) : "See opening hours"}</span>`;
     } else if (type === "gym") {
       const session = first((schedule.gym || []).filter(event => new Date(event.end) > now));
