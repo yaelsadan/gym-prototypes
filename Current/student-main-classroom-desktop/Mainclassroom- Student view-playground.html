@@ -3077,12 +3077,12 @@ body.present #frame .mr-v3 .mr-aid .car-cue,
 /* ---- self-view ---- */
 #frame .mr-v3 .pip,
 #frame .mr-v3 .pip.cam-off{
-  right:16px;bottom:16px;width:176px;height:120px;border-radius:12px;overflow:visible;
+  left:16px;right:auto;bottom:16px;width:176px;height:120px;border-radius:12px;overflow:visible;
   border:none;box-shadow:0 4px 16px rgba(0,0,0,.3);cursor:grab;
 }
 #frame .mr-v3 .pip .shade{border-radius:12px;background:none}
 #frame .mr-v3 .pip .priv{
-  position:absolute;left:auto;right:0;top:auto;bottom:calc(100% + 6px);z-index:2;
+  position:absolute;left:0;right:auto;top:auto;bottom:calc(100% + 6px);z-index:2;
   height:24px;padding:0 10px;border-radius:999px;background:var(--gym-tag);
   color:var(--gym-ink);font-size:12px;font-weight:600;line-height:24px;letter-spacing:0;
   text-shadow:none;white-space:nowrap;pointer-events:none;
@@ -3091,7 +3091,7 @@ body.present #frame .mr-v3 .mr-aid .car-cue,
 #frame .mr-v3 .pip.cam-off .priv{display:block}
 #frame .mr-v3 .pip.cam-off .av{width:48px;height:48px;background:var(--gym-ink);color:var(--gym-ground);font-family:"Fedra",var(--font-brand);font-weight:700;font-size:20px}
 #frame .mr-v3 .pip.cam-off .camoff{font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;color:rgba(247,246,239,.86)}
-#frame .mr-v3 .pip.collapsed{right:16px;bottom:16px;width:auto;height:32px;padding:0 12px;border-radius:999px;background:var(--gym-tag);border:none;overflow:hidden}
+#frame .mr-v3 .pip.collapsed{left:16px;right:auto;bottom:16px;width:auto;height:32px;padding:0 12px;border-radius:999px;background:var(--gym-tag);border:none;overflow:hidden}
 #frame .mr-v3 .pip.collapsed .tab-lbl{position:static;height:100%;font-size:12px;font-weight:600}
 #frame .mr-v3 .pip-hide{
   position:absolute;left:8px;bottom:8px;z-index:4;
@@ -3698,6 +3698,82 @@ body.present #frame .mr-v3 .mr-aid .car-cue,
   #frame .mr-v3 .mr-area.is-swap .side-panel .panel-head .pt{animation:none}
 }
 
+/* ---- Main Room chat: pop-up message, unread badge and panel motion ----
+   Closed: one message at a time over the video, above the Chat button, for 5s. A newer one replaces it in place.
+   Carousel on: no pop-up, messages collect on the badge.
+   Opening: the pop-up slides right and fades while the same message settles at the bottom of the panel. */
+#frame .mr-v3{
+  --chat-ease:cubic-bezier(.2,.8,.2,1);
+  --chat-pop-ms:240ms;
+  --chat-open-ms:340ms;    /* sync with CHAT_OPEN_MS */
+  --chat-settle-ms:360ms;
+  --chat-glow-ms:1100ms;
+}
+#frame .mr-v3 .chat-pop{
+  position:absolute;left:0;bottom:15px;z-index:20;
+  display:flex;flex-direction:column;gap:4px;max-width:380px;margin:0;padding:10px 18px 12px 12px;
+  border:0;border-radius:20px 20px 20px 6px;
+  background:rgba(55,50,48,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  color:var(--gym-ink);text-align:start;cursor:pointer;
+  transform-origin:0 100%;opacity:0;transform:translateY(8px) scale(.94);pointer-events:none;
+  transition:transform var(--chat-pop-ms) var(--chat-ease),opacity var(--chat-pop-ms) ease-out;
+}
+#frame .mr-v3 .chat-pop.is-shown{opacity:1;transform:none;pointer-events:auto}
+#frame .mr-v3 .chat-pop.is-expired{opacity:0;transform:translateY(4px) scale(.97)}
+#frame .mr-v3 .chat-pop.is-absorbed{opacity:0;transform:translateX(56px)}
+#frame .mr-v3 .chat-pop.is-reset{transition:none}
+#frame .mr-v3 .chat-pop .cp-who{display:flex;align-items:center;gap:8px;font-size:13px;line-height:16px;font-weight:600}
+#frame .mr-v3 .chat-pop .cp-av{
+  flex:none;display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;
+  background:var(--gym-ink);color:var(--gym-ground);box-shadow:0 0 0 2px var(--cp-ring,#EAE9DE);
+  font-family:"Fedra",var(--font-brand);font-weight:700;font-size:12px;line-height:1;
+}
+#frame .mr-v3 .chat-pop .cp-text{
+  font-size:16px;line-height:22px;font-weight:400;overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+/* one soft yellow pulse behind the Chat button */
+#frame .mr-v3 .mr-chat-btn{transition:background-color 180ms ease-out,color 180ms ease-out}
+#frame .mr-v3 .mr-glow{position:absolute;inset:0;border-radius:50%;pointer-events:none}
+#frame .mr-v3 .mr-glow.is-pulse{animation:chatGlow var(--chat-glow-ms) ease-out 1}
+@keyframes chatGlow{
+  0%{box-shadow:0 0 0 0 rgba(255,227,0,0)}
+  18%{box-shadow:0 0 12px 3px rgba(255,227,0,.26)}
+  100%{box-shadow:0 0 26px 10px rgba(255,227,0,0)}
+}
+#frame .mr-v3 .mr-badge{
+  pointer-events:none;opacity:0;transform:scale(.6);
+  transition:opacity 160ms ease-out,transform 220ms var(--chat-ease);
+}
+#frame .mr-v3 .mr-badge.is-shown{opacity:1;transform:none}
+#frame .mr-v3 .mr-badge.is-pop{animation:chatBadgePop 320ms var(--chat-ease) 1}
+@keyframes chatBadgePop{0%{transform:scale(1)}35%{transform:scale(1.3)}100%{transform:scale(1)}}
+/* panel: video shift and panel entrance share one curve */
+#frame .mr-v3 .mr-area.is-chat{--side-ms:var(--chat-open-ms);--side-ease:var(--chat-ease)}
+#frame .mr-v3.vw-1200 .mr-area.is-chat:not(.is-overlay) .side-panel{
+  transition:transform var(--side-ms) var(--side-ease),opacity 260ms ease-out;
+}
+#frame .mr-v3.vw-1200 .mr-area.is-chat:not(.is-overlay):not(.is-open) .side-panel{transform:translateX(40px)}
+/* messages rest on the composer, newest last; the list still scrolls */
+#frame .mr-v3 .mr-area.is-chat .side-panel .panel-body{display:flex;flex-direction:column;overflow-x:hidden}
+#frame .mr-v3 .mr-area.is-chat .side-panel .panel-body::before{content:"";flex:1 1 auto}
+#frame .mr-v3 .mr-area.is-chat .side-panel .m{flex:none}
+#frame .mr-v3 .mr-area.is-chat .side-panel .m:last-child{margin-bottom:0}
+#frame .mr-v3 .side-panel .m .tx{overflow-wrap:anywhere}
+#frame .mr-v3 .side-panel .m.is-arriving{opacity:0;transform:translate(-18px,6px)}
+#frame .mr-v3 .side-panel .m.is-settling{
+  transition:transform var(--chat-settle-ms) var(--chat-ease) 70ms,opacity 300ms ease-out 70ms;
+}
+@media (prefers-reduced-motion:reduce){
+  #frame .mr-v3 .chat-pop,
+  #frame .mr-v3 .chat-pop.is-expired,
+  #frame .mr-v3 .chat-pop.is-absorbed,
+  #frame .mr-v3 .side-panel .m.is-arriving,
+  #frame .mr-v3 .mr-badge{transform:none}
+  #frame .mr-v3 .mr-glow.is-pulse,
+  #frame .mr-v3 .mr-badge.is-pop{animation:none}
+}
+
 </style>
 </head>
 <body>
@@ -3740,6 +3816,13 @@ body.present #frame .mr-v3 .mr-aid .car-cue,
       <span class="grp-lbl">Aids</span>
       <button class="aid" data-aid="timer" onclick="setChestAid('timer')">Timer</button>
       <button class="aid" data-aid="carousel" onclick="setChestAid('carousel')">Carousel</button>
+    </div>
+    <div class="row">
+      <span class="grp-lbl">Chat</span>
+      <button onclick="trigMsg()">Send a message</button>
+      <button onclick="trigBurst()">Send 4 in a row</button>
+      <button id="chatAutoBtn" class="on" aria-pressed="true" onclick="toggleChatAuto()">Messages arrive on their own</button>
+      <span style="font-size:11px;color:var(--text-muted)">while the Carousel is on, messages collect on the badge</span>
     </div>
     <div class="row">
       <span class="grp-lbl">Review</span>
@@ -4101,27 +4184,20 @@ var POR={
 };
 function realBg(which){ return 'background:'+POR[which]+' center/cover, #2a2622'; }
 
+function chatRow(m,arriving){
+  var ring=CHAT_RING[m.name];
+  var av=(ring?'<span class="av-halo" style="background:'+ring+'" aria-hidden="true"></span>':'')+'<span class="av-face">'+m.name.charAt(0)+'</span>';
+  return '<div class="m'+(m.own?' own':'')+(arriving?' is-arriving':'')+'"><span class="av" aria-hidden="true">'+av+'</span><div class="bd"><div class="nm">'+m.name+'</div><div class="tx" dir="auto">'+escapeAsk(m.text)+'</div></div></div>';
+}
 function chatPanel(){
-  var msgs=[{s:'classmate',n:'Sarrah',lvl:'Yellow',t:'Why does this verb change here?'},
-    {s:'classmate',n:'Hanna',lvl:'Light Blue',t:'How would an Israeli say this naturally?'},
-    {s:'own',n:'You',t:'Got it, thanks!'}];
-  /* level → halo color (same palette as Participants); visual avatar construction only */
-  var lvlHalo={Yellow:'#DAEF81','Light Blue':'#90C7FC',Green:'#DAEF81',Orange:'#F69700',Blue:'#90C7FC',Pink:'#F7AAF3'};
-  var body='';
-  msgs.forEach(function(m){
-    var cls='m'+(m.s==='own'?' own':'')+(m.s==='helper'?' helper':'');
-    var nm=m.s==='own'?'You':(m.s==='helper'?(I.spark+m.n+' · Helper'):m.n);
-    var reply=m.reply?'<div class="reply-q"><span class="qn">'+m.reply.n+'</span>'+m.reply.t+'</div>':'';
-    var haloCol=m.lvl?lvlHalo[m.lvl]:(m.s==='own'?lvlHalo.Green:null);
-    var av=(haloCol?'<span class="av-halo" style="background:'+haloCol+'" aria-hidden="true"></span>':'')+'<span class="av-face">'+m.n[0]+'</span>';
-    body+='<div class="'+cls+'"><span class="av">'+av+'</span><div class="bd"><div class="nm">'+nm+'</div>'+reply+'<div class="tx" dir="auto">'+m.t+'</div></div></div>';
-  });
+  var last=CHAT_LOG.length-1;
+  var body=CHAT_LOG.map(function(m,i){ return chatRow(m,chatArriving&&i===last); }).join('');
   var composer='<div class="composer">'
     +'<button class="react-btn" onclick="toggleReactions(this)"'+hubTipAttrs('Reactions')+'>'+I.smile
       +'<div class="react-pop"><div class="rx-set"><span class="rx-dot"></span><span class="rx-dot"></span><span class="rx-dot"></span><span class="rx-dot"></span></div><div class="rx-cap">Citizen set · approved reaction set to be injected later</div></div>'
     +'</button>'
-    +'<input placeholder="Write in chat" dir="auto" oninput="this.closest(\'.composer\').querySelector(\'.send\').classList.toggle(\'active\',this.value.trim().length>0)">'
-    +'<button class="send"'+hubTipAttrs('Send')+'>'+I.send+'</button>'
+    +'<input class="chat-input" placeholder="Write in chat" aria-label="Write in chat" autocomplete="off" dir="auto" oninput="syncChatSend(this)" onkeydown="if(event.key===\'Enter\'&&!event.isComposing){event.preventDefault();sendPanelChat(this);}">'
+    +'<button class="send" onclick="sendPanelChat(this)"'+hubTipAttrs('Send')+'>'+I.send+'</button>'
     +'</div>';
   return panelShell('Chat',body,composer);
 }
@@ -4253,7 +4329,7 @@ function topbar(showStudentRec){
 function selfview(mode){
   var real=ST.vb==='real';
   if(ST.selfHidden && mode!=='collapsed'){
-    return '<button type="button" class="pip-chip c-'+(ST.pipCorner||'br')+'" onclick="showSelfView()" aria-label="Show self-view. Your camera is '+(ST.camOff?'off':'on')+'">'
+    return '<button type="button" class="pip-chip c-'+(ST.pipCorner||'bl')+'" onclick="showSelfView()" aria-label="Show self-view. Your camera is '+(ST.camOff?'off':'on')+'">'
       +(ST.camOff?MR_I.camOff:I.cam)+'<span>You</span></button>';
   }
   var pos=ST.pipPos
@@ -4282,23 +4358,34 @@ var chatUnread=0;
 function mrCtl(icon,label,attrs,state,extra){
   return '<div class="mr-ctl"><button type="button" class="mr-btn'+(state?' '+state:'')+'" '+attrs+'>'+icon+(extra||'')+'</button><span class="mr-ctl-lbl" aria-hidden="true">'+label+'</span></div>';
 }
+function chatCount(){ return chatUnread>9?'9+':String(chatUnread); }
 function mrBadgeHtml(){
-  return chatUnread>0?'<span class="mr-badge" aria-hidden="true">'+(chatUnread>9?'9+':chatUnread)+'</span>':'';
+  return '<span class="mr-glow" aria-hidden="true"></span>'
+    +'<span class="mr-badge'+(chatUnread>0?' is-shown':'')+'" aria-hidden="true">'+(chatUnread>0?chatCount():'')+'</span>';
+}
+function mrChatLabel(){
+  var open=ST.panel==='chat';
+  return (open?'Close chat':'Open chat')+(chatUnread>0&&!open?(', '+chatUnread+' unread'):'');
 }
 function mrChatAttrs(){
-  var open=ST.panel==='chat';
-  var lbl=(open?'Close chat':'Open chat')+(chatUnread>0&&!open?(', '+chatUnread+' unread'):'');
-  return 'onclick="mrToggleChat()" aria-label="'+lbl+'" aria-expanded="'+(open?'true':'false')+'"';
+  return 'onclick="mrToggleChat()" aria-label="'+mrChatLabel()+'" aria-expanded="'+(ST.panel==='chat'?'true':'false')+'"';
+}
+/* The button changes colour together with the panel motion, not one render earlier */
+function mrChatLit(){
+  if(ST._panelMotion==='open') return ST.panel==='chat'&&ST._panelShown;
+  if(ST._panelMotion==='close') return ST._closingPanel==='chat'&&ST._panelShown;
+  return ST.panel==='chat';
 }
 function syncMrChatBtn(){
   var b=document.querySelector('#frame .mr-chat-btn');
   if(!b) return;
-  var open=ST.panel==='chat';
-  b.classList.toggle('is-on',open);
-  b.setAttribute('aria-expanded',open?'true':'false');
-  b.setAttribute('aria-label',(open?'Close chat':'Open chat')+(chatUnread>0&&!open?(', '+chatUnread+' unread'):''));
-  var old=b.querySelector('.mr-badge'); if(old) old.remove();
-  if(!open && chatUnread>0) b.insertAdjacentHTML('beforeend',mrBadgeHtml());
+  b.classList.toggle('is-on',mrChatLit());
+  b.setAttribute('aria-expanded',ST.panel==='chat'?'true':'false');
+  b.setAttribute('aria-label',mrChatLabel());
+  var badge=b.querySelector('.mr-badge');
+  if(!badge) return;
+  if(chatUnread>0) badge.textContent=chatCount();   /* on clear, the old number fades out with the badge */
+  badge.classList.toggle('is-shown',chatUnread>0);
 }
 function mrToggleChat(){
   ST.moreOpen=false;
@@ -4368,12 +4455,11 @@ function micControl(micOpen,reason){
 function footer(camOff,micOpen,panelOpen,reason){
   var mic=micControl(micOpen,reason);
   var cam=camControl(camOff);
-  var chatOn=panelOpen==='chat';
-  var chat=mrCtl(railIcon(RAIL.CHAT),'Chat',mrChatAttrs(),'mr-chat-btn'+(chatOn?' is-on':''),chatOn?'':mrBadgeHtml());
+  var chat=mrCtl(railIcon(RAIL.CHAT),'Chat',mrChatAttrs(),'mr-chat-btn'+(mrChatLit()?' is-on':''),mrBadgeHtml());
   var people=mrCtl(railIcon(RAIL.PART),'Participants','onclick="togglePanel(\'participants\')" aria-label="Participants" aria-expanded="'+(panelOpen==='participants'?'true':'false')+'"',panelOpen==='participants'?'is-on':'','<span class="mr-count">89</span>');
   return '<nav class="mr-dock" aria-label="Class controls">'
     +'<div class="mr-dock-start"></div>'
-    +'<div class="mr-dock-mid">'+mic+cam+chat+people+'</div>'
+    +'<div class="mr-dock-mid">'+mic+cam+people+chat+'</div>'
     +'<div class="mr-dock-end"><button type="button" class="mr-leave" onclick="openLeaveConfirm()" aria-haspopup="dialog">'+MR_I.leave+'<span>Leave</span></button></div>'
     +'</nav>';
 }
@@ -5168,6 +5254,7 @@ function render(){
   var showRight = (scene!=='transition' && scene!=='waitreturn');
   var oldIn=f.querySelector('.mr-compose input');
   var draft=oldIn?oldIn.value:'', draftFocus=!!(oldIn&&document.activeElement===oldIn);
+  var chatKeep=keepChatPanel(f);
   var leaveOv=f.querySelector('.leave-ov:not(.fb-ov)');
   var leaveFocus=(leaveOv&&leaveOv.contains(document.activeElement))?document.activeElement.getAttribute('data-act'):'stay';
   if(takeover){
@@ -5181,7 +5268,7 @@ function render(){
       else if(motion==='close') showOpen=ST._panelShown!==false;
       else showOpen=true;
     }
-    var areaCls='mr-area'+(showOpen?' is-open':'')+(ST.dismissPreview&&panelKey==='chat'?' has-dismiss':'')+(motion==='switch'?' is-swap':'');
+    var areaCls='mr-area'+(panelKey==='chat'?' is-chat':'')+(showOpen?' is-open':'')+(ST.dismissPreview&&panelKey==='chat'?' has-dismiss':'')+(motion==='switch'?' is-swap':'');
     var side=(showRight&&panelKey)?sidePanelMarkup(panelKey):'';
     f.innerHTML='<div class="room mr-v3 vw-'+ST.videoW+'"><div class="mr-shell">'+top
       +'<div class="'+areaCls+'"><div class="stage mr-video">'+inner+'</div>'+side+'</div>'
@@ -5200,6 +5287,8 @@ function render(){
   clearEphPeekTimers();
   bindPipDrag();
   applySideLayout(f.querySelector('.mr-area'));
+  restoreChatPanel(f,chatKeep);
+  mountChatPop();
   syncReview();
   updateNote();
 }
@@ -5392,8 +5481,9 @@ function pipIsValid(pos, pw, ph, bounds, exclusions){
   return true;
 }
 function pipDefaultPos(pw, ph, bounds){
+  /* bottom-left: the bottom-right half of the video is where a chat message pops up */
   return {
-    left:Math.max(bounds.left, bounds.right-pw),
+    left:bounds.left,
     top:Math.max(bounds.top, bounds.bottom-ph)
   };
 }
@@ -5445,7 +5535,7 @@ function pipDockDefault(animate){
   if(!stage) return;
   var ctx=pipMeasureContext(pip, stage);
   var next=pipDefaultPos(ctx.pw, ctx.ph, ctx.bounds);
-  /* A clear bottom-right corner stays in CSS (right/bottom) so the self-view
+  /* A clear bottom-left corner stays in CSS (left/bottom) so the self-view
      travels with the video viewport while the stage gives up width. */
   if(pipIsValid(next, ctx.pw, ctx.ph, ctx.bounds, ctx.exclusions)){
     pipReleaseAnchor(pip);
@@ -5473,7 +5563,7 @@ function ensurePipSafe(animate){
   var ctx=pipMeasureContext(pip, stage);
   var cur, next;
   if(!ST.pipPos || !ST.pipDragged){
-    /* Default / presentation: dock bottom-right, just above the video controls */
+    /* Default / presentation: dock bottom-left, just above the video controls */
     pipDockDefault(false);
     return;
   }
@@ -5610,6 +5700,7 @@ function leftInfoPanel(p){ return p==='participants'||p==='timeline'; }
 var panelMotionToken=0;
 function panelMotionMs(){
   if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches) return 0;
+  if(ST.panel==='chat'||ST._closingPanel==='chat') return CHAT_OPEN_MS;
   var room=document.querySelector('#frame .room.mr-v3');
   if(room && room.classList.contains('vw-1200')) return 200;
   return 280;
@@ -5622,6 +5713,7 @@ function syncCompactOverlay(area){
   if(!w) return;
   var side=Math.min(420, Math.max(340, w*0.26));
   area.classList.toggle('is-overlay', w-side-12 < Math.max(520, w*0.62));
+  placeChatPop();
 }
 function applyCompactFrame(area){
   var room=area.closest('.room');
@@ -5656,6 +5748,7 @@ function applySideLayout(area){
   area.style.setProperty('--side-gap', gap+'px');
   area.style.setProperty('--side-w', side+'px');
   area.classList.toggle('is-overlay', mode==='overlay');
+  placeChatPop();
 }
 function sidePanelMarkup(active){
   var panel=active==='chat'?chatPanel():active==='timeline'?timelinePanel():active==='participants'?participantsPanel():'';
@@ -5683,6 +5776,7 @@ function armPanelMotion(){
   var token=++panelMotionToken;
   var ms=panelMotionMs();
   if(motion==='switch'){
+    chatMotionStart();
     setTimeout(function(){ finishPanelMotion(token); }, ms?160:0);
     return;
   }
@@ -5691,6 +5785,7 @@ function armPanelMotion(){
       ST._panelShown=true;
       var opened=document.querySelector('#frame .mr-area');
       if(opened) opened.classList.add('is-open');
+      chatMotionStart();
       finishPanelMotion(token);
       return;
     }
@@ -5700,6 +5795,7 @@ function armPanelMotion(){
         ST._panelShown=true;
         var area=document.querySelector('#frame .mr-area');
         if(area) area.classList.add('is-open');
+        chatMotionStart();
       });
     });
   } else if(motion==='close'){
@@ -5707,6 +5803,7 @@ function armPanelMotion(){
       ST._panelShown=false;
       var closed=document.querySelector('#frame .mr-area');
       if(closed) closed.classList.remove('is-open');
+      chatMotionStart();
       finishPanelMotion(token);
       return;
     }
@@ -5716,6 +5813,7 @@ function armPanelMotion(){
         ST._panelShown=false;
         var area=document.querySelector('#frame .mr-area');
         if(area) area.classList.remove('is-open');
+        chatMotionStart();
       });
     });
   }
@@ -5755,6 +5853,7 @@ function setPanel(p){
     ST.dismissAsExpanded=false;
   }
   ST.panel=p;
+  chatArriving=(p==='chat'&&chatPopOn);
   document.querySelectorAll('.pn').forEach(function(b){b.classList.toggle('on',b.dataset.pn===p);});
   syncChatModeBtns();
   render();
@@ -5853,7 +5952,161 @@ document.querySelectorAll('.ph').forEach(function(b){b.onclick=function(){setPha
 document.querySelectorAll('.ps').forEach(function(b){b.onclick=function(){ST.perspective=b.dataset.ps;setPerspectiveButtons();render();};});
 document.querySelectorAll('.sp').forEach(function(b){b.onclick=function(){ST.speaker=b.dataset.sp;document.querySelectorAll('.sp').forEach(function(x){x.classList.toggle('on',x===b);});render();};});
 
-/* ---- live chat overlay — hidden / compact / expanded ---- */
+/* ---- Main Room chat: one log feeds the pop-up message, the badge and the side panel ---- */
+var CHAT_POP_MS=5000;        /* how long a message stays over the video */
+var CHAT_OPEN_MS=340;        /* sync with --chat-open-ms */
+var CHAT_AUTO_GAP_MS=4000;   /* prototype only: pause between automatic messages */
+var CHAT_RING={Sarrah:'#DAEF81',Hanna:'#90C7FC',David:'#F69700',Lior:'#DAEF81',Tom:'#90C7FC',Maya:'#CEB1FF',You:'#DAEF81'};
+var CHAT_LOG=[
+  {name:'Sarrah',text:'Why does this verb change here?'},
+  {name:'Hanna',text:'How would an Israeli say this naturally?'},
+  {name:'You',text:'Got it, thanks!',own:true}
+];
+var CHAT_SAMPLES=[
+  ['Lior','Can you repeat the last word?'],
+  ['Maya','אפשר לומר את זה גם בלשון רבים?'],
+  ['Tom','What does that mean?'],
+  ['Hanna','How do you say this politely?'],
+  ['Sarrah','Is this past or present?']
+];
+var chatPop=null, chatPopOn=false, chatPopT=null, chatPopParkT=null, chatArriving=false, chatNext=0, chatAuto=true;
+function chatSceneOk(){ return ST.scene==='default'||ST.scene==='activity'; }
+/* No pop-up during the carousel exercise or while another panel is open: the message goes to the badge */
+function chatQuiet(){ return !!ST.carousel||leftInfoPanel(ST.panel)||!chatSceneOk(); }
+function restartClass(el,cls){ if(!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+/* render() rebuilds the room, so the pop-up is one lasting node that is put back after each render */
+function mountChatPop(){
+  var area=document.querySelector('#frame .mr-area');
+  if(!chatPop){
+    chatPop=document.createElement('button');
+    chatPop.type='button';
+    chatPop.className='chat-pop';
+    chatPop.tabIndex=-1;
+    chatPop.setAttribute('aria-hidden','true');
+    chatPop.innerHTML='<span class="cp-who"><span class="cp-av" aria-hidden="true"></span><span class="cp-name"></span></span><span class="cp-text" dir="auto"></span>';
+    chatPop.addEventListener('click',function(){ if(chatPopOn&&ST.panel!=='chat') setPanel('chat'); });
+  }
+  if(area){ area.appendChild(chatPop); placeChatPop(); }
+  if(chatPopOn&&chatQuiet()) hideChatPop('is-expired');
+}
+/* left edge follows the Chat button; the right edge stays inside the video at rest (offsetLeft ignores the slide) */
+function placeChatPop(){
+  var area=document.querySelector('#frame .mr-area'), btn=document.querySelector('#frame .mr-chat-btn');
+  if(!chatPop||!area||!btn) return;
+  var video=area.querySelector('.mr-video');
+  var left=Math.round(btn.getBoundingClientRect().left-area.getBoundingClientRect().left);
+  chatPop.style.left=left+'px';
+  chatPop.style.maxWidth=Math.min(380,video.offsetLeft+video.offsetWidth-15-left)+'px';
+}
+function showChatPop(m){
+  if(!chatPop||!chatPop.isConnected) mountChatPop();
+  clearTimeout(chatPopT); clearTimeout(chatPopParkT);
+  var av=chatPop.querySelector('.cp-av');
+  av.textContent=m.name.charAt(0);
+  av.style.setProperty('--cp-ring',CHAT_RING[m.name]||'#EAE9DE');
+  chatPop.querySelector('.cp-name').textContent=m.name;
+  chatPop.querySelector('.cp-text').textContent=m.text;
+  chatPop.setAttribute('aria-label','New message from '+m.name+': '+m.text+'. Open chat');
+  chatPop.removeAttribute('aria-hidden');
+  chatPop.tabIndex=0;
+  placeChatPop();
+  void chatPop.offsetWidth;
+  chatPop.classList.remove('is-expired','is-absorbed','is-reset');
+  chatPop.classList.add('is-shown');
+  chatPopOn=true;
+  restartClass(document.querySelector('#frame .mr-chat-btn .mr-glow'),'is-pulse');
+  chatPopT=setTimeout(function(){ hideChatPop('is-expired'); },CHAT_POP_MS);
+}
+/* how: 'is-expired' after 5s, 'is-absorbed' when the message moves into the opening panel */
+function hideChatPop(how){
+  clearTimeout(chatPopT); clearTimeout(chatPopParkT);
+  chatPopOn=false;
+  chatPop.setAttribute('aria-hidden','true');
+  chatPop.tabIndex=-1;
+  chatPop.classList.remove('is-shown');
+  chatPop.classList.add(how);
+  chatPopParkT=setTimeout(function(){   /* back to the start position, unseen */
+    chatPop.classList.add('is-reset');
+    chatPop.classList.remove('is-expired','is-absorbed');
+    void chatPop.offsetWidth;
+    chatPop.classList.remove('is-reset');
+  },320);
+}
+function chatList(){ return document.querySelector('#frame .mr-area.is-chat .side-panel .panel-body'); }
+function chatAtEnd(list){ return list.scrollHeight-list.scrollTop-list.clientHeight<56; }
+function settleChatRows(list){
+  list.querySelectorAll('.m.is-arriving').forEach(function(el){
+    void el.offsetWidth;
+    el.classList.add('is-settling');
+    el.classList.remove('is-arriving');
+  });
+}
+function receiveChat(m){
+  CHAT_LOG.push(m);
+  if(ST.panel==='chat'){
+    var list=chatList();
+    if(!list) return;
+    var follow=m.own||chatAtEnd(list);
+    list.insertAdjacentHTML('beforeend',chatRow(m,true));
+    if(follow) list.scrollTop=list.scrollHeight;
+    settleChatRows(list);
+  } else if(chatQuiet()){
+    chatUnread++;
+    syncMrChatBtn();
+    restartClass(document.querySelector('#frame .mr-chat-btn .mr-badge'),'is-pop');
+  } else {
+    showChatPop(m);
+  }
+}
+/* runs in the same frame as the panel motion, so the pop-up, the panel and the button move together */
+function chatMotionStart(){
+  if(ST.panel==='chat'){
+    chatUnread=0;
+    chatArriving=false;
+    var list=chatList();
+    if(list) settleChatRows(list);
+    if(chatPopOn) hideChatPop('is-absorbed');
+  }
+  syncMrChatBtn();
+}
+function syncChatSend(input){
+  input.closest('.composer').querySelector('.send').classList.toggle('active',input.value.trim().length>0);
+}
+function sendPanelChat(from){
+  var input=from.closest('.composer').querySelector('input'), text=input.value.trim();
+  if(!text) return;
+  input.value='';
+  syncChatSend(input);
+  receiveChat({name:'You',text:text,own:true});
+}
+/* the draft, focus and scroll position survive a render */
+function keepChatPanel(f){
+  var input=f.querySelector('.side-panel .chat-input'), list=chatList();
+  if(!input||!list) return null;
+  return {draft:input.value,focus:document.activeElement===input,from:input.selectionStart,to:input.selectionEnd,end:chatAtEnd(list),top:list.scrollTop};
+}
+function restoreChatPanel(f,keep){
+  var input=f.querySelector('.side-panel .chat-input'), list=chatList();
+  if(!input||!list) return;
+  if(keep){
+    input.value=keep.draft;
+    syncChatSend(input);
+    if(keep.focus){ input.focus(); input.setSelectionRange(keep.from,keep.to); }
+  }
+  list.scrollTop=(keep&&!keep.end)?keep.top:list.scrollHeight;
+}
+function toggleChatAuto(){
+  chatAuto=!chatAuto;
+  var b=document.getElementById('chatAutoBtn');
+  b.classList.toggle('on',chatAuto);
+  b.setAttribute('aria-pressed',chatAuto?'true':'false');
+}
+setTimeout(function tick(){
+  if(chatAuto&&!document.hidden&&chatSceneOk()) trigMsg();
+  setTimeout(tick,CHAT_POP_MS+CHAT_AUTO_GAP_MS);
+},1200);
+
+/* ---- live chat overlay — hidden / compact / expanded (retired) ---- */
 var EPH=[
   {id:'e1',who:'student',name:'Sarrah',text:'Why does this verb change here?'},
   {id:'e2',who:'helper',name:'Maya',text:'It changes with gender \u2014 nice catch!'},
@@ -5977,6 +6230,7 @@ document.addEventListener('keydown',function(e){
   if(ST.camMenu){ ST.camMenu=false; render(); var cb=document.querySelector('#frame .mr-cam .mr-dev'); if(cb) cb.focus(); return; }
   if(ST.micMenu){ ST.micMenu=false; render(); var mb2=document.querySelector('#frame .mr-mic .mr-dev'); if(mb2) mb2.focus(); return; }
   if(ST.moreOpen){ ST.moreOpen=false; render(); var mb=document.querySelector('#frame .mr-more .mr-btn'); if(mb) mb.focus(); return; }
+  if(ST.panel==='chat'&&!document.querySelector('#frame .leave-ov')){ setPanel(''); return; }
   if(chatIsExpanded()&&shouldShowEphDock()){
     toggleChatExpand();
     var cb=document.querySelector('#frame .mr-chat-btn'); if(cb) cb.focus();
@@ -6503,9 +6757,9 @@ function restoreEph(){
   wireEphScroll();
   scrollEphToLatest();
 }
-function trigMsg(){pushEph('student',EPH_NAMES[Math.floor(Math.random()*EPH_NAMES.length)],EPH_TXT[Math.floor(Math.random()*EPH_TXT.length)]);}
+function trigMsg(){ var c=CHAT_SAMPLES[chatNext++%CHAT_SAMPLES.length]; receiveChat({name:c[0],text:c[1]}); }
 function trigHelper(){}
-function trigBurst(){trigMsg();setTimeout(trigMsg,450);setTimeout(trigMsg,900);setTimeout(trigMsg,1350);}
+function trigBurst(){trigMsg();setTimeout(trigMsg,900);setTimeout(trigMsg,1800);setTimeout(trigMsg,2700);}
 function trigIncomingHidden(){
   if(!chatIsHidden()){
     ST.chatPrevMode=ST.chatMode||'compact';
