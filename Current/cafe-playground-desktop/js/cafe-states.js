@@ -75,6 +75,12 @@ var LEVEL_DATA = {
   myLevel:'yellow',
   eligible:['red','orange','pink','yellow','lightblue','blue','lime']
 };
+/* Playground toggle: the seven levels above, or every level name in the repo
+   palette. The order after Lime is provisional. */
+var LEVEL_SETS = {
+  core:LEVEL_DATA.eligible.slice(),
+  all:LEVEL_DATA.eligible.concat(['green','darkgreen','turquoise','indigo','purple'])
+};
 
 function myLevelIndex(){
   var i = LEVEL_DATA.eligible.indexOf(LEVEL_DATA.myLevel);
@@ -145,7 +151,12 @@ var LEVEL_ICONS = {
   yellow:'assets/level-icons/level-yellow.svg',
   lightblue:'assets/level-icons/level-lightblue.svg',
   blue:'assets/level-icons/level-blue.svg',
-  lime:'assets/level-icons/level-lime.svg'
+  lime:'assets/level-icons/level-lime.svg',
+  green:'assets/level-icons/level-green.png',
+  darkgreen:'assets/level-icons/level-darkgreen.png',
+  turquoise:'assets/level-icons/level-turquoise.png',
+  indigo:'assets/level-icons/level-indigo.png',
+  purple:'assets/level-icons/level-purple.png'
 };
 var IMG_PIN = 'assets/location-pin.png';
 
@@ -206,6 +217,7 @@ var ST = {
   specHot:-1,
   specActiveHandle:null,
   specInset:true,
+  levelSet:'core',
   partner:{name:PARTNER.name, level:PARTNER.level},
   /* what the match interrupt is layered over */
   bg:'searching',
@@ -537,7 +549,7 @@ function specYellowGuardT(root, side, n, me, padT){
   var path = root && root.querySelector('.spec-hair');
   var pts = root && root._pts;
   if(!path || !pts || !pts[me]) return slot;
-  var clear = specPxToVb(root, 20 + 11 + 8);
+  var clear = specPxToVb(root, ST.levelSet === 'all' ? 25 : 20 + 11 + 8);
   var guarded = specTBeyondNode(path, pts[me], pts[me].t, side === 'lo' ? -1 : 1, clear);
   if(side === 'lo') return Math.min(slot, guarded);
   return Math.max(slot, guarded);
@@ -629,7 +641,7 @@ function specHandlePoint(root, t, nudge){
     }
     if(overlap > need) need = overlap;
   });
-  need = Math.min(need, specPxToVb(root, 18));
+  need = Math.min(need, specPxToVb(root, ST.levelSet === 'all' ? 28 : 18));
   return {x: x + nrm.nx * need, y: y + nrm.ny * need};
 }
 function specNearestSlot(side, t, n, me, padT){
@@ -662,7 +674,7 @@ function levelSpectrum(){
   });
   var loLabel = GP.esc(GP.levelMeta(ids[ST.rangeLo]).label);
   var hiLabel = GP.esc(GP.levelMeta(ids[ST.rangeHi]).label);
-  return '<div class="level-spectrum" id="levelSpectrum" role="group"'
+  return '<div class="level-spectrum' + (ST.levelSet === 'all' ? ' is-dense' : '') + '" id="levelSpectrum" role="group"'
     + ' aria-labelledby="cafeLevelsHeading" aria-describedby="specHintSr">'
     + '<div class="spec-board">'
       + '<div class="spec-stage">'
@@ -757,7 +769,7 @@ function layoutSpectrum(){
   var path = svg && svg.querySelector('.spec-hair');
   if(path && path.getTotalLength){
     var len = path.getTotalLength();
-    root._padT = Math.max(0.078, Math.min(0.12, 48 / len));
+    root._padT = ST.levelSet === 'all' ? 0.085 : Math.max(0.078, Math.min(0.12, 48 / len));
   }
   var pts = specPoints(svg);
   root._pts = pts;
@@ -3736,6 +3748,20 @@ function setMyLevel(id){
   ST.myLevel = id;
   applyLevelRange(0, LEVEL_DATA.eligible.length - 1);
 }
+/* Playground only. Swaps the level list, reselects the full range, and shows
+   the arc on Entry without replaying the Welcome opening. */
+function setLevelSet(id){
+  ST.levelSet = id === 'all' ? 'all' : 'core';
+  LEVEL_DATA.eligible = LEVEL_SETS[ST.levelSet].slice();
+  if(LEVEL_DATA.eligible.indexOf(LEVEL_DATA.myLevel) === -1) LEVEL_DATA.myLevel = 'yellow';
+  ST.myLevel = LEVEL_DATA.myLevel;
+  ST.rangeLo = 0;
+  ST.rangeHi = LEVEL_DATA.eligible.length - 1;
+  ST.selected = LEVEL_DATA.eligible.slice();
+  ST.welcomeEntranceSeen = true;
+  if(ST.state === 'entry') ST.specHot = -1;
+  setState('entry');
+}
 /* Entry CTA is unchanged. Destination is now A/V check — matching starts there. */
 function startSearch(){ setState('avcheck'); }
 function startMatching(){
@@ -4271,6 +4297,11 @@ function syncSwitcher(){
   });
   document.querySelectorAll('[data-match-layout]').forEach(function(b){
     b.classList.toggle('on', b.getAttribute('data-match-layout') === ST.matchLayout);
+  });
+  document.querySelectorAll('[data-level-set]').forEach(function(b){
+    var on = b.getAttribute('data-level-set') === ST.levelSet;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
   var clockBtn = document.getElementById('clockBtn');
   if(clockBtn){

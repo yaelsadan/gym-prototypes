@@ -12,7 +12,7 @@
 <!-- Shared Gym design system. Do not add Cafe rules to this file. -->
 <link rel="stylesheet" href="css/gym-primitives.css?v=20260910-7">
 <!-- Cafe-only styling. -->
-<link rel="stylesheet" href="css/cafe.css?v=20260930-final1">
+<link rel="stylesheet" href="css/cafe.css?v=20261230-levels3">
 </head>
 <body>
 
@@ -34,6 +34,11 @@
 
 <!-- Prototype tooling. Never part of the product viewport. -->
 <div class="controls">
+  <div class="row">
+    <span class="grp-lbl">Level arc</span>
+    <button type="button" data-level-set="core" onclick="setLevelSet('core')">7 levels</button>
+    <button type="button" data-level-set="all" onclick="setLevelSet('all')">All levels (12)</button>
+  </div>
   <div class="row">
     <span class="grp-lbl">Match card</span>
     <button type="button" data-match-layout="open" onclick="setMatchLayout('open')">Name outside</button>
@@ -119,12 +124,12 @@
 
 <div class="frame" id="frame"></div>
 
-<script src="js/gym-primitives.js?v=20260910-7"></script>
+<script src="js/gym-primitives.js?v=20261230-levels3"></script>
 <!-- Approved Café Welcome animation (hybrid-1). The same generated renderer the
      mobile Café mounts, loaded from where it is generated so the two surfaces
      cannot diverge. Product renderer only: no playground UI, no controls, no
      debug. Must load before the Café states so the Welcome hero can mount it. -->
 <script src="../cafe-playground-mobile/js/cafe-welcome-anim.js?v=20260914-hybrid-1"></script>
-<script src="js/cafe-states.js?v=20260930-final1"></script>
+<script src="js/cafe-states.js?v=20261230-levels3"></script>
 </body>
 </html>

@@ -69,7 +69,8 @@ var GM = (function(){
     green:     {label:'Green',      color:'#7EE07D'},
     darkgreen: {label:'Dark Green', color:'#6E8C58'},
     turquoise: {label:'Turquoise',  color:'#6BBEC4'},
-    indigo:    {label:'Indigo',     color:'#8A90FE'}
+    indigo:    {label:'Indigo',     color:'#8A90FE'},
+    purple:    {label:'Purple',     color:'#CEB1FF'}
   };
   function levelMeta(id){ return LEVEL_PALETTE[id] || {label:String(id||'Unknown'), color:'#9A938C'}; }
   function levelDot(id){

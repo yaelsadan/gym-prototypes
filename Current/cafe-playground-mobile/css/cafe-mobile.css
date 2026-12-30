@@ -633,6 +633,15 @@ body.present .demo{justify-content:center}
   .spec-knob{width:20px;height:20px}
   .pref-intro{font-size:24px}
 }
+/* All 12 levels on the same arc: smaller dots so neighbours never touch. */
+.level-spectrum.is-dense .spec-node{width:29px;height:29px}
+.level-spectrum.is-dense .spec-dot{width:26px;height:26px}
+.level-spectrum.is-dense .spec-node.is-you .spec-dot{width:29px;height:29px}
+@container (max-width: 360px){
+  .level-spectrum.is-dense .spec-node{width:23px;height:23px}
+  .level-spectrum.is-dense .spec-dot{width:21px;height:21px}
+  .level-spectrum.is-dense .spec-node.is-you .spec-dot{width:23px;height:23px}
+}
 .screen.is-entry.is-short .cafe-welcome .cafe-display{font-size:38px}
 .screen.is-entry.is-short .cafe-welcome-lockup{padding-bottom:28px}
 /* Short viewports: the droplets rise well above the mark, so the mark itself

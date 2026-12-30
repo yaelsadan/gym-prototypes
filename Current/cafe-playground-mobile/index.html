@@ -41,7 +41,7 @@
 <!-- Shared Gym mobile design system. Do not add Café rules to these files. -->
 <link rel="stylesheet" href="css/gym-mobile.css?v=20260914-icon1">
 <!-- Café-only styling. -->
-<link rel="stylesheet" href="css/cafe-mobile.css?v=20260930-final1">
+<link rel="stylesheet" href="css/cafe-mobile.css?v=20261230-levels3">
 </head>
 <body>
 
@@ -64,6 +64,10 @@
 
   <!-- Prototype tooling. Never part of the product viewport. -->
   <div class="controls">
+    <div class="grp">Level arc</div>
+    <button type="button" data-level-set="core" onclick="setLevelSet('core')">7 levels</button>
+    <button type="button" data-level-set="all" onclick="setLevelSet('all')">All levels (12)</button>
+
     <div class="grp">Canonical states</div>
     <button class="sc" data-sc="entry">1 · Entry / preferences</button>
     <button class="sc" data-sc="avcheck">2 · A/V check</button>
@@ -190,11 +194,11 @@
   </div>
 </div>
 
-<script src="js/gym-mobile.js?v=20260914-icon1"></script>
+<script src="js/gym-mobile.js?v=20261230-levels3"></script>
 <!-- Approved Café Welcome animation (hybrid-1). Generated from the motion
      playground; product renderer only, no playground UI. Must load before the
      Café states so the Welcome hero can mount it. -->
 <script src="js/cafe-welcome-anim.js?v=20260914-hybrid-1"></script>
-<script src="js/cafe-mobile-states.js?v=20260930-final1"></script>
+<script src="js/cafe-mobile-states.js?v=20261230-levels3"></script>
 </body>
 </html>

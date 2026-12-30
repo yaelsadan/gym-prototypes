@@ -63,6 +63,12 @@ var LEVEL_DATA = {
   myLevel:'yellow',
   eligible:['red','orange','pink','yellow','lightblue','blue','lime']
 };
+/* Playground toggle: the seven levels above, or every level name in the repo
+   palette. The order after Lime is provisional. */
+var LEVEL_SETS = {
+  core:LEVEL_DATA.eligible.slice(),
+  all:LEVEL_DATA.eligible.concat(['green','darkgreen','turquoise','indigo','purple'])
+};
 
 /* -------------------------------------------------------------- partner */
 /* One personal, onboarding-derived detail. Sample content from the brief. */
@@ -174,7 +180,8 @@ var ST = {
   specPreview:'full',
   specHot:-1,
   specActiveHandle:null,
-  specInset:true
+  specInset:true,
+  levelSet:'core'
 };
 
 /* ---------------------------------------------------------------- helpers */
@@ -740,7 +747,12 @@ var LEVEL_ICONS = {
   yellow: 'assets/level-yellow.png',
   lightblue: 'assets/level-lightblue.png',
   blue: 'assets/level-blue.png',
-  lime: 'assets/level-lime.png'
+  lime: 'assets/level-lime.png',
+  green: 'assets/level-green.png',
+  darkgreen: 'assets/level-darkgreen.png',
+  turquoise: 'assets/level-turquoise.png',
+  indigo: 'assets/level-indigo.png',
+  purple: 'assets/level-purple.png'
 };
 function specRingFor(color){
   var hex = String(color || '').replace('#','');
@@ -819,7 +831,7 @@ function specYellowGuardT(root, side, n, me, padT){
   var path = root && root.querySelector('.spec-hair');
   var pts = root && root._pts;
   if(!path || !pts || !pts[me]) return slot;
-  var clear = specPxToVb(root, 20 + 11 + 8);
+  var clear = specPxToVb(root, ST.levelSet === 'all' ? 16 : 20 + 11 + 8);
   var guarded = specTBeyondNode(path, pts[me], pts[me].t, side === 'lo' ? -1 : 1, clear);
   if(side === 'lo') return Math.min(slot, guarded);
   return Math.max(slot, guarded);
@@ -911,7 +923,7 @@ function specHandlePoint(root, t, nudge){
     }
     if(overlap > need) need = overlap;
   });
-  need = Math.min(need, specPxToVb(root, 18));
+  need = Math.min(need, specPxToVb(root, ST.levelSet === 'all' ? 22 : 18));
   return {x: x + nrm.nx * need, y: y + nrm.ny * need};
 }
 function specNearestSlot(side, t, n, me, padT){
@@ -944,7 +956,7 @@ function levelSpectrum(){
   });
   var loLabel = GM.esc(GM.levelMeta(ids[ST.rangeLo]).label);
   var hiLabel = GM.esc(GM.levelMeta(ids[ST.rangeHi]).label);
-  return '<div class="level-spectrum" id="levelSpectrum" role="group"'
+  return '<div class="level-spectrum' + (ST.levelSet === 'all' ? ' is-dense' : '') + '" id="levelSpectrum" role="group"'
     + ' aria-labelledby="cafeLevelsHeading" aria-describedby="specHintSr">'
     + '<div class="spec-board">'
       + '<div class="spec-stage">'
@@ -1020,7 +1032,7 @@ function specPreview(name){
   ST.specPreview = name;
   ST.specActiveHandle = p.active;
   ST.specHot = p.hot;
-  applyLevelRange(p.lo, p.hi);
+  applyLevelRange(p.lo, name === 'full' ? LEVEL_DATA.eligible.length - 1 : p.hi);
   syncSpecPreviewButtons();
 }
 function syncSpecPreviewButtons(){
@@ -1196,7 +1208,7 @@ function layoutSpectrum(){
   var path = svg && svg.querySelector('.spec-hair');
   if(path && path.getTotalLength){
     var len = path.getTotalLength();
-    root._padT = Math.max(0.078, Math.min(0.12, 48 / len));
+    root._padT = ST.levelSet === 'all' ? 0.085 : Math.max(0.078, Math.min(0.12, 48 / len));
   }
   var pts = specPoints(svg);
   root._pts = pts;
@@ -3998,6 +4010,23 @@ function toggleLevel(id){
   if(index === -1) return;
   tapSpectrumLevel(index);
 }
+/* Playground only. Swaps the level list, reselects the full range, and lands
+   on the arc without replaying the Welcome opening. */
+function setLevelSet(id){
+  ST.levelSet = id === 'all' ? 'all' : 'core';
+  LEVEL_DATA.eligible = LEVEL_SETS[ST.levelSet].slice();
+  if(LEVEL_DATA.eligible.indexOf(LEVEL_DATA.myLevel) === -1) LEVEL_DATA.myLevel = 'yellow';
+  ST.rangeLo = 0;
+  ST.rangeHi = LEVEL_DATA.eligible.length - 1;
+  ST.selected = LEVEL_DATA.eligible.slice();
+  ST.levelsSaved = null;
+  ST.specPreview = 'full';
+  ST.specActiveHandle = null;
+  ST.specHot = -1;
+  ST.welcomePlayed = true;
+  ST.entryReturnToLevels = true;
+  setState('entry');
+}
 function selectAllLevels(){ applyLevelRange(0, LEVEL_DATA.eligible.length - 1); }
 function selectOnlyMine(){ var me = myLevelIndex(); applyLevelRange(me, me); }
 function leaveCafeHome(){
@@ -4595,6 +4624,11 @@ function render(){
 function syncSwitcher(){
   document.querySelectorAll('.sc').forEach(function(b){
     b.classList.toggle('on', b.dataset.sc === ST.state);
+  });
+  document.querySelectorAll('[data-level-set]').forEach(function(b){
+    var on = b.getAttribute('data-level-set') === ST.levelSet;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
   var clockBtn = document.getElementById('clockBtn');
   if(clockBtn){

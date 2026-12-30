@@ -530,6 +530,10 @@
   .level-spectrum{margin-top:-50px}
   .cafe-entry-acts{margin-top:48px}
 }
+/* All 12 levels on the same arc: smaller dots so neighbours never touch. */
+.level-spectrum.is-dense .spec-node{width:42px;height:42px}
+.level-spectrum.is-dense .spec-dot{width:38px;height:38px}
+.level-spectrum.is-dense .spec-node.is-you .spec-dot{width:44px;height:44px}
 @media (prefers-reduced-motion:reduce){
   .spec-hint-arrow-lo,.spec-hint-arrow-hi{animation:none;transition:none}
 }
